@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Günlük Mini Oyunlar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0f19;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    header p {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: linear-gradient(145deg, #131c33, #0f172a);
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:active {
+      transform: scale(0.98);
+      border-color: #38bdf8;
+    }
+    .icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .badge.new {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+    .info h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .info p {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+    .play-btn {
+      background: #38bdf8;
+      color: #0b0f19;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .card.soon {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .card.soon .play-btn {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Günlük Mini Oyunlar</h1>
+      <p>İndirme yok, tek tıkla hemen oyna!</p>
+    </header>
+
+    <div class="game-list" id="game-list"></div>
+
+    <footer>Yeni oyunlar her gün eklenir.</footer>
+  </div>
+
+  <script>
+    // YENİ OYUN EKLEMEK İÇİN SADECE AŞAĞIDAKİ LİSTEYE 1 BLOK EKLEMEN YETERLİ:
+    const oyunlar = [
+      {
+        klasor: "oyun1",
+        baslik: "Meteor Kaçışı",
+        aciklama: "Sarı yıldızları topla, kırmızı meteorlardan kaç!",
+        ikon: "☄️",
+        etiket: "YENİ",
+        yeniMi: true
+      },
+      {
+        klasor: "",
+        baslik: "2. Oyun Yakında",
+        aciklama: "Bir sonraki mini oyun hazırlanıyor...",
+        ikon: "🎮",
+        etiket: "YAKINDA",
+        yakinda: true
+      }
+    ];
+
+    const listEl = document.getElementById("game-list");
+
+    oyunlar.forEach((oyun) => {
+      const a = document.createElement("a");
+      a.className = "card" + (oyun.yakinda ? " soon" : "");
+      a.href = oyun.yakinda ? "#" : `./${oyun.klasor}/`;
+
+      a.innerHTML = `
+        <div class="icon">${oyun.ikon}</div>
+        <div class="info">
+          <span class="badge ${oyun.yeniMi ? "new" : ""}">${oyun.etiket}</span>
+          <h2>${oyun.baslik}</h2>
+          <p>${oyun.aciklama}</p>
+        </div>
+        <div class="play-btn">${oyun.yakinda ? "Yakında" : "Oyna"}</div>
+      `;
+      listEl.appendChild(a);
+    });
+  </script>
+</body>
+</html>
