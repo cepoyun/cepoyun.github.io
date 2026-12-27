@@ -1,4 +1,4 @@
-<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Son Okçu • Cep Oyun</title>
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Son Okçu v7 • Cep Oyun</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#100f10;color:#fff5dc;display:grid;place-items:center;height:100dvh;font:14px system-ui}
 main{position:relative;width:min(100vw,60dvh);height:100%;overflow:hidden;background:#262023}
@@ -13,7 +13,7 @@ p{line-height:1.55;margin:1.6dvh 0}#top,#tools{position:absolute;display:flex;al
 #tools button{width:32%;font-size:clamp(11px,3.2vw,14px);min-height:49px;padding:5px}#storm{color:#ffe29c;border-color:#f7c364}button:disabled{opacity:.69}#storm.ready{background:#7a3810;box-shadow:0 0 15px #ffa13e88}#top{border-bottom:2px solid #e1ab59}#info{line-height:1.6}
 </style>
 <main><canvas id=world></canvas><canvas id=hudlayer></canvas><div id=top hidden><div id=info></div><button id=snd>Ses</button><button id=pause>Ⅱ</button></div><div id=tools hidden><button id=fire></button><button id=storm>Ok Yağmuru</button><button id=ice></button></div>
-<section id=menu><header><strong>◆　 CEP OYUN　•　3D　 ◆</strong><h1 id=title></h1></header><footer><div id=rec></div><p id=desc></p><nav id=maps><button>Gün Batımı</button><button>Kar Nöbeti</button><button>Kanlı Ay</button><button>Kum Hisarı</button><button>Kara Geçit</button><button>Kehribar Ormanı</button><button>Yıldırım Ovası</button></nav><button id=go></button><button id=back hidden>ANA MENÜ</button></footer></section></main>
+<section id=menu><header><strong>◆　 V7　•　10 SAVAŞÇI　 ◆</strong><h1 id=title></h1></header><footer><div id=rec></div><p id=desc></p><nav id=maps><button>Gün Batımı</button><button>Kar Nöbeti</button><button>Kanlı Ay</button><button>Kum Hisarı</button><button>Kara Geçit</button><button>Kehribar Ormanı</button><button>Yıldırım Ovası</button></nav><button id=go></button><button id=back hidden>ANA MENÜ</button></footer></section></main>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -47,7 +47,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 let R
 try{if($('world').getContext('webgl2',{antialias:true,powerPreference:'high-performance'}))R=new T.WebGLRenderer({canvas:$('world'),antialias:true})}catch{}
 let lite=!R,charge=0,energy=0,bolts=[],sparks=[]
-if(lite){R={setPixelRatio(){},setSize(){}};document.querySelector('strong').textContent='◆　 CEP OYUN　 •　 HAFİF MOD　 ◆'}
+if(lite){R={setPixelRatio(){},setSize(){}};document.querySelector('strong').textContent='◆　 V7　•　10 SAVAŞÇI　 ◆'}
 const S=new T.Scene,C=new T.PerspectiveCamera(55,.5,.035,130)
 C.position.set(0,4.4,0);C.rotation.x=-.24;C.updateMatrixWorld()
 let quality=1.55
@@ -153,12 +153,12 @@ function panel(s){
  let home=s==='menu',paused=s==='pause',won=s==='win'
  $('title').innerHTML=home?'SON<br><b>OKÇU</b>':paused?'MOLA':won?'KALE<br><b>SENİN</b>':'KALE<br><b>DÜŞTÜ</b>'
  $('rec').textContent=names[mode]+'　◆　Rekor '+record[mode]
- $('desc').innerHTML=home?['Güçlü atış için yarım saniye basılı tut.','Buz okuyla düşmanları yavaşlat.','Ay ışığında zırhlıları başından vur.','Akıncılar zikzak çizerek yaklaşıyor.','Komutanın muhafızları çift zırhlı.','Pusudaki akıncılar hızlanmadan vur.','Şimşek çaktığında okların güçlenir.'][mode]+'<br>5 dalga　 •　 '+(mode===4?'Kara Muhafızlar':'Kaleyi savun'):score+' puan　•　'+wave+'. dalga'
+ $('desc').innerHTML=home?['Güçlü atış için yarım saniye basılı tut.','Buz okuyla düşmanları yavaşlat.','Ay ışığında zırhlıları başından vur.','Akıncılar zikzak çizerek yaklaşıyor.','Komutanın muhafızları çift zırhlı.','Pusudaki akıncılar hızlanmadan vur.','Şimşek çaktığında okların güçlenir.'][mode]+'<br>İlk dalgada 10 farklı savaşçı':score+' puan　•　'+wave+'. dalga'
  $('go').textContent=paused?'DEVAM ET':home?'KALEYİ SAVUN':won&&mode<6?'SIRADAKİ KALE　▶':'TEKRAR DENE'
  $('maps').hidden=!home;$('back').hidden=home
  Array.from($('maps').children).forEach((b,i)=>{b.className=i===mode?'active':'';b.onclick=()=>{mode=i;panel('menu')}})
 }
-function start(){focusX=200;focusY=350;releaseAt=-1;
+function start(){seen.clear();focusX=200;focusY=350;releaseAt=-1;
  bolts=[];sparks=[];energy=charge=pull=kick=score=combo=hit=time=special=0;cd=[0,0,0];hp=100;wave=0;shots=[];fx=[];enemies=[];next();panel('play');hud()
 }
 const troops=[
@@ -166,11 +166,18 @@ const troops=[
  ['Çöl Akıncısı','#24e5e6',0,43],['Mavi Mızrak','#528aff',1,29],['Kuzeyli','#ffce32',2,26],['Mor Hükümdar','#df85ff',2,23],
  ['Zümrüt Arbaletçi','#65ff8f',1,29],['Alev Gürzü','#ff882e',1,31]]
 const rosters=[[4,5,9,0,6,1,2],[5,6,0,4,2,9,1],[9,2,4,6,1,5,0],[4,9,5,1,6,0,2],[2,5,6,9,0,4,1],[6,0,4,9,1,5,2],[5,4,2,6,9,1,0]]
-let order=[],rangedCount=0
+let order=[],rangedCount=0,seen=new Set()
+const opening=[4,6,5,0,8,2,9,3,1,7]
 function next(){wave++;order=rosters[mode].slice();rangedCount=0
  for(let i=0;i<wave-1;i++)order.push(order.shift())
  for(let i=order.length-1;i>2;i--){let j=2+Math.floor(Math.random()*(i-1));[order[i],order[j]]=[order[j],order[i]]}
- left=4+wave+mode;spawn=.25;wait=0;msg=wave===2?'ÖNCE OKÇULARI VUR':wave===5?'SON DALGA':'DALGA　'+wave;life=1.65;hp=Math.min(100,hp+10)}
+ if(wave===1){
+ order=opening.slice()
+ const off=mode%3
+ order.splice(0,3,...order.slice(off,3),...order.slice(0,off))
+ if(mode%2)[order[3],order[6]]=[order[6],order[3]]
+ }
+ left=wave===1?10:4+wave+mode;spawn=.12;wait=0;msg=wave===2?'ÖNCE OKÇULARI VUR':wave===5?'SON DALGA':'DALGA　'+wave;life=1.65;hp=Math.min(100,hp+10)}
 $('go').onclick=()=>{try{ac??=new AudioContext();ac.resume()}catch{}if(state==='pause')panel('play');else{if(state==='win'&&mode<6)mode++;start()}}
 $('back').onclick=()=>{enemies=[];fx=[];shots=[];panel('menu')}
 $('pause').onclick=()=>panel('pause')
@@ -186,7 +193,7 @@ $('storm').onclick=()=>{
 }
 function hud(){
  $('storm').disabled=energy<6;$('storm').className=energy===6?'ready':'';$('storm').innerHTML='Ok Yağmuru<br>'+(energy===6?'HAZIR':energy+' / 6')
- $('info').innerHTML='<b>♜ '+hp+' / 100　　Dalga '+wave+'/5</b><br>'+score+' puan　 '+(combo>1?'Seri ×'+combo:'')
+ $('info').innerHTML='<b>♜ '+hp+' / 100　　Dalga '+wave+'/5</b><br>'+score+' puan　 '+seen.size+'/10 tip　'+(combo>1?'Seri ×'+combo:'')
  ;['fire','ice'].forEach((id,j)=>{let b=$(id),i=j+1;b.className=special===i?'active':'';b.textContent=['🔥 Ateş','❄ Buz'][j]+(cd[i]>0?' '+Math.ceil(cd[i])+'s':'');b.disabled=cd[i]>0})
 }
 ;['fire','ice'].forEach((id,j)=>$(id).onclick=()=>{special=special===j+1?0:j+1;hud()})
@@ -218,15 +225,16 @@ function step(dt){
  charge=aim?Math.min(1,charge+dt*2.1):0;time+=dt;life-=dt;hit-=dt
  for(let i=0;i<3;i++){let old=cd[i];cd[i]=Math.max(0,old-dt);if(i&&Math.ceil(old)!==Math.ceil(cd[i]))hud()}
  if(left>0&&(spawn-=dt)<=0){
- let lane=Math.floor(Math.random()*5)
+ let lane=wave===1?[2,0,4,1,3,0,2,4,1,3][10-left]:Math.floor(Math.random()*5)
  if(lane===enemies.at(-1)?.lane)lane=(lane+2)%5
- const boss=wave===5&&left===1,ranger=wave>=2&&!boss&&left%5===0
- const role=boss?7:ranger?((mode+wave+rangedCount++)%2?3:8):order[0]
- if(!boss&&!ranger)order.push(order.shift())
+ const boss=wave===5&&left===1,ranger=wave===1?[3,8].includes(order[0]):!boss&&left%5===0
+ const role=wave===1?order[0]:boss?7:ranger?((mode+wave+rangedCount++)%2?3:8):order[0]
+ if(wave===1||(!boss&&!ranger))order.push(order.shift())
  const [,tint,type,pace]=troops[role],maxHP=boss?8+mode:type+1+(mode===4&&type===2?1:0)
+ if(!seen.has(role)){seen.add(role);hud()}
  enemies.push({role,ranger,timer:role===8?3.1:2.6,ammo:2,lane,x:0,y:318,h:40,type,hp:maxHP,maxHP,boss,speed:pace*(1+mode*.12+wave*.08),ice:0,flash:0,dead:0,phase:Math.random()*6})
  if(boss){msg='MOR HÜKÜMDAR';life=1.45;tone(115,47,.7,'triangle')}
- left--;spawn=Math.max(.66,1.84-wave*.15-mode*.105)}
+ left--;spawn=wave===1&&left>=8?.27:Math.max(.66,1.84-wave*.15-mode*.105)}
  for(let e of enemies){
  if(e.dead){e.dead-=dt;if(e.dead<=0)e.remove=true;continue}
  e.ice-=dt;e.flash-=dt
@@ -253,7 +261,7 @@ const cuts=[[0,120,239,357,477,590,720],[0,120,239,357,477,590,720],[0,120,239,3
 function soldier(e){
  const home=state==='menu',h=e.h,role=e.role??(e.ranger?3:e.type),art=motion[role>>1],t=e.dead?1.28-e.dead:0
  let step=(e.stride||0)+(e.phase||0),swing=Math.sin(step*Math.PI),bob=e.standing?0:Math.abs(swing)*.018*h
- const falling=e.dead>0,stage=falling?(t<.18?3:t<.49?4:5):e.flash>.11?3:e.standing?(role===8?2:0):[0,1,2,1][Math.floor(step*2)%4]
+ const falling=e.dead>0,stage=falling?(t<.18?3:t<.49?4:5):e.flash>.11?3:home?0:e.standing?(role===8?2:0):[0,1,2,1][Math.floor(step*2)%4]
  const side=e.lane%2===1?-1:1
  let dx=falling?e.side*h*.13*Math.min(1,t*2)*e.force:0
  let dy=falling?-h*.072*Math.min(1,t*3)*e.force:0
@@ -261,7 +269,7 @@ function soldier(e){
  if(falling)g.globalAlpha=Math.min(1,e.dead/.34)
  g.beginPath();g.ellipse(0,-h*.015,h*(stage===5?.37:.246),h*.054,0,0,6.29);g.fillStyle='#170e08a3';g.fill()
  g.save()
- if((home&&role<3)||!art.naturalWidth){
+ if(!art.naturalWidth){
  let w=h*[.558,.505,.52][e.type]
  if(army.naturalWidth)g.drawImage(army,[0,354,687][e.type],[64,40,0][e.type],[354,333,363][e.type],[636,660,700][e.type],-w/2,-h,w,h)
  }else{
@@ -276,6 +284,7 @@ function soldier(e){
  g.restore()
  if(e.ice>0)line(-h*.22,0,h*.22,0,'#abecff',3)
  if(!falling&&!home){
+ if(wave===1&&!e.ranger&&e.y<385)label(troops[role][0],clamp(0,44-e.x,356-e.x),-h-16,troops[role][1],11)
  let w=e.boss?70:clamp(h*.32,18,44),fill=clamp(e.hp/(e.maxHP||e.hp),0,1)
  line(-w/2,-h-6,w/2,-h-6,'#211914',5)
  line(1-w/2,-h-6,(w-2)*fill+1-w/2,-h-6,troops[role][1],2.8)
@@ -353,8 +362,8 @@ function projectile(a){
  line(x,y,u,w,colors[a.k],2)
 }
 function parade(){
- const team=[[4,5,7],[5,8,6],[0,9,2],[4,0,9],[2,5,7],[8,1,6],[4,9,7]][mode]
- team.forEach((role,i)=>soldier({role,type:troops[role][2],x:[73,327,200][i],y:i===2?457:435,h:i===2?249:207,phase:1,lane:i===1?1:0}))
+ const team=[0,5,1,8,2,4,6,7,3,9]
+ team.forEach((role,i)=>soldier({role,type:troops[role][2],x:44+78*(i%5),y:i<5?320:449,h:i<5?119:128,phase:1,lane:i%2}))
 }
 function lightMode(){
 function renderLite(){
