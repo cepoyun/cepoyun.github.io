@@ -1,7 +1,7 @@
 <!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Son Kaçış • Cep Oyun</title><meta property="og:title" content="Son Kaçış • 1 km hayatta kal"><meta name=description content="Zombilerden kaç, barikatları aş ve tahliye noktasına ulaş.">
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#070c10;color:#fff7de;font:15px system-ui;display:grid;place-items:center;height:100dvh;overflow:hidden}main{position:relative;width:min(100vw,65dvh);height:100%;overflow:hidden}canvas,section,#v{position:absolute;inset:0;width:100%;height:100%}#v{pointer-events:none;background:radial-gradient(ellipse,transparent 46%,#05091377),linear-gradient(#08091480,transparent 30%,transparent 70%,#04060dd9)}section{text-align:center;background:linear-gradient(#100c1380,transparent 44%,transparent 61%,#040810ee)}header{position:absolute;top:11%;width:100%}small{font:bold 11px system-ui;letter-spacing:4px;color:#ffd089}h1{font:italic 1000 min(17vw,10dvh)/.9 Arial;letter-spacing:-.065em;margin:2vh 0;text-shadow:0 4px 15px #180c09aa}em{color:#ff6838}footer{position:absolute;width:100%;bottom:max(4%,env(safe-area-inset-bottom))}p{line-height:1.55;font-weight:600;text-shadow:0 2px 5px black}button{cursor:pointer;background:#ff6939;border:0;color:#180e0e;font:bold 16px system-ui;padding:16px 26px;border-radius:9px;width:76%}#share{margin-top:7px;color:white;background:#244843}#hud,#sound{position:absolute;top:max(16px,env(safe-area-inset-top))}#hud{width:100%;padding:0 5%;font:bold 19px system-ui;text-shadow:1px 2px 4px black;pointer-events:none}#sound,#pause{width:auto;color:white;background:#0c1423ba;padding:12px;font-size:13px;pointer-events:auto}#sound{right:5%}#pause{float:right;margin-right:76px;width:43px}#hp{color:#ff704d}#bar{width:46%;height:4px;background:#ffffff55;margin-top:8px}#fill{background:#6ef5cf;height:100%}#hint{position:absolute;bottom:9%;width:100%;text-align:center;font-weight:800;text-shadow:0 2px 6px black;pointer-events:none}#flash{position:absolute;inset:0;box-shadow:inset 0 0 80px #ff2900;opacity:0;pointer-events:none}
-#alt{margin-top:7px;background:#aae2ef;color:#102539}#aim{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font:900 30px Arial;color:#fff;text-shadow:0 0 9px red}#hint{pointer-events:none}footer{bottom:3%}#go,#alt,#share{padding:12px 6px}#hint{background:#08182777;padding:6px}#hint:empty{display:none}</style><main id=app><canvas id=view></canvas><div id=v></div><div id=flash></div><div id=hud hidden><button id=pause>Ⅱ</button><span id=meters></span>　<span id=hp></span><div id=bar><div id=fill></div></div></div><div id=hint></div><div id=aim></div><section id=menu><header><small>CEP OYUN　 /　 02</small><h1 id=title>SON<br><em>KAÇIŞ</em></h1><b id=summary>TAHLİYEYE 1.000 METRE</b></header><footer><p id=help>Şerit değiştirmek için sağa veya sola kaydır.<br>Barikatlarda yukarı kaydırarak zıpla.</p><button id=go disabled>Yükleniyor…</button><br><button id=alt>GECE SAVUNMASI</button><br><button hidden id=share>WhatsApp’ta paylaş</button></footer></section><button id=sound>Ses açık</button></main>
+#alt{margin-top:7px;background:#aae2ef;color:#102539}#aim{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font:900 30px Arial;color:#fff;text-shadow:0 0 9px red}#hint{pointer-events:none}footer{bottom:3%}#go,#alt,#share{padding:12px 6px}#hint{background:#08182777;padding:6px}#hint:empty{display:none}#rack{position:absolute;display:flex;bottom:max(12px,env(safe-area-inset-bottom));left:3%;width:94%;gap:5px}#rack[hidden]{display:none}#rack button{padding:14px 0;font-size:clamp(11px,3.35vw,14px);background:#071221e8;color:#ddd;border:1px solid #4d6073}#rack .active{background:#ffc27a;color:#121b25;border-color:#ffcf99}#rack:not([hidden])~#hint{bottom:calc(66px + env(safe-area-inset-bottom));font-size:13px}</style><main id=app><canvas id=view></canvas><div id=v></div><div id=flash></div><div id=hud hidden><button id=pause>Ⅱ</button><span id=meters></span>　<span id=hp></span><div id=bar><div id=fill></div></div></div><div id=rack hidden><button id=w0></button><button id=w1></button><button id=w2></button></div><div id=hint></div><div id=aim></div><section id=menu><header><small>CEP OYUN　 /　 02</small><h1 id=title>SON<br><em>KAÇIŞ</em></h1><b id=summary>TAHLİYEYE 1.000 METRE</b></header><footer><p id=help>Şerit değiştirmek için sağa veya sola kaydır.<br>Barikatlarda yukarı kaydırarak zıpla.</p><button id=go disabled>Yükleniyor…</button><br><button id=alt>GECE SAVUNMASI</button><br><button hidden id=share>WhatsApp’ta paylaş</button></footer></section><button id=sound>Ses açık</button></main>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -126,6 +126,30 @@ function infected(o,t,dist){
  if(k===3){o.torso.rotation.x=-1.27;o.head.rotation.x=1.09;o.p.position.y=-.48+.034*Math.sin(t);o.legs.forEach((l,i)=>{l.rotation.x=-1.05+.25*Math.sin(t+i*3);o.feet[i].rotation.x=-.53;o.arms[i].rotation.x=1.36+.39*Math.sin(t+i*3)})}
  if(k===4){o.torso.rotation.x-=burst*.58;o.p.position.y+=burst*.26;o.head.rotation.x+=burst*.31}
  if(k===5){o.arms[0].rotation.x=1.77;o.head.rotation.z=.44*Math.sin(t*.5)}
+ let beat=t*[1.5,.7,.8,1.28,1.14,1][k],swing=Math.sin(beat),weight=Math.cos(beat)
+ o.torso.rotation.y+=.105*swing
+ o.p.position.x=.034*swing
+ o.head.rotation.y+=.17*Math.sin(t*.56+o.v)
+ if(k!==3){
+ for(let i=0;i<2;i++){
+ let arm=o.arms[i],el=arm.children.find(b=>b.isGroup),side=i?1:-1
+ el.rotation.x=.46+.27*Math.sin(beat*1.06+i*3)+.35*burst
+ arm.rotation.z=side*(.18+.12*Math.cos(t+i)+.06*burst)
+ if(k===0)arm.rotation.x=.11+side*.82*swing+burst*1.13
+ if(k===1)arm.rotation.x+=side*.46*swing
+ if(k===2&&i===1){o.legs[i].rotation.x*=.58;o.feet[i].rotation.x*=.51}
+ if(k===4)arm.rotation.x+=burst*.53
+ }
+ }else{
+ o.torso.rotation.y=.21*swing
+ o.p.position.y=-.55+.052*Math.abs(weight)
+ for(let i=0;i<2;i++){
+ let arm=o.arms[i],phase=beat+Math.PI*i
+ arm.rotation.x=1.08+.67*Math.sin(phase)
+ arm.children.find(b=>b.isGroup).rotation.x=.33+.56*Math.max(0,Math.cos(phase))
+ o.legs[i].rotation.set(-.73+.72*Math.sin(phase+Math.PI),0,i?.48:-.48)
+ o.feet[i].rotation.x=-.98-.34*Math.cos(phase)
+ }}
 }
 let serial=0
 function person(zombie=false){
@@ -205,6 +229,21 @@ for(let s of [-1,1]){
 }
 let kind=zombie?(id-1)%6:-1,faceMesh
 if(zombie){
+  for(let s of [-1,1]){
+ let i=s===1?1:0,a=arms[i],e=a.children.find(b=>b.isGroup),l=legs[i],f=feet[i]
+ part(torso,coat,.13*s,.418,-.087,.14,.147,.102,round,s*.19)
+ part(torso,coat,.119*s,.47,.068,.179,.127,.115,round,-s*.29)
+ part(torso,face,.083*s,.568,-.022,.106,.073,.085,round,-s*.41)
+ part(torso,coat,.158*s,.22,.008,.082,.167,.132,round,-s*.18)
+ part(a,coat,0,-.111,.016,.096,.163,.089)
+ part(e,face,0,-.012,0,.075,.078,.078)
+ part(e,face,0,-.098,.006,.076,.121,.08)
+ part(e,face,-.048*s,-.328,-.044,.026,.069,.026,round,s*.45)
+ part(l,dark,0,-.163,-.019,.12,.21,.119)
+ part(f,grey,0,-.018,-.04,.081,.086,.053)
+ part(f,dark,0,-.164,.035,.082,.143,.085)
+ for(let j=0;j<3;j++)part(torso,j===0?strap:coat,s*.108,.1+.042*j,-.121,.121,.017,.038,low,s*(.07+j*.08))
+ }
  faceMesh=mask(head,(id-1)%9)
  head.scale.setScalar(1.13)
  let shape=[[.88,1,.91],[1.52,1.23,1.36],[.92,1.06,.86],[1,.97,1],[1.12,1.09,1],[.89,1.04,.95]][kind]
@@ -237,7 +276,7 @@ function renderBodies(){
  for(let b of pools.values())b.count=0
  for(let o of actors){if(!o.root.visible)continue
  o.root.updateMatrixWorld(true)
- let far=o!==hero&&-o.root.position.z-d>16
+ let far=o!==hero&&-o.root.position.z-d>9
  for(let [node,geo,color] of o.parts){
  if(far&&node.scale.x<.06&&geo!==luminous)continue
  let b=pools.get(node.userData.lit?luminous:far&&geo===round?low:geo)
@@ -267,55 +306,149 @@ const horde=actors.slice(1),sunset=S.background,moon=texture(512,1024,g=>{
 function lighting(on){
  if(night===on)return;night=on;S.background=on?moon:sunset;S.fog.color.setHex(on?0x274967:0xda6944);sun.intensity=on?.62:2.8;cold.intensity=on?1.47:.91
 }
+const arsenal=[
+ {name:'Tabanca',cap:12,rate:.215,load:1.05,kick:.11,hz:228},
+ {name:'Otomatik',cap:24,rate:.099,load:1.5,kick:.078,hz:144},
+ {name:'Pompalı',cap:5,rate:.73,load:1.94,kick:.235,hz:86}]
+let weapon=0,cool=0,trigger=null,ax=0,ay=0,swap=0,stock=[],gunLayer=group(C)
+S.add(C);gunLayer.visible=false
+const handMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22})
+function makeGun(i){
+ let g=group(gunLayer),P=[],N=[],K=[],carbine=i===1,pump=i===2,L=[.29,.58,.65][i]
+ const ink=0x151922,metal=0x465360,edge=0x7f929b,accent=[0xd5a155,0x428993,0x97452a][i],glove=0x212832
+ function part(c,x,y,z,w,h,l,geo=cube,rx=0,ry=0,rz=0){
+ let a=geo.index?geo.toNonIndexed():geo.clone(),col=new T.Color(c)
+ a.scale(w,h,l);a.rotateX(rx);a.rotateY(ry);a.rotateZ(rz);a.translate(x,y,z)
+ P.push(...a.attributes.position.array);N.push(...a.attributes.normal.array)
+ for(let j=0;j<a.attributes.position.count;j++)K.push(col.r,col.g,col.b)
+ a.dispose()}
+ let tube=new T.CylinderGeometry(1,1,1,12)
+ function barrel(x,y,z,r,l,c){part(c,x,y,z,r,l,r,tube,Math.PI/2)}
+ part(ink,0,-.075,.004,.055,.164,.085,cube,-.19)
+ part(metal,0,0,-.084,.071,.073,.244)
+ part(ink,0,-.029,-.107,.076,.03,.275)
+ for(let n=0;n<8;n++)part(edge,0,.037,-.012*n-.022,.052,.002,.003);part(ink,0,.006,.041,.061,.05,.011)
+ part(accent,0,.007,.048,.032,.006,.004)
+ for(let s of [-1,1]){
+ part(edge,.033*s,.033,-.087,.004,.005,.237)
+ for(let j=0;j<7;j++)part(ink,.036*s,.009,.021-.01*j,.003,.041,.005,cube,-.25)
+ part(ink,s*.022,.048,.008,.014,.025,.031)
+ part(0x87ffe0,s*.022,.053,.025,.006,.006,.003)}
+ barrel(0,.006,-L/2,.022,L,ink)
+ barrel(0,.006,-L+.016,.025,.052,metal)
+ part(ink,0,.041,-L+.053,.012,.043,.016)
+ part(0xff7a26,0,.061,-L+.053,.008,.009,.019)
+ if(i){
+ part(ink,0,-.008,-.299,.067,.072,.217)
+ for(let j=0;j<17;j++)part(metal,0,.034,-.084-.018*j,.067,.009,.01)
+ if(carbine){
+ part(ink,0,-.114,-.157,.056,.177,.086,cube,.19)
+ for(let s of [-1,1])part(ink,s*.039,.081,-.123,.011,.086,.066)
+ part(0x51efcf,0,.093,-.123,.004,.004,.003);part(metal,0,.123,-.123,.085,.012,.066)
+ part(ink,0,.05,-.123,.082,.021,.074)
+ part(0xff4827,0,.083,-.118,.0028,.0028,.003)
+ }else barrel(0,-.043,-.377,.024,.48,metal)
+ for(let j=0;j<12;j++)barrel(0,-.034,-.27-.013*j,.045,.011,j%2?ink:accent)
+ part(0x393b37,-.111,-.153,-.169,.057,.058,.186,round,-.55,-.54)
+ part(glove,-.054,-.078,-.287,.048,.06,.076,round)
+ for(let j=0;j<4;j++)part(ink,-.037,-.043,-.33+.024*j,.021,.042,.015,round,0,0,-.32)
+ }
+ part(glove,.014,-.096,.069,.062,.063,.084,round)
+ part(0x354049,-.037,-.064,.018,.026,.026,.071,round,-.15,.21)
+ part(ink,.057,-.153,.139,.058,.061,.116,round,.59,.41)
+ for(let j=0;j<3;j++)part(0x48515b,.013,-.056,.071+j*.013,.056,.009,.01)
+ let geo=new T.BufferGeometry
+ for(let [key,list] of Object.entries({position:P,normal:N,color:K}))geo.setAttribute(key,new T.Float32BufferAttribute(list,3))
+ g.add(new T.Mesh(geo,handMat))
+ let flare=mesh(g,lit(0xffdd8a),0,.006,-L-.059,.06,.058,.132,low)
+ return {g,flare}
+}
+const guns=arsenal.map((_,i)=>makeGun(i))
+function selectGun(i){
+ trigger=null
+ if(i===weapon)return
+ stock[weapon]={ammo,reload};weapon=i;ammo=stock[i].ammo;reload=stock[i].reload;swap=.24;cool=Math.max(.2,cool)
+ fx(620,96,.16,.27,'triangle')
+}
+function animateGun(){
+ let w=arsenal[weapon],k=Math.pow(hitFX/.12,2),a=Math.sin(Math.PI*Math.max(0,reload)/w.load),s=Math.sin(Math.PI*swap/.24)
+ gunLayer.visible=true
+ let f=Math.tan(C.fov*Math.PI/360)
+ gunLayer.position.set(.091+ax*.025,-(weapon?.519:.469)*f-.043*a-.075*s+.004*Math.sin(time*3),-.61+k*.043)
+ gunLayer.rotation.set(.145+k*w.kick-a*.37+ay*.07+.009*Math.sin(time*2.4),.155-ax*.22+.16*a,-.045-.63*a-.29*s)
+ guns.forEach(({g,flare},i)=>{g.visible=i===weapon;flare.visible=hitFX>.056;flare.rotation.z=time*43})
+}
+for(let i=0;i<3;i++)$('w'+i).onclick=()=>selectGun(i)
+function controls(){
+ arsenal.forEach((w,i)=>{let el=$('w'+i),val=i===weapon?ammo:stock[i].ammo,txt=w.name+' '+val
+ if(el.textContent!==txt)el.textContent=txt
+ if(el.classList.contains('active')!==(weapon===i))el.classList.toggle('active',weapon===i)})
+}
 function initWave(){
- spawn=3+wave*2;delay=.52;ammo=8;reload=0;horde.forEach(o=>{o.live=false;o.root.visible=false})
+ spawn=3+wave*2;delay=.52;trigger=null;stock=arsenal.map(w=>({ammo:w.cap,reload:0}));ammo=arsenal[weapon].cap;cool=swap=hitFX=reload=ax=ay=0;horde.forEach(o=>{o.fall=0;o.live=false;o.root.visible=false})
 }
 function playDefense(dt){
+ cool=Math.max(0,cool-dt);swap=Math.max(0,swap-dt)
+ for(let o of horde)if(o.fall)o.fall=Math.max(0,o.fall-dt)
+ if(trigger&&weapon===1&&cool<=0)shoot(trigger)
  delay-=dt;hitFX=Math.max(0,hitFX-dt);hurt=Math.max(0,hurt-dt)
- if(reload>0){reload-=dt;if(reload<=0){ammo=8;fx(240,510,.12,.28)}}
+ if(reload>0){reload-=dt;if(reload<=0){ammo=arsenal[weapon].cap;fx(240,510,.12,.28)}}
  if(spawn&&delay<=0){
  let o=horde[(shots+wave*2+12-spawn)%12]
- if(!o.live){o.live=true;o.dist=13+3*rnd();o.hp=o.kind===1?3:wave>1&&o.kind===5?2:1;o.side=[-1,0,1][spawn%3];o.stun=0;spawn--;delay=1.57-wave*.22}
+ if(!o.live){o.live=true;o.fall=0;o.travel=0;o.dist=13+3*rnd();o.hp=o.kind===1?3:wave>1&&o.kind===5?2:1;o.side=[-1,0,1][spawn%3];o.stun=0;spawn--;delay=1.57-wave*.22}
  }
  let live=0
  for(let o of horde)if(o.live){
  live++;o.stun=Math.max(0,o.stun-dt)
- o.dist-=dt*([2.75,1.42,1.8,2.08,2.2,2.1][o.kind]+wave*.32+(o.kind===4&&o.dist<6?1.85:0))*(o.stun?.12:1)
- if(o.dist<1.5){o.live=false;life--;hurt=.5;fx(140,31,.49,.5,'sawtooth');if(life<=0){panel(3);return}}
+ let old=o.dist;o.dist-=dt*([2.75,1.42,1.8,2.08,2.2,2.1][o.kind]+wave*.32+(o.kind===4&&o.dist<6?1.85:0))*(o.stun?.12:1)
+ o.travel+=old-o.dist;if(o.dist<1.5){o.live=false;life--;hurt=.5;fx(140,31,.49,.5,'sawtooth');if(life<=0){panel(3);return}}
  }
  if(!live&&!spawn){if(wave===3)panel(4);else{wave++;initWave();life=Math.min(3,life+1);fx(290,760,.37,.25)}}
 }
 function shoot(e){
- if(reload>0||!ammo||state!==1)return
+ if(cool>0||reload>0||!ammo||state!==1)return
  let b=view.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,chosen,score=Infinity
+ let w=arsenal[weapon],hits=[]
+ ax=px/b.width*2-1;ay=1-2*py/b.height
  for(let o of horde)if(o.live&&o.root.visible){
  let pt=o.head.getWorldPosition(new T.Vector3()).project(C),foot=o.root.getWorldPosition(new T.Vector3()).project(C)
  let u=(1+pt.x)*b.width*.5,v=(1-pt.y)*b.height*.5,h=Math.max(38,(pt.y-foot.y)*b.height*.5)
  let rank=Math.hypot((px-u)/Math.max(31,h*.34),(py-v-h*.39)/(h*.74+10))
+ if(weapon===2&&rank<1.65)hits.push(o)
  if(rank<1&&rank<score){chosen=o;score=rank}
  }
- ammo--;hitFX=.12;fx(157,32,.19,.68,'sawtooth');fx(850,40,.093,.32,'triangle')
- if(chosen){chosen.stun=.24;if(--chosen.hp===0){chosen.live=false;cleared++;fx(320,110,.14,.26)}}
- if(!ammo)reload=1.1
+ ammo--;cool=w.rate;hitFX=.12;fx(w.hz,32,weapon===2?.41:.17,.53,'sawtooth');fx(850,40,.093,.27,'triangle')
+ if(weapon!==2&&chosen)hits.push(chosen)
+ for(let o of hits){
+ o.stun=.24;o.hp-=weapon===2?(o.dist<8?3:2):1
+ if(o.hp<=0){o.live=false;o.fall=.48;cleared++;fx(320,110,.14,.17)}
+ }
+ if(!ammo)reload=w.load
+ chosen=hits[0]
  $('aim').style.cssText='left:'+px+'px;top:'+py+'px';$('aim').textContent=chosen?'✕':'＋'
 }
 function defenseScene(){
  C.position.set(0,1.58,0);C.rotation.set(-.097,0,0)
  hero.root.visible=false
  for(let r of rows)r.bar.visible=r.aid.visible=false
- for(let o of horde){o.root.visible=o.live;if(!o.live)continue
+ for(let o of horde){o.root.visible=o.live||o.fall>0;if(!o.root.visible)continue
  let k=o.kind,drift=k===2?.43*Math.sin(time*3):k===5?.48*Math.sin(time*2):0
  o.root.position.set((o.side*1.56+drift)*Math.min(1,o.dist*.108),0,-o.dist)
- infected(o,time*5+o.v,o.dist);o.torso.rotation.x+=o.stun*1.5}
- meters.textContent='Dalga '+wave+'/3';hp.textContent='♥'.repeat(life);fill.style.width=ammo/8*100+'%'
- hint.textContent=reload>0?'ŞARJÖR DEĞİŞİYOR':ammo+' / 8   •   '+cleared+' etkisiz'
+ infected(o,o.travel*1.92+o.v,o.dist)
+ let impact=Math.sin(Math.PI*o.stun/.24)
+ o.torso.rotation.x+=impact*.47;o.head.rotation.x+=impact*.29;o.torso.rotation.z+=impact*(o.v%2?.21:-.21)
+ if(o.fall){let a=1-o.fall/.48;o.p.rotation.x=a*a*1.47;o.p.position.y-=a*.32;o.root.position.z-=a*.47}
+ else o.p.rotation.x=0}
+ animateGun();controls()
+ meters.textContent='Dalga '+wave+'/3';hp.textContent='♥'.repeat(life);fill.style.width=ammo/arsenal[weapon].cap*100+'%'
+ hint.textContent=reload>0?'ŞARJÖR DEĞİŞİYOR':delay>0&&wave===1&&cleared===0?'Hedefe dokun • Otomatikte basılı tut':cleared+' / 21   •   '+arsenal[weapon].name
  $('aim').style.opacity=hitFX>0?1:0;flash.style.opacity=hurt*1.55
  renderBodies();R.render(S,C)
 }
 function row(r,i){r.i=i;r.z=32+17*i;r.low=i%8===6&&i%5!==2;r.jump=i%5===2;r.safe=i===0?1:i===1?0:Math.floor(rnd()*3)-1;r.lanes=[-1,0,1].filter(l=>l!==r.safe);r.num=i<4?1:2;if(i===0||i===1)r.lanes.reverse();r.hit=false;r.med=i%7===5;r.warn=false}
-function reset(){slide=cleared=0;wave=1;initWave();hero.root.visible=!siege;lighting(siege);d=x=lane=y=vy=hurt=time=lastStep=0;life=3;rows.forEach(row)}
+function reset(){gunLayer.visible=false;horde.forEach(o=>o.p.rotation.x=0);slide=cleared=0;wave=1;initWave();hero.root.visible=!siege;lighting(siege);d=x=lane=y=vy=hurt=time=lastStep=0;life=3;rows.forEach(row)}
 reset()
-function panel(n){state=n;menu.hidden=n===1;hud.hidden=n!==1;hint.textContent='';flash.style.opacity=0
+function panel(n){state=n;trigger=null;rack.hidden=!(siege&&n===1);menu.hidden=n===1;hud.hidden=n!==1;hint.textContent='';flash.style.opacity=0
 if(n>=3&&!siege){best=Math.max(best,Math.floor(d));try{localStorage.sonkacis=best}catch{}fx(n===4?330:180,n===4?1100:32,.65,.44)}
 $('title').innerHTML=['SON<br><em>KAÇIŞ</em>','','MOLA','YAKALANDIN','KURTULDUN'][n];$('title').style.fontSize=n>=3?'min(12vw,7dvh)':''
 summary.textContent=n>=3?Math.floor(d)+' m　•　Rekor '+best+' m':'TAHLİYEYE '+Math.ceil(1000-d)+' METRE'
@@ -324,7 +457,7 @@ go.textContent=n===2?'DEVAM ET':n>=3?'TEKRAR OYNA':'KAÇIŞI BAŞLAT　▶';shar
 $('aim').style.opacity=0
 $('alt').textContent=n===2?'ANA MENÜ':siege?'ŞEHİRDEN KAÇ':'GECE SAVUNMASI'
 if(n===0){go.textContent='ŞEHİRDEN KAÇ';summary.textContent='İKİ MOD　•　TEK ŞEHİR';help.innerHTML='Kaçışta kaydırarak engelleri aş.<br>Savunmada zombilere dokunarak ateş et.'}
-if(siege){summary.textContent='Dalga '+wave+' / 3　•　'+cleared+' etkisiz';help.innerHTML='İri zombiler üç isabet ister.<br>Şarjör boşalınca otomatik yenilenir.';if(n===4)$('title').textContent='KORUDUN'}
+if(siege){summary.textContent='Dalga '+wave+' / 3　•　'+cleared+' etkisiz';help.innerHTML='Pompalı yakında daha güçlüdür.<br>Şarjör boşalınca otomatik yenilenir.';if(n===4)$('title').textContent='KORUDUN'}
 else if(n===2||n===3)help.innerHTML='← → Şerit　↑ Zıpla　↓ Eğil<br>Turuncu üst bariyerlerin altından geç.'}
 function begin(mode){audio();if(state!==2){siege=mode;reset()}panel(1);fx(180,550,.3,.3)}
 go.onclick=()=>begin(siege)
@@ -334,9 +467,9 @@ share.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent((siege?'
 document.onvisibilitychange=()=>{if(document.hidden&&state===1)panel(2)}
 function act(i){if(state!==1||siege)return;if(i===3){slide=.68;y=vy=0;return}if(i)lane=Math.max(-1,Math.min(1,lane+i));else if(!y&&!slide){vy=8.7;fx(140,380,.22,.25)}}
 let touch=null
-view.onpointerdown=e=>{if(siege){shoot(e);return}view.setPointerCapture(e.pointerId);touch=[e.clientX,e.clientY]}
-view.onpointermove=e=>{if(!touch)return;let a=e.clientX-touch[0],b=e.clientY-touch[1];if(Math.max(Math.abs(a),Math.abs(b))>21){if(Math.abs(a)>Math.abs(b))act(Math.sign(a));else act(b<0?0:3);touch=null}}
-view.onpointerup=e=>{if(touch)act(0);touch=null};view.onpointercancel=()=>touch=null
+view.onpointerdown=e=>{if(siege){view.setPointerCapture(e.pointerId);trigger=e;shoot(e);return}view.setPointerCapture(e.pointerId);touch=[e.clientX,e.clientY]}
+view.onpointermove=e=>{if(siege&&trigger){trigger=e;return}if(!touch)return;let a=e.clientX-touch[0],b=e.clientY-touch[1];if(Math.max(Math.abs(a),Math.abs(b))>21){if(Math.abs(a)>Math.abs(b))act(Math.sign(a));else act(b<0?0:3);touch=null}}
+view.onpointerup=e=>{trigger=null;if(touch)act(0);touch=null};view.onpointercancel=view.onlostpointercapture=()=>{touch=trigger=null}
 onkeydown=e=>{if(e.repeat)return;if(e.code==='ArrowDown')act(3);if(['ArrowUp','Space'].includes(e.code))act(0);if(e.code==='ArrowLeft')act(-1);if(e.code==='ArrowRight')act(1)}
 function step(dt){if(siege){playDefense(dt);return}slide=Math.max(0,slide-dt);
 d+=dt*(8+d*.005);x+=(lane*2.54-x)*(1-Math.exp(-17*dt));vy-=23*dt;y=Math.max(0,y+vy*dt);if(!y)vy=0;hurt=Math.max(0,hurt-dt)
@@ -354,7 +487,7 @@ else if(r.med&&Math.abs(x-r.safe*2.54)<.84){life=Math.min(3,life+1);r.med=false;
 if(d>=1000){d=1000;panel(4)}}
 function draw(){
 for(let i=0;i<5;i++)blocks[i].position.z=24-24*i-120*Math.floor((d+86-24*i)/120)
-if(siege){defenseScene();return}
+if(siege){defenseScene();return}gunLayer.visible=false
 lighting(d>325&&d<710)
 hero.root.position.set(x,0,-d);stride(hero,d*1.59,false,y)
 if(slide){hero.torso.rotation.x=-1.22;hero.head.rotation.x=.86;hero.p.position.y=-.57;hero.legs.forEach((l,i)=>{l.rotation.x=i?1.44:1.1;hero.feet[i].rotation.x=i?-.2:-.6})}
