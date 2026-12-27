@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meteor Kaçışı</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      background: #0b0f19;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 850px;
+      background: linear-gradient(180deg, #0d1326 0%, #16203d 100%);
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 700;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    .hidden { display: none !important; }
+    h1 { font-size: 30px; color: #38bdf8; letter-spacing: 0.5px; }
+    p { font-size: 15px; color: #cbd5e1; line-height: 1.5; max-width: 280px; }
+    .score-big { font-size: 46px; font-weight: 800; color: #facc15; }
+    button {
+      background: #38bdf8;
+      color: #0b0f19;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 32px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 240px;
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-secondary { background: #22c55e; color: #052e16; }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="c"></canvas>
+    <div id="hud">
+      <div>Skor: <span id="score">0</span></div>
+      <div>Rekor: <span id="best">0</span></div>
+    </div>
+
+    <div id="start-screen" class="overlay">
+      <h1>Meteor Kaçışı</h1>
+      <p>Parmağını sağa sola kaydırarak <strong>sarı yıldızları topla</strong>, kırmızı meteorlardan kaç!</p>
+      <button id="start-btn">Oyna</button>
+    </div>
+
+    <div id="over-screen" class="overlay hidden">
+      <h1>Oyun Bitti!</h1>
+      <div class="score-big" id="final-score">0</div>
+      <p id="best-msg">Rekorun: 0</p>
+      <button id="restart-btn">Tekrar Oyna</button>
+      <button id="share-btn" class="btn-secondary">Skoru Kopyala</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const wrap = document.getElementById("game-wrap");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const startScreen = document.getElementById("start-screen");
+    const overScreen = document.getElementById("over-screen");
+    const finalScoreEl = document.getElementById("final-score");
+    const bestMsgEl = document.getElementById("best-msg");
+    const shareBtn = document.getElementById("share-btn");
+
+    let W, H, raf, running = false;
+    let score = 0;
+    let best = Number(localStorage.getItem("meteor_best") || 0);
+    bestEl.textContent = best;
+
+    const player = { x: 0, y: 0, r: 18 };
+    let items = [];
+    let spawnTimer = 0;
+    let speedMult = 1;
+
+    function resize() {
+      W = canvas.width = wrap.clientWidth;
+      H = canvas.height = wrap.clientHeight;
+      player.y = H - 90;
+      if (!running) player.x = W / 2;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function movePlayer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      player.x = Math.max(player.r, Math.min(W - player.r, x));
+    }
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (running) movePlayer(e.touches[0].clientX);
+    }, { passive: true });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (running) movePlayer(e.touches[0].clientX);
+    }, { passive: true });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (running && e.buttons === 1) movePlayer(e.clientX);
+    });
+
+    function startGame() {
+      score = 0;
+      speedMult = 1;
+      items = [];
+      spawnTimer = 0;
+      player.x = W / 2;
+      scoreEl.textContent = "0";
+      startScreen.classList.add("hidden");
+      overScreen.classList.add("hidden");
+      shareBtn.textContent = "Skoru Kopyala";
+      running = true;
+      loop();
+    }
+
+    function gameOver() {
+      running = false;
+      cancelAnimationFrame(raf);
+      if (score > best) {
+        best = score;
+        localStorage.setItem("meteor_best", best);
+        bestEl.textContent = best;
+      }
+      finalScoreEl.textContent = score;
+      bestMsgEl.textContent = "En Yüksek Skorun: " + best;
+      overScreen.classList.remove("hidden");
+    }
+
+    function spawn() {
+      const isStar = Math.random() < 0.35;
+      items.push({
+        x: Math.random() * (W - 40) + 20,
+        y: -25,
+        r: isStar ? 13 : 16 + Math.random() * 10,
+        vy: (isStar ? 3.2 : 3.6 + Math.random() * 2.2) * speedMult,
+        type: isStar ? "star" : "meteor"
+      });
+    }
+
+    function loop() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+
+      speedMult += 0.0005;
+      spawnTimer++;
+      const spawnRate = Math.max(16, Math.floor(34 / speedMult));
+      if (spawnTimer >= spawnRate) {
+        spawn();
+        spawnTimer = 0;
+      }
+
+      // Oyuncu gemisi
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Nesneler
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.vy;
+
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+        if (it.type === "star") {
+          ctx.fillStyle = "#facc15";
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.fillStyle = "#ef4444";
+          ctx.shadowColor = "#ef4444";
+          ctx.shadowBlur = 10;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Çarpışma kontrolü
+        const dx = player.x - it.x;
+        const dy = player.y - it.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < player.r + it.r - 3) {
+          if (it.type === "star") {
+            score += 10;
+            scoreEl.textContent = score;
+            items.splice(i, 1);
+            continue;
+          } else {
+            gameOver();
+            return;
+          }
+        }
+
+        if (it.y > H + 40) {
+          if (it.type === "meteor") {
+            score += 1;
+            scoreEl.textContent = score;
+          }
+          items.splice(i, 1);
+        }
+      }
+
+      raf = requestAnimationFrame(loop);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    document.getElementById("restart-btn").addEventListener("click", startGame);
+    shareBtn.addEventListener("click", () => {
+      const text = `Meteor Kaçışı oyununda ${score} puan yaptım! Sen kaç yapabilirsin?`;
+      navigator.clipboard?.writeText(text);
+      shareBtn.textContent = "Kopyalandı!";
+    });
+  </script>
+</body>
+</html>
