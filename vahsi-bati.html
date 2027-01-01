@@ -13,13 +13,13 @@ h1{font:1000 min(15vw,8.9vh,80px)/.88 Georgia,serif;letter-spacing:-.065em;margi
 @media(max-height:590px){article{padding:6px 12px}article nav{margin:4px}button{padding:8px}h2{font-size:22px}#pad{width:92px;height:92px}}
 </style>
 <main id=root><canvas id=world></canvas>
-<section id=title><header><small>━━　CEP OYUN　━━</small><h1>VAHŞİ<br><span>BATI</span></h1></header><footer><p id=stats></p><button class=gold id=play>ATA BİN</button><nav><button id=market>AHIR & SİLAH</button><button id=sound>SES AÇIK</button></nav></footer></section>
+<section id=title><header><small>━━　CEP OYUN · 1.1　━━</small><h1>VAHŞİ<br><span>BATI</span></h1></header><footer><p id=stats></p><button class=gold id=play>ATA BİN</button><nav><button id=market>AHIR & SİLAH</button><button id=sound>SES AÇIK</button></nav></footer></section>
 <section hidden id=hud><header><nav><button id=stop>Ⅱ</button><span id=town></span><b id=gold class=coin></b></nav><div id=quest></div></header><footer><p id=hint></p><nav><div id=pad><div id=knob></div></div><button id=auto>HEDEFE SÜR</button></nav></footer></section>
 <section hidden id=duel><header><small id=enemy></small><strong id=cue>BEKLE</strong></header><footer><p>“ÇEK” işaretinde ekrana dokun.</p><button class=gold id=fire>BEKLE</button></footer></section>
 <section hidden id=modal><article><small>★　SINIR GAZETESİ　★</small><h2 id=heading></h2><div id=body></div><div id=actions></div></article></section>
 </main><script src='bati-sahne.js'></script><script src='bati-giris.js'></script><script>
 'use strict'
-const $=s=>document.getElementById(s),g=$('world').getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,atan2,hypot,min,max,abs}=Math,clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a))
+const $=s=>document.getElementById(s),g=$('world').getContext('2d',{alpha:false,willReadFrequently:true}),pi=Math.PI,{sin,cos,atan2,hypot,min,max,abs}=Math,clamp=(v,a,b)=>max(a,min(b,v)),wrap=a=>atan2(sin(a),cos(a))
 let seed=98,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 let W,H,F,hy,dpr=1
 function resize(){W=$('root').clientWidth;H=$('root').clientHeight;dpr=min(devicePixelRatio,1.65,Math.sqrt(930000/(W*H)));$('world').width=W*dpr;$('world').height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);F=min(H*.78,W*1.29);hy=H*.355}
@@ -56,7 +56,7 @@ objects.push({x:X,z:Z,cactus:rand()>.6,h:.6+rand()*2.9})}
 let grain=document.createElement('canvas');grain.width=grain.height=256
 let gc=grain.getContext('2d')
 for(let i=0;i<12900;i++){gc.fillStyle=i%2?'#72371641':'#ffe3ac47';gc.fillRect(rand()*256,rand()*256,rand()*4,.9)}
-let ground=Array.from({length:1050},()=>[rand()*50-25,rand()*50-25,rand()])
+let ground=Array.from({length:420},()=>[rand()*50-25,rand()*50-25,rand()])
 let ca,sa,cx,cz
 function project(X,Z){let dx=X-cx,dz=Z-cz;return [dx*ca-dz*sa,dx*sa+dz*ca]}
 function point(p,Y=0){let f=F/p[1];return [W/2+p[0]*f,hy+(2.85-Y)*f]}
@@ -71,7 +71,7 @@ if(max(u,v)<0||min(u,v)>W)return
 let top=point(A,h)[1],end=point(B,h)[1]
 poly(tile<0?'#63402d':'#ac703e',u,y,v,z,v,end,u,top)
 if(tile>=0&&atlas.naturalWidth){
-let n=clamp(Math.ceil(abs(v-u)/4),4,100),size=atlas.naturalWidth/2
+let n=clamp(Math.ceil(abs(v-u)/10),2,28),size=atlas.naturalWidth/2
 for(let i=0;i<n;i++){
 let m=l+(r-l)*i/n,b=at(m),c=at(m+(r-l)/n),[X,Y]=point(b),V=point(c)[0]
 if(max(X,V)<0||min(X,V)>W)continue
@@ -159,7 +159,7 @@ poly(grad(-23,46,'#241510','#624222','#28160c'),-24,-226,-19,-248,-7,-251,8,-249
 box('#221412',-22,-234,44,7);ellipse('#d59b50',11,-231,3,3)
 g.restore()}
 let list=[],nightLamp=0
-function draw(){
+function draw(){if(mode==='duel'&&duelBG){g.drawImage(duelBG,0,0,W,H);outlaw(W*.5,H*.765,min(H*.246,W*.53));return}
 sa=sin(a);ca=cos(a);cx=x-sa*5.6;cz=z-ca*5.6
 let night=nightLamp=(1-cos(t/36))*.5
 box('#b97447',0,0,W,H)
@@ -184,7 +184,7 @@ let [tx,tz]=target(),p=project(tx,tz),D=dist()
 if(mode==="ride"&&p[1]>1&&D<65){let [u,v]=point(p);outlaw(u,v,F/p[1]);g.fillStyle='#ffdc60';g.font='bold 22px Georgia';g.textAlign='center';g.fillText('◆',u,v-2.1*F/p[1])}
 box('rgba(17,25,65,'+night*.58+')',0,0,W,H)
 if(mode==='duel'||mode==='result'){
-box('#1e0b0799',0,0,W,H);outlaw(W*.5,H*.765,min(H*.246,W*.53))
+box('#1e0b0799',0,0,W,H);if(mode==='duel'){duelBG=document.createElement('canvas');duelBG.width=W;duelBG.height=H;duelBG.getContext('2d').drawImage($('world'),0,0,W,H)}outlaw(W*.5,H*.765,min(H*.246,W*.53))
 }else{
 horse()
 let dir=wrap(atan2(tx-x,tz-z)-a)
@@ -210,7 +210,7 @@ function toggle(){save.mute=!save.mute;persist();audio();$('sound').textContent=
 $('sound').onclick=toggle;$('market').onclick=()=>shop(home)
 function resetPad(){stick=null;steer=throttle=0;$('knob').style.transform=''}
 function guide(on){auto=on;$('auto').className=on?'on':'';$('auto').textContent=on?'DUR':'HEDEFE SÜR'}
-function ride(){keys.clear();resetPad();guide(false);pace=0;drawn=false;showView('ride');audio();updateHUD()}
+function ride(){then=performance.now();keys.clear();resetPad();guide(false);pace=0;drawn=false;showView('ride');audio();updateHUD()}
 function briefing(){audio();let n=save.rank%9;dialog('ARANIYOR','<h2>'+names[n]+'</h2><p>'+towns[n%3][0]+' · '+reward()+' $</p><p>Soldaki kumandayı ileri iterek sür. Sağa sola çevirerek yön ver. Hedefe sür düğmesi yolu bulur.</p><p>Düelloda “ÇEK” yazınca hemen dokun.</p>',[['YOLA ÇIK',ride],['ANA MENÜ',home]])}
 $('play').onclick=briefing
 function pause(){resetPad();guide(false);persist();music.pause();dialog('MOLA','<p>'+save.rank+' ödül · '+save.cash+' $</p><p>En hızlı çekiş '+(save.best?save.best+' ms':'—')+'</p>',[['DEVAM',ride],['AHIR & SİLAH',()=>shop(pause)],[save.mute?'SESİ AÇ':'SESİ KAPAT',()=>{toggle();pause()}],['ANA MENÜ',home]])}
@@ -253,10 +253,10 @@ a+=steer*dt*2.25;pace+=(throttle*[9,12,15][save.horse]*(throttle<0?.42:1)-pace)*
 let X=x+sin(a)*pace*dt,Z=z+cos(a)*pace*dt
 if(!blocked(X,Z)){x=X;z=Z}else{pace=0;message('Yön değiştir veya geri çekil.')}}
 phase+=abs(pace)*dt*1.33
-if(phase-lastBeat>pi/2){lastBeat=phase;fx()}
+if(phase-lastBeat>pi/2){lastBeat=phase;if(ctx&&ctx.currentTime-(fx.prev||0)>.075){fx.prev=ctx.currentTime;fx()}}
 if(dist()<5.6)duel()
 }
-function duel(){flash=0;resetPad();keys.clear();guide(false);pace=0;persist();showView('duel');enemy=save.rank%9;$('enemy').textContent=names[enemy]+'  •  '+reward()+' $';drawn=false
+function duel(){duelBG=null;flash=0;resetPad();keys.clear();guide(false);pace=0;persist();showView('duel');enemy=save.rank%9;$('enemy').textContent=names[enemy]+'  •  '+reward()+' $';drawn=false
 signal=performance.now()+1500+Math.random()*2400
 $('cue').textContent=$('fire').textContent='BEKLE';$('fire').className='gold';music.volume=.12}
 function fire(){if(mode!=='duel')return
@@ -275,13 +275,13 @@ dialog(ok?(save.rank%9?'ÖDÜL SENİN':'EFSANE OLDUN'):'DÜELLOYU KAYBETTİN','<
 mode='result'}
 function suspend(){if(mode==='ride'||mode==='duel')pause();music.pause();keys.clear();persist()}
 document.onvisibilitychange=()=>{if(document.hidden)suspend()};onpagehide=suspend
-let then=performance.now(),lastUI=0,lastSave=0,slow=0
+let duelBG=null;let then=performance.now(),lastUI=0,lastSave=0,slow=0
 function frame(now){
 requestAnimationFrame(frame);let delta=(now-then)/1000,dt=clamp(delta,0,.055);then=now;clock+=dt
 if(mode==='title'||document.hidden)return
 if(mode==='modal'||mode==='result'&&flash<=0)return
 if(mode==='ride'){
-advance(dt);if(clock-lastUI>.11){lastUI=clock;updateHUD()}
+let remaining=clamp(delta,0,.85);while(remaining>0&&mode==='ride'){let step=min(remaining,.04);advance(step);remaining-=step}if(clock-lastUI>.11){lastUI=clock;updateHUD()}
 if(clock-lastSave>4){persist();lastSave=clock}
 slow=clamp(slow+(delta>.03?1:-1),0,42)
 if(slow>40&&dpr>1){dpr=max(1,dpr-.23);$('world').width=W*dpr;$('world').height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);slow=0}}
