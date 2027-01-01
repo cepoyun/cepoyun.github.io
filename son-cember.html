@@ -854,10 +854,19 @@ for(let i=0;i<400;i++){
  let a=rnd()*2*PI,r=111+rnd()*80
  mesh(0x5a9ca9,r*sin(a),-.86,r*cos(a),1.6+rnd()*4,.03,.25)
 }
-const hill=new T.ConeGeometry(.5,1,7)
-for(let i=0;i<79;i++){
- let r=150+rnd()*65,a=i*PI*2/79,h=20+rnd()*48
- mesh(i%2?0x6f847f:0x687978,r*cos(a),h*.24-3,r*sin(a),90,h,74,0,hill,a)
+// Two uneven coastal ridges behind the dock.
+for(let layer=0;layer<2;layer++){
+ let arr=batches[0],base=arr.p.length/3
+ for(let j=0;j<=360;j++){
+  let q=j*PI/180,R=128+layer*39+6*cos(11*q),h=12+12*layer+4*sin(8*q+3*layer)+2*sin(q*23)+1.3*cos(43*q)+.64*sin(91*q)
+  for(let level=0;level<3;level++){
+   let r=R+(level-2)*5
+   arr.p.push(r*cos(q),[-3,h*.72,h][level],r*sin(q))
+   arr.n.push(-.75*cos(q),.65,-.75*sin(q));arr.u.push(0,0)
+   col.set(layer?0x768594:0x526373);col.multiplyScalar(.5+.12*level+.08*cos(23*q));arr.c.push(col.r,col.g,col.b)
+   if(j&&level){let k=base+j*3+level;arr.i.push(k-4,k-1,k,k-4,k,k-3)}
+  }
+ }
 }
 for(let p of [[.3,34],[-47,45],[-12,67],[55,63],[51,33],[-65,23],[-20,5],[24,16],[-57,-23],[51,-14],[22,-48],[60,-66],[-66,-63],[-33,-52],[2,-28],[-9,-72],[3,10],[69,0]])spawnPoints.push(p)
 lootPoints.push([1.3,55],[-4,39],[10,48],[-13,52],[-24,37],[-41,54],[-56,36],[-67,1],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[47,-5],[12,14],[9,-16],[-12,-15],[-25,-22],[-60,-23],[66,-21],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[24,68],[-39,70])
@@ -1009,16 +1018,27 @@ window.makeSoft=function(T,view){
      else triangle(A,a*5,k*5,c*5);
    }
  }
- function visit(o){if(o.material?.transparent)transparent.push(o);else draw(o)}
+ let fixedColor,fixedDepth,signature=''
+ function visit(o){if(o.name.startsWith('port'))return;if(o.material?.transparent)transparent.push(o);else draw(o)}
  function render(scene,camera,width,height){
    if(width!==w||height!==h){
-     view.width=w=width;view.height=h=height;
+     signature='';view.width=w=width;view.height=h=height;
      frame=ctx.createImageData(w,h);data=frame.data;depth=new Float32Array(w*h);
    }
-   data.fill(0);depth.fill(0);
+   
    scene.updateMatrixWorld();camera.updateMatrixWorld();
    near=camera.near;far=camera.far;vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    frustum.setFromProjectionMatrix(vp);
+   // The terminal is stationary. Reuse both layers while the camera stays still.
+   let current=vp.elements.join(',')
+   if(current!==signature){
+     data.fill(0);depth.fill(0)
+     for(let o of scene.children)if(o.name.startsWith('port'))draw(o)
+     if(!fixedDepth||fixedDepth.length!==depth.length){
+       fixedDepth=new Float32Array(depth.length);fixedColor=new Uint8ClampedArray(data.length)
+     }
+     fixedDepth.set(depth);fixedColor.set(data);signature=current
+   }else{data.set(fixedColor);depth.set(fixedDepth)}
    transparent.length=0;scene.traverseVisible(visit);for(let o of transparent)draw(o);ctx.putImageData(frame,0,0);
  }
  return {render};
@@ -1121,7 +1141,7 @@ function start(){
  }
  items.forEach((l,i)=>{l.type=i%6;l.active=true;l.top.material.color.set(colors[l.type])})
  p=units[0];time=gameClock=frags=zoom=phase=hit=damage=med=reload=yaw=lastStep=flash=lock=0;pitch=-.032;rad=114;next=20;ads=crouch=shrinking=false;remaining=16;meds=2;near=target=null;traces.length=0
- $('pick').hidden=true;$('duck').classList.remove('on');$('aim').classList.remove('on');note('Sol kol ile ilerle  •  Sağa sürükleyerek bak',3.5)
+ $('pick').hidden=true;$('duck').classList.remove('on');$('aim').classList.remove('on');note('Sol kolla ilerle  •  Sağda kaydırarak bak',3.5)
  resume()
 }
 $('play').onclick=start
@@ -1250,9 +1270,9 @@ function camera(){
  let dx=-sin(yaw)*dist+cos(yaw)*side,dz=cos(yaw)*dist+sin(yaw)*side
  let y=dy-sin(pitch)*dist
  let k=max(0,wall(p.x,p.z,dy,p.x+dx,p.z+dz,y,.17)-.016)
- cam.position.set(p.x+dx*k,dy+(y-dy)*k+.022*p.recoil,p.z+dz*k)
+ cam.position.set(p.x+dx*k,dy+(y-dy)*k+(soft?0:.022*p.recoil),p.z+dz*k)
  p.model.root.visible=k>.49&&zoom<.64
- cam.rotation.set(pitch+p.recoil*.008,-yaw,0,'YXZ')
+ cam.rotation.set(pitch+(soft?0:p.recoil*.008),-yaw,0,'YXZ')
  cam.fov=61-(p.gun===2?35:21)*zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld()
 }
 function findTarget(){
@@ -1322,7 +1342,7 @@ function ring(dt){
  rad=mix(r0,r,clamp((time-t0)/(t-t0),0,1))
  zoneMesh.scale.set(max(.01,rad),1,max(.01,rad))
  let out=hypot(p.x,p.z)>rad
- $('timer').textContent=(out?'ALAN DIŞI':shrinking?'DARALIYOR':'ÇEMBER')+'  '+max(0,ceil(t-time))+' sn'
+ display('timer',(out?'ALAN DIŞI':shrinking?'DARALIYOR':'ÇEMBER')+'  '+max(0,ceil(t-time))+' sn')
  $('zone').style.color=out?'#ff866f':'#88ecee'
  for(let u of units)if(!u.dead&&(hypot(u.x,u.z)>rad||time>165))hurt(u,dt*(time>153?24:3+i*.65),null)
 }
@@ -1341,7 +1361,9 @@ function tick(dt){
  camera();findTarget()
  if((fireDown||keys.has('Space'))&&target&&save.assist){
   let u=target,a=cam.position,dx=u.x-a.x,dz=u.z-a.z,k=1-exp(-dt*6)
-  yaw+=wrap(atan2(dx,-dz)-yaw)*k;pitch=mix(pitch,atan2(1.28-a.y,hypot(dx,dz)),k)
+  let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2(1.28-a.y,hypot(dx,dz))-pitch
+  if(abs(yAdjust)>.004)yaw+=yAdjust*k
+  if(abs(pAdjust)>.009)pitch+=pAdjust*k
   camera()
  }
  p.yaw=yaw
@@ -1353,9 +1375,9 @@ function tick(dt){
   let d=distance(l,p);l.o.visible=l.active&&d<27&&((l.x-p.x)*sin(yaw)-(l.z-p.z)*cos(yaw)>-4)
   if(l.active&&d<2.65&&(!near||d<distance(near,p))&&wall(p.x,p.z,1,l.x,l.z,.25)>=1)near=l
  }
- if(near)$('pick').textContent='AL　•　'+lootTypes[near.type]
+ if(near)display('pick','AL　•　'+lootTypes[near.type])
  $('pick').hidden=!near
- if(time>=msgUntil)$('notice').textContent=''
+ if(time>=msgUntil&&$('notice').textContent)$('notice').textContent=''
 }
 function point(x,y,z){
  project.set(x,y,z).project(cam)
@@ -1377,6 +1399,7 @@ function radar(){
  g.fillStyle='#ffe29f4d';g.beginPath();g.moveTo(0,0);g.lineTo(-10,-25);g.lineTo(10,-25);g.fill()
  g.beginPath();g.moveTo(0,-8);g.lineTo(-5,5);g.lineTo(0,3);g.lineTo(5,5);g.closePath();g.fillStyle='#ffcb42';g.strokeStyle='#000';g.lineWidth=1;g.stroke();g.fill();g.restore()
 }
+function display(id,text){let el=$(id);if(el.textContent!==String(text))el.textContent=text}
 function overlay(dt){
  g.clearRect(0,0,W,H)
  let cx=W/2,cy=H/2,out=hypot(p.x,p.z)>rad
@@ -1405,7 +1428,7 @@ function overlay(dt){
  }
  }
  for(let i=traces.length-1;i>=0;i--){
-  let f=traces[i];f.t-=dt
+  let f=traces[i];f.t-=min(.04,dt)
   let a=point(f.x,f.y,f.z),b=point(f.X,f.Y,f.Z)
   if(f.player&&zoom>.8)a=[cx,cy+12]
   if(a&&b&&(f.player||wall(p.x,p.z,1.6,f.x,f.z,f.y)>=1)){
@@ -1446,7 +1469,7 @@ function overlay(dt){
  }
  if(reload||med)tag((med?'İYİLEŞİYOR  ':'DOLDURULUYOR  ')+(med||reload).toFixed(1),cx,cy+42,'#fff')
  radar()
- $('alive').textContent=remaining;$('kills').textContent=frags;$('hp').style.width=p.hp+'%';$('hp').style.background=p.hp<30?'#ff6037':'#f5efdc';$('armor').style.width=p.armor+'%';$('ammo').textContent=p.ammo+' / '+p.reserve;$('meds').textContent=meds;$('weapon').textContent=guns[p.gun].n
+ display('alive',remaining);display('kills',frags);$('hp').style.width=p.hp+'%';$('hp').style.background=p.hp<30?'#ff6037':'#f5efdc';$('armor').style.width=p.armor+'%';display('ammo',p.ammo+' / '+p.reserve);display('meds',meds);display('weapon',guns[p.gun].n)
 }
 function draw(dt){
  map.update(dt,p.x,p.z)
@@ -1461,17 +1484,20 @@ function draw(dt){
  let a=H*.69*61/cam.fov,w=a*sky.width/sky.height
  $('stage').style.backgroundSize=w+'px '+a+'px'
  $('stage').style.backgroundPosition=(W/2-w*(.58+yaw/(2*PI)))+'px '+min(0,H*.5-a*.92+Math.tan(pitch)*H*.5/Math.tan(cam.fov*PI/360))+'px'
- if(soft){let n=min(W,Math.round(376*quality));soft.render(scene,cam,n,Math.round(H/W*n))}
+ if(soft){let n=min(W,Math.round(350*quality));soft.render(scene,cam,n,Math.round(H/W*n))}
  else gl.render(scene,cam)
  overlay(dt)
 }
 function frame(now){
  if(state!=='play'&&state!=='finish')return
- let delta=max(0,(now-last)*.001),dt=min(.091,delta);last=now;gameClock+=dt
- if(delta>.041)slow++;else slow=max(0,slow-1)
+ let delta=max(0,(now-last)*.001),dt=min(.235,delta);last=now;gameClock+=dt
+ if(delta>.041)slow+=delta>.1?6:1;else slow=max(0,slow-1)
  if(slow>34&&quality>.69){quality=max(.68,quality-.12);resize();slow=0}
  hit-=dt;damage-=dt;flash-=dt
- if(state==='play'&&dt>0)tick(dt)
+ if(dt>0){
+  let steps=ceil(dt/.05)
+  for(let j=0;j<steps&&state==='play';j++)tick(dt/steps)
+ }
  if(state==='finish'&&gameClock>=endAt){result();return}
  draw(dt)
  raf=requestAnimationFrame(frame)
