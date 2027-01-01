@@ -13,11 +13,11 @@ h1{font:1000 min(15vw,8.9vh,80px)/.88 Georgia,serif;letter-spacing:-.065em;margi
 @media(max-height:590px){article{padding:6px 12px}article nav{margin:4px}button{padding:8px}h2{font-size:22px}#pad{width:92px;height:92px}}
 </style>
 <main id=root><canvas id=world></canvas>
-<section id=title><header><small>━━　CEP OYUN · 3.0　━━</small><h1>VAHŞİ<br><span>BATI</span></h1></header><footer><p id=stats></p><button class=gold id=play>ATA BİN</button><nav><button id=market>AHIR & SİLAH</button><button id=sound>SES AÇIK</button></nav></footer></section>
+<section id=title><header><small>━━　CEP OYUN · 4.0　━━</small><h1>VAHŞİ<br><span>BATI</span></h1></header><footer><p id=stats></p><button class=gold id=play>ATA BİN</button><nav><button id=market>AHIR & SİLAH</button><button id=sound>SES AÇIK</button></nav></footer></section>
 <section hidden id=hud><header><nav><button id=stop>Ⅱ</button><span id=town></span><b id=gold class=coin></b></nav><div id=quest></div></header><footer><p id=hint></p><nav><div id=pad><div id=knob></div></div><button id=auto>HEDEFE SÜR</button></nav></footer></section>
 <section hidden id=duel><header><small id=enemy></small><strong id=cue>BEKLE</strong></header><footer><p>“ÇEK” işaretinde ekrana dokun.</p><button class=gold id=fire>BEKLE</button></footer></section>
 <section hidden id=modal><article><small>★　SINIR GAZETESİ　★</small><h2 id=heading></h2><div id=body></div><div id=actions></div></article></section>
-</main><script src='bati-sahne.js'></script><script src='bati-giris.js'></script><script src="bati-doku.js"></script><script src="bati-v3.js"></script><script>/*The MIT License
+</main><script src='bati-sahne.js'></script><script src='bati-giris.js'></script><script src="bati-doku.js"></script><script src="bati-v4.js"></script><script src="bati-v3.js"></script><script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
 
@@ -56,11 +56,11 @@ onresize=resize;resize()
 let sky=new Image,atlas=new Image
 sky.src=window.westScene[0];atlas.src=window.westScene[1]
 $('title').style.backgroundImage='linear-gradient(#10111a44,transparent 56%,#100902de),url('+window.westMenu[0]+')'
-const towns=[['Kızıl Toz',0,0],['Gümüş Dere',86,87],['Kara Kaya',-73,116],['Bakır Maden',92,-12],['Çamlı Geçit',-84,7],['Akçakilise',38,124],['Demir Gar',-44,57]],names=['Kör Jack','Kızıl Rosa','Kara Ben','Tilki Sam','Gece Gölgesi','Çakal Joe','Kül Morgan','Kuzgun','Demir Wade','Sis Mary','Kırık Diş','Elmas Lee','Sarı Bill','Kara Tilki','Son Baron','Kum Fırtınası','Yalnız Finn','Gece Lara','Dumanlı Ned','Solak Tom','Kara Kont'],horses=['Kestane','Bozkır','Gece Yeli'],guns=['Altıpatlar','Şahin','Gümüş Kurt'],key='cepoyun.west.1'
+const towns=[['Kızıl Toz',0,0],['Gümüş Dere',86,87],['Kara Kaya',-73,116],['Bakır Maden',92,-12],['Çamlı Geçit',-84,7],['Akçakilise',38,124],['Demir Gar',-44,57],['Fener Koyu',-16,130],['Kızıl Çark',43,17]],names=['Kör Jack','Kızıl Rosa','Kara Ben','Tilki Sam','Gece Gölgesi','Çakal Joe','Kül Morgan','Kuzgun','Demir Wade','Sis Mary','Kırık Diş','Elmas Lee','Sarı Bill','Kara Tilki','Son Baron','Kum Fırtınası','Yalnız Finn','Gece Lara','Dumanlı Ned','Solak Tom','Kara Kont','Kaptan Eli','Paslı Jim','İnci May','Körfez Kurdu','Kızıl Clay','Usta Cole'],horses=['Kestane','Bozkır','Gece Yeli'],guns=['Altıpatlar','Şahin','Gümüş Kurt'],key='cepoyun.west.1'
 let save={cash:0,rank:0,horse:0,gun:0,best:0,mute:false,x:0,z:-18,a:0,time:0}
 try{Object.assign(save,JSON.parse(localStorage.getItem(key)))}catch{}
 let {x,z,a}=save,t=save.time,mode='title',pace=0,phase=0,steer=0,throttle=0,auto=false,stick=null,flash=0,info='',expiry=0,enemy,signal,deadline,drawn=false,clock=0,route=[],lastBeat=0
-const target=()=>{let n=save.rank%21,city=towns[n%7];return [city[1],city[2]+[9,0,-8][Math.floor(n/7)]]},reward=()=>65+save.rank%21*15,dist=()=>hypot(target()[0]-x,target()[1]-z)
+const target=()=>{let n=save.rank%27,city=towns[n%9];return [city[1],city[2]+[9,0,-8][Math.floor(n/9)]]},reward=()=>65+save.rank%27*15,dist=()=>hypot(target()[0]-x,target()[1]-z)
 function persist(){Object.assign(save,{x,z,a,time:t});try{localStorage.setItem(key,JSON.stringify(save))}catch{$('stats').textContent='Bu tarayıcıda kayıt kapalı'}}
 let music=new Audio(window.westMenu[1]),ctx
 music.loop=true;music.volume=.36
@@ -80,7 +80,7 @@ for(let [,u,v] of towns)for(let s of [-1,1])for(let j=-2;j<=2;j++){
 let h=5+rand()*2.4,b={x:u+s*11,z:v+j*10,w:4,d:4,h,type:Math.floor(rand()*4),side:s};structures.push(b);objects.push(b)}
 for(let i=0;i<850;i++){
 let X=rand()*260-130,Z=rand()*225-54
-if(towns.some(([,u,v])=>abs(X-u)<17&&abs(Z-v)<27))continue
+if((abs(X+16)<25&&Z>154)||towns.some(([,u,v])=>abs(X-u)<17&&abs(Z-v)<27))continue
 objects.push({x:X,z:Z,cactus:rand()>.6,h:.6+rand()*2.9})}
 let teleport=false,limit=350
 if(blocked(x,z)){let town=towns.find(([,u,v])=>abs(x-u)<18&&abs(z-v)<36);if(town){x=town[1];z=town[2]-19;a=0}else{x=0;z=-18;a=0}}
@@ -94,7 +94,7 @@ let fog=S.fog=new T.FogExp2(0xeab17b,.013),sun=new T.DirectionalLight(0xffe2bb,1
 sun.position.set(-6,9,4);S.add(sun,ambient)
 function group(parent=S){let o=new T.Group;parent.add(o);return o}
 let mats=[],pixels=[],maps=[]
-for(let i=0;i<21;i++){
+for(let i=0;i<29;i++){
 let canvas=document.createElement('canvas');canvas.width=canvas.height=384
 let c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,384,384)
 let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=2
@@ -110,6 +110,7 @@ if(atlas.naturalWidth)fill(atlas,1);else atlas.onload=()=>fill(atlas,1)
 let hide=new Image;hide.onload=()=>fill(hide,5);hide.src=window.westHide
 for(let i=0;i<3;i++)if(window.newWest){
 let img=new Image;img.onload=()=>fill(img,9+i*4);img.src=window.newWest[i]}
+for(let i=0;i<2;i++)if(window.west4){let img=new Image;img.onload=()=>fill(img,21+i*4);img.src=window.west4[i]}
 function sculpt(rows,n=14){
 let p=[],uv=[],idx=[]
 for(let i=0;i<rows.length;i++){
@@ -132,7 +133,7 @@ uv.push(.041+u*.918,.027+y*.932)
 if(j&&i){let k=j*(nx+1)+i;ix.push(k-nx-2,k-nx-1,k,k-nx-2,k,k-1)}
 }}
 let f=new T.BufferGeometry;f.setIndex(ix);f.setAttribute('position',new T.Float32BufferAttribute(p,3));f.setAttribute('uv',new T.Float32BufferAttribute(uv,2));f.computeVertexNormals();return f}
-let turn=0,previousAngle=a,canter=0
+let stride=0,lean=0,turn=0,previousAngle=a,canter=0
 
 const cube=new T.BoxGeometry,orb=new T.SphereGeometry(1,software?7:14,software?5:10),pole=new T.CylinderGeometry(1,1,1,software?7:12),sheet=new T.PlaneGeometry,rock=new T.DodecahedronGeometry
 function batch(parent,callback){
@@ -154,10 +155,10 @@ const brown=0x492c1f,ink=0x211b1a,iron=0x625c52,gold=0xe5a944
 let terrain=batch(group(),b=>b(0xffdab0,0,-.01,-50,440,430,1,-pi/2,0,0,sheet,5,54))
 let buildings=[]
 for(let o of structures){
-let id=towns.findIndex(r=>r[1]===o.x-o.side*11),y=o.h,paint=[0x924b2f,0x488381,0x49352f,0x92341c,0x526341,0xc18b54,0x284039][id]
+let id=towns.findIndex(r=>r[1]===o.x-o.side*11),y=o.h,paint=[0x924b2f,0x488381,0x49352f,0x92341c,0x526341,0xc18b54,0x284039,0x29616a,0x783622][id]
 let home=batch(group(),(b,e)=>{
 b(0xb89b87,0,y/2,-.08,8,y,7.84,0,0,0,cube,6,2)
-b(0xffffff,0,y/2,3.86,8,y,1,0,0,0,sheet,id===5?18:id===6?19+(o.type%2):1+o.type)
+b(0xffffff,0,y/2,3.86,8,y,1,0,0,0,sheet,id>=7?21+2*(id-7)+o.type%2:id===5?18:id===6?19+(o.type%2):1+o.type)
 b(ink,0,y,0,8.4,.22,8.5)
 b(paint,0,y+.26,3.8,8.32,.5,.36)
 b(0xdab380,0,.155,4.38,8,.29,1.5,0,0,0,cube,6,3)
@@ -170,6 +171,13 @@ b(0xffc360,s*1.38,2.41,4.78,.21,.38,.21)
 b(iron,s*1.38,2.65,4.78,.29,.1,.29)}
 b(0x744524,3,.68,4.43,.35,.83,.35,0,0,0,pole)
 for(let h of [.39,.91])b(ink,3,h,4.43,.364,.055,.364,0,0,0,pole)
+if(id>=7){
+for(let s of [-1,1]){
+b(id===7?0x284942:0x453731,0,y+.8,s*2.1,8.65,.22,4.7,s*.34)
+b(iron,s*3.2,y+.36,4.54,.11,1.19,.11)
+if(id===7){b(0xfceacc,s*3.2,3.2,4.87,.17,1,.19);b(0xbd3d23,s*3.2,3.22,4.87,.2,.36,.2)}
+else b(0x593931,s*3.1,y*.5,4,.18,y,.21)}
+if(id===8)b(iron,-2,y+1.2,1,.46,3.2,.46,0,0,0,pole)}
 if(id===5||id===6){
 for(let r of [-1,1])b(id===5?0xb95632:0x344441,0,y+.68,r*2.1,8.69,.18,4.67,r*.31)
 b(0x834a32,2.6,y+1,-1,.68,2.48,.77)}
@@ -276,12 +284,56 @@ for(let l=0;l<5;l++)e(0x566130,X+cos(l*1.26),4.2,4+sin(l*1.26),.38,.18,1.52,.23,
 })
 chapel.position.set(38,0,-154);buildings.push(chapel)
 
+let shore=batch(group(),(b,e)=>{
+for(let j=0;j<18;j++)b(0x326976,0,.034,-j*2,48,.04,2.02)
+for(let j=0;j<120;j++)b(j%2?0x609294:0xaac0ad,rand()*44-22,.064,-rand()*32,.3+rand()*3,.01,.09)
+for(let j=0;j<29;j++)b(0xb7875e,0,.19,1-j*.4,3,.19,.38,0,0,0,cube,6)
+for(let s of [-1,1])for(let j=0;j<5;j++)b(brown,1.48*s,.45,1-j*2.7,.109,1,.109,0,0,0,pole)
+for(let j=0;j<6;j++)b(j%2?0xf1dec0:0xa93722,0,1.19+j*2.26,-13,2.22-j*.16,2.27,2.22-j*.16,0,0,0,pole)
+for(let j=0;j<4;j++)b(ink,0,2+j*3,-11.08+j*.23,.43,1,.11)
+b(ink,0,13.59,-13,2.08,.29,2.08,0,0,0,pole)
+b(0xffca57,0,14.6,-13,1.23,1.92,1.23,0,0,0,pole)
+for(let j=0;j<8;j++)b(ink,1.33*sin(j*pi/4),14.6,-13+1.33*cos(j*pi/4),.109,2,.109)
+b(0x892412,0,16,-13,1,1,1,0,0,0,new T.CylinderGeometry(.25,1.95,1.02,12))
+for(let s of [-1,1]){
+e(brown,s*7,.42,-5,3,.69,1.16)
+b(ink,s*7,3.5,-5,.118,6.7,.12)
+for(let j=0;j<15;j++)b(0xffeacd,s*(7.18+.067*j),6.32-j*.334,-5,.21+j*.13,.353,.091)
+}
+})
+shore.position.set(-16,0,-156);buildings.push(shore)
+let mill=batch(group(),(b,e)=>{
+b(0x65301d,0,3.7,0,17,7.4,7,0,0,0,cube,6,3)
+for(let j=-1;j<=1;j++)b(0xffffff,j*5.6,3.7,3.55,5.58,7.4,1,0,0,0,sheet,23)
+for(let s of [-1,1]){
+b(0x432e26,0,8,s*2,18,.3,4.5,s*.34)
+b(0x903e28,s*6,9,-1,1.42,18,1.42,0,0,0,pole)
+for(let j=0;j<6;j++)b(iron,6*s,8.7+j*1.8,-1,1.47,.24,1.47,0,0,0,pole)
+for(let j=0;j<4;j++)b(0xffaf43,s*(2.6+j*1.37),2.09,3.64,.65,1.66,.08)
+}
+})
+mill.position.set(43,0,-49);buildings.push(mill)
+let wheel=batch(group(),b=>{
+for(let j=0;j<18;j++){
+let q=j*pi/9
+b(brown,3.53*cos(q),3.53*sin(q),0,.81,.32,1.54,0,0,q)
+for(let s of [-1,1]){
+b(iron,3.4*cos(q),3.4*sin(q),s*.74,.21,1.29,.19,0,0,q+.17)
+if(j%2===0)b(brown,1.7*cos(q),1.7*sin(q),s*.66,3.42,.21,.16,0,0,q)}}
+b(iron,0,0,0,.48,2.26,.48,pi/2,0,0,pole)})
+wheel.position.set(43,4,-44);buildings.push(wheel)
 let rig=group(),body=group(rig),neck=group(body),tail=group(body),legs=[],horseMeshes=[],rider=group(body)
-function coat(o){for(let mesh of o.children)if(mesh.material===mats[7])horseMeshes.push(mesh)}
+function coat(o){for(let mesh of o.children)if(mesh.material===mats[27])horseMeshes.push(mesh)}
 batch(body,(b,e)=>{
-e(0xffffff,0,1.29,0,.445,.52,1.021,.06,0,0,7)
-e(0xffffff,0,1.32,.629,.455,.49,.51,0,0,0,7)
-e(0xffffff,0,1.365,-.65,.409,.5,.476,0,0,0,7)
+e(0xffffff,0,1.29,0,.445,.52,1.021,.06,0,0,27)
+e(0xffffff,0,1.32,.624,.433,.466,.485,0,0,0,27)
+for(let s of [-1,1]){
+e(0xffffff,.202*s,1.281,.735,.265,.451,.393,-.14,0,-s*.09,27)
+e(0xffffff,.215*s,1.24,-.693,.211,.429,.318,-.2,0,0,27)
+b(0x3e2116,.48*s,1.411,.69,.044,.419,.045,.037)
+b(gold,.48*s,1.437,.72,.065,.071,.025)
+}
+e(0xffffff,0,1.365,-.65,.409,.5,.476,0,0,0,27)
 e(0x942e1c,0,1.665,.064,.492,.194,.59)
 e(0xd2a074,0,1.725,.052,.47,.17,.534,0,0,0,8)
 b(0xffddae,0,1.754,.513,.118,.93,.118,0,0,pi/2,pole,13)
@@ -295,14 +347,14 @@ b(0x442918,s*.41,1.301,.71,.043,.062,.535,.096,s*.47)
 b(gold,s*.414,1.34,.761,.062,.073,.031)
 b(0x322119,s*.456,1.15,-.217,.048,.52,.047)
 b(iron,s*.472,.945,-.215,.212,.04,.13)
-e(0xffffff,s*.19,1.36,.712,.285,.412,.416,.08,0,0,7)
+e(0xffffff,s*.19,1.36,.712,.285,.412,.416,.08,0,0,27)
 b(gold,s*.45,1.49,.55,.051,.075,.014)
 b(brown,s*.43,1.35,-.16,.042,.56,.11)}})
 coat(body)
 neck.position.set(0,1.46,-.674)
 batch(neck,(b,e)=>{
-b(0xffffff,0,0,0,1,1,1,0,0,0,sculpt([[-.12,.245,.21,-.14],[.073,.328,.35,-.19],[.32,.266,.345,-.27],[.596,.211,.26,-.366],[.84,.16,.173,-.474],[.993,.148,.117,-.567]]),7)
-e(0xffffff,0,.856,-.684,.199,.222,.461,-.54,0,0,7)
+b(0xffffff,0,0,0,1,1,1,0,0,0,sculpt([[-.12,.245,.21,-.14],[.073,.328,.35,-.19],[.32,.266,.345,-.27],[.596,.211,.26,-.366],[.84,.16,.173,-.474],[.993,.148,.117,-.567]]),27)
+e(0xffffff,0,.856,-.684,.199,.222,.461,-.54,0,0,27)
 e(0x49372c,0,.656,-1.018,.17,.16,.189)
 e(0xead9ba,0,.912,-.819,.043,.064,.254,-.57)
 for(let s of [-1,1]){
@@ -324,24 +376,34 @@ for(let side of [-1,1])for(let fore of [true,false]){
 let upper=group(rig),shin=group(upper),foot=group(shin)
 upper.position.set(side*.259,1.307,fore?-.608:.655)
 shin.position.set(0,-.583,fore?.071:.14);foot.position.set(0,-.536,-.061)
-batch(upper,(b,e)=>{e(0xffffff,0,-.209,.033,fore?.142:.184,.405,fore?.164:.224,-.17,0,0,7);e(0xffffff,0,-.494,.08,.092,.22,.106,-.2,0,0,7)})
+batch(upper,(b,e)=>{e(0xffffff,0,-.209,.033,fore?.142:.184,.405,fore?.164:.224,-.17,0,0,27);e(0xffffff,0,-.494,.08,.092,.22,.106,-.2,0,0,27)})
 coat(upper)
 batch(shin,(b,e)=>{e(0x623a25,0,-.05,0,.102,.126,.106);e(0x4b2c1e,0,-.279,-.025,.062,.31,.069,.107);e(0xe3c699,0,-.484,-.052,.078,.103,.076)})
 batch(foot,(b,e)=>{b(0x322520,0,-.126,-.049,.095,.12,.125,-.06,0,0,pole);b(iron,0,-.176,-.051,.096,.022,.127,-.06,0,0,pole)})
 legs.push({upper,shin,foot,side,fore})}
 rider.position.set(0,1.815,0)
 let outlaw3=group(),gunArm,enemyCoat
+function jacket(){
+let geo=new T.PlaneGeometry(1,1,14,8),p=geo.attributes.position
+for(let j=0;j<p.count;j++){
+let h=p.getY(j)+.5,q=p.getX(j)*2.73
+let width=.234+.06*h-.024*Math.sin(h*6)-.039*h**8
+p.setXYZ(j,width*sin(q),.094+h*.566,.018+(.176+.018*sin(h*pi))*cos(q)+.005*sin(8*q+3*h))
+}
+geo.computeVertexNormals();return geo}
 function cowboy(parent,mount){
 let shirt=mount?0x94301b:0x313739
 batch(parent,(b,e)=>{
 e(0x272224,0,.159,0,.229,.267,.165)
-e(0xbe9d77,0,.399,0,.264,.339,.168,0,0,0,8)
+b(mount?0x303b3b:0x46302a,0,0,0,1,1,1,0,0,0,sculpt([[.045,.193,.123,0],[.18,.217,.144,0],[.45,.251,.153,0],[.55,.285,.133,0],[.645,.144,.114,0]]))
+b(0xffffff,0,0,0,1,1,1,0,mount?0:pi,0,jacket(),mount?25:26)
+e(0x90482b,0,.686,0,.106,.156,.107)
 if(!mount){
-b(0xffffff,0,.359,-.202,.426,.511,.042,0,pi,0,cube,14)
+
 b(0x3a2015,0,.087,0,.49,.094,.338)
 b(gold,0,.087,-.184,.101,.064,.014)
 for(let s of [-1,1]){
-e(0x292320,.151*s,.344,-.106,.104,.287,.072,0,0,-s*.13)
+
 e(0x33271d,.195*s,-.078,.087,.111,.317,.164,0,0,s*.18)
 b(0xb8946c,.207*s,-.148,-.093,.1,.28,.079,0,0,s*.13,cube,8)
 e(0x4a3020,.202*s,-.606,0,.108,.146,.11)
@@ -351,11 +413,11 @@ for(let i=0;i<3;i++)e(gold,0,.213+i*.062,-.19,.012,.012,.009)
 
 e(0xbd5528,0,.637,-.055,.193,.093,.183)
 }
-e(shirt,0,.55,.012,.341,.166,.175)
-b(0xffe9d9,0,.401,.156,.577,.452,.067,-.13,0,.11,cube,13)
-for(let k=0;k<3;k++)b(0xe7b765,0,.23+k*.039,.208,.532,.017,.021,0,0,.14)
+e(shirt,0,.55,0,.327,.112,.132)
+if(mount){e(0xa73b21,0,.66,.008,.185,.058,.159,0,0,0,13)
+
 b(brown,0,.437,.235,.091,.677,.03,0,0,-.627)
-for(let k=0;k<7;k++)b(gold,-.146+k*.047,.228+k*.067,.257,.103,.028,.021,0,0,-.627)
+for(let k=0;k<7;k++)b(gold,-.146+k*.047,.228+k*.067,.257,.103,.028,.021,0,0,-.627)}
 if(mount)e(0xba7446,0,.819,-.023,.143,.205,.153);else b(0xffffff,0,0,0,1,1,1,0,0,0,face(),9)
 e(0x322218,0,.824,.048,.149,.185,.119)
 if(mount){
@@ -372,15 +434,25 @@ e(0xbf8956,0,.956,-.021,.343,.028,.309,0,0,-.044,8)
 b(0x50321e,0,1.018,-.022,.193,.193,.174,0,0,0,pole)
 b(ink,0,.967,-.021,.201,.041,.182,0,0,0,pole)
 for(let s of [-1,1]){
-e(0x29303a,s*(mount?.347:.133),-.123,mount?-.118:0,.113,.334,.133,mount?.58:0,0,s*(mount?.56:.14))
+b(0xe3ddde,s*(mount?.31:.137),0,0,1,1,1,mount?.58:0,0,s*(mount?.48:.1),sculpt([[-.72,.082,.087,.006],[-.51,.105,.107,.013],[-.413,.095,.109,-.012],[-.36,.11,.115,-.01],[-.21,.124,.136,.003],[-.05,.135,.145,0],[.062,.117,.131,0]].slice(mount?2:0),10),28)
+if(!mount){
+b(0x47291b,s*.19,-.696,0,.106,.025,.104,0,0,0,pole)
+e(ink,s*.21,-.975,-.083,.113,.036,.193)
+b(brown,s*.21,-.957,.031,.184,.07,.129)
+}
 e(0x302017,s*(mount?.48:.196),mount?-.423:-.652,mount?-.126:0,.093,mount?.238:.299,.098,mount?-.36:0)
-e(brown,s*(mount?.48:.21),mount?-.613:-.924,-.091,.104,.097,.186)
-if(mount||s<0){e(0x49362b,s*.299,.417,-.084,.084,.233,.102,.46,0,.21*s)
+e(brown,s*(mount?.48:.21),mount?-.613:-.896,-.091,.104,.097,.186)
+if(mount){e(0x49362b,s*.299,.417,-.084,.084,.233,.102,.46,0,.21*s)
 e(0x36261a,s*.292,.301,-.309,.078,.076,.207)
 e(0xb37347,s*.244,.31,-.487,.078,.072,.108)}
+else if(s<0){
+e(shirt,-.304,.41,0,.099,.209,.111,.1,0,-.13)
+e(0x604230,-.319,.168,-.054,.08,.176,.085,.38)
+e(0xc58353,-.32,.003,-.112,.063,.109,.066)
+}
 }})
 if(!mount){gunArm=group(parent);gunArm.position.set(.27,.554,0)
-batch(gunArm,(b,e)=>{e(0x40352e,0,-.29,0,.081,.345,.094);e(0xb57342,0,-.616,0,.08,.116,.091);b(iron,0,-.761,0,.069,.329,.078);b(0x383632,0,-.716,0,.068,.115,.068,0,0,0,pole);b(ink,0,-.932,0,.025,.021,.025,0,0,0,pole)})}}
+batch(gunArm,(b,e)=>{e(shirt,0,-.125,0,.102,.208,.109);e(0x5a3c28,0,-.412,0,.081,.187,.088);b(0x361e18,0,-.548,0,.086,.057,.09,0,0,0,pole);e(0xb57342,0,-.616,0,.08,.116,.091);b(iron,0,-.761,0,.069,.329,.078);b(0x383632,0,-.716,0,.068,.115,.068,0,0,0,pole);b(ink,0,-.932,0,.025,.021,.025,0,0,0,pole)})}}
 cowboy(rider,true);cowboy(outlaw3,false)
 let facePart=outlaw3.children.find(o=>o.material===mats[9]),enemyColor=-1
 function changeBandit(id){
@@ -395,6 +467,12 @@ for(let i of m.tags)c.setXYZ(i,shade.r,shade.g,shade.b);c.needsUpdate=true}}
 let shadeMat=new T.MeshBasicMaterial({color:0x240f06,transparent:true,opacity:.44,depthWrite:false})
 function shadow(o,w,h){let m=new T.Mesh(new T.CircleGeometry(1,20),shadeMat);m.scale.set(w,h,1);m.rotation.x=-pi/2;m.position.y=.019;o.add(m)}
 shadow(rig,.71,1.5);shadow(outlaw3,.51,.41)
+outlaw3.children.at(-1).position.y=-.993
+if(!software){
+for(let h of buildings.slice(0,structures.length)){
+let shade=new T.Mesh(sheet,shadeMat);shade.rotation.x=-pi/2;shade.scale.set(8.18,3,1);shade.position.set(0,.024,4.9);h.add(shade)}
+mats[27].shininess=22;mats[27].specular.set(0x372a24)
+}
 let sw,sh,frame,depth,vp=new T.Matrix4,mat=new T.Matrix4,vec=new T.Vector3,normal=new T.Matrix3,frustum=new T.Frustum,verts=new Float32Array(15),surface
 function raster(night){
 let ww=Math.round(min(W,limit)),hh=Math.round(ww*H/W)
@@ -453,8 +531,11 @@ let last=clock,camAngle=a,coatId=-1,lastSize=0
 return function render(){
 let dt=clamp(clock-last,0,.08),dueling=mode==='duel'||mode==='result',night=.5-.5*cos(t/36)
 last=clock
-if(coatId!==save.horse){coatId=save.horse;mats[7].color.set([0xe6b393,0xfff3ce,0x3a2e2c][coatId]);for(let obj of horseMeshes){let c=obj.geometry.attributes.color;for(let i=0;i<c.count;i++)c.setXYZ(i,...[[1,1,1],[1.7,2.8,3.5],[.088,.128,.139]][coatId]);c.needsUpdate=true}}
-let amount=min(1,abs(pace)/5),swing=sin(phase*2)*amount
+if(coatId!==save.horse){coatId=save.horse;mats[27].color.set([0xe6b393,0xfff3ce,0x3a2e2c][coatId]);for(let obj of horseMeshes){let c=obj.geometry.attributes.color;for(let i=0;i<c.count;i++)c.setXYZ(i,...[[1,1,1],[1.7,2.8,3.5],[.088,.128,.139]][coatId]);c.needsUpdate=true}}
+let speed=abs(pace)
+stride+=(min(1,speed/2.2)-stride)*(1-Math.exp(-13*dt))
+lean+=(turn-lean)*(1-Math.exp(-5*dt))
+let amount=stride,swing=sin(phase*2)*amount
 canter+=(clamp((abs(pace)-5.5)/3,0,1)-canter)*(1-Math.exp(-6*dt))
 turn+=(clamp(wrap(a-previousAngle)/max(.015,dt),-2,2)-turn)*(1-Math.exp(-8*dt));previousAngle=a
 let rise=amount*(sin(phase*2)*.038*(1-canter)+canter*(.068*sin(phase-.43)+.017*cos(phase*2)))
@@ -462,16 +543,19 @@ rig.position.set(x,0,-z);rig.rotation.y=-a;rig.visible=!dueling
 body.position.y=rise+.005*sin(clock*2.75)
 body.rotation.set(.036*cos(phase)*amount,.018*amount*sin(phase),amount*(.023*sin(phase)-turn*.041))
 rider.position.y=1.802+amount*(.038*sin(phase*2-.95)*(1-canter)+.058*canter*sin(phase-1.32))
-rider.rotation.set(-amount*.127-canter*.12+rise*.62,-turn*.094,turn*.036-.023*amount*sin(phase))
+rider.rotation.set(-amount*.127-canter*.12+rise*.62,-turn*.094,lean*.061-.023*amount*sin(phase-.52))
 neck.rotation.x=.067*swing+.084*rise+.029*sin(clock*2.1);neck.rotation.y=-turn*.135+.018*sin(clock*.97)
+rider.position.x=.027*amount*sin(phase-.51)+lean*.028
+neck.rotation.z=lean*.035;neck.rotation.x+=.052*canter*cos(phase-.29)
+tail.rotation.y=-.19*lean+.083*sin(clock*2.1)
 tail.rotation.z=sin(phase+.7)*.191*amount+.086*cos(clock*2)
 tail.rotation.x=-.28*amount+.085*sin(phase*2)
 for(let {upper,shin,foot,fore,side} of legs){
-let shift=(fore?0:.51)+(side>0?.5:0),gallop=(fore?.42:0)+(side>0?.16:0)
+let shift=(fore?.24:0)+(side>0?.5:0),gallop=(fore?.43:0)+(side>0?.155:0)
 let cycle=phase/(2*pi)+shift+wrap(2*pi*(gallop-shift))*canter/(2*pi)
 cycle-=Math.floor(cycle)
-let contact=.58-.29*canter,step=clamp((cycle-contact)/(1-contact),0,1),lift=sin(step*pi)**2*amount
-let reach=(cycle<contact?cycle/contact-.5:.5-step*step*(3-2*step))*(.73+.54*canter)*amount
+let contact=.62-.355*canter,step=clamp((cycle-contact)/(1-contact),0,1),lift=sin(step*pi)**2*amount
+let reach=(cycle<contact?cycle/contact-.5:.5-step*step*(3-2*step))*min(1.44,(1.34+speed*.279)*contact)*amount*(1-.053*side*turn)
 let bend=(fore?-1:1)*lift*(.94+.29*canter)
 let r=Math.asin(clamp(-reach/1.11,-.75,.75))
 upper.rotation.x=r-bend*.48;shin.rotation.x=bend;foot.rotation.x=-r-.52*bend+.45*lift
@@ -479,22 +563,22 @@ let v=upper.rotation.x,h=v+bend
 upper.position.y=1.309-.583*(1-cos(v))-.536*(1-cos(h))+(fore?.071:.14)*sin(v)-.061*sin(h)+lift*(.24+.086*canter)
 }
 let [tx,tz]=target()
-changeBandit(dueling?enemy:save.rank%21);outlaw3.position.set(tx,.952,-tz);outlaw3.rotation.y=atan2(tx-x,z-tz);gunArm.rotation.x=drawn?1.545:.09+.055*sin(clock*2);outlaw3.rotation.z=.013*sin(clock*2)
+changeBandit(dueling?enemy:save.rank%27);outlaw3.position.set(tx,1.008,-tz);outlaw3.rotation.y=atan2(tx-x,z-tz);gunArm.rotation.x=drawn?1.54-.13*Math.exp(-max(0,performance.now()-signal)/85):.09+.055*sin(clock*2);outlaw3.rotation.z=.013*sin(clock*2)
 outlaw3.visible=dist()<63
 if(dueling){let ang=atan2(x-tx,z-tz)
 C.position.set(tx+sin(ang)*3.24,1.14,-tz-cos(ang)*3.24);C.lookAt(tx,.981,-tz)}
 else{
 if(teleport){camAngle=a;teleport=false}
 camAngle+=wrap(a-camAngle)*(1-Math.exp(-8*dt))
-let r=5.38
+let r=4.98+canter*.42
 for(let n=.25;n<5.4;n+=.25)if(blocked(x-sin(camAngle)*n,z-cos(camAngle)*n,.14)){r=n-.24;break}
 if(r<2.7){C.position.set(x,3.54,-z);rig.visible=false;C.lookAt(x+sin(a)*5,1.56,-z-cos(a)*5)}
-else{C.position.set(x-sin(camAngle)*r+cos(camAngle)*2.13,3.68+.045*swing,-z+cos(camAngle)*r+sin(camAngle)*2.13)
-C.lookAt(x+sin(camAngle)*4-cos(camAngle)*1.12,1.03,-z-cos(camAngle)*4-sin(camAngle)*1.12)}
+else{C.position.set(x-sin(camAngle)*r+cos(camAngle)*.86,3.32+.029*swing+rise*.29,-z+cos(camAngle)*r+sin(camAngle)*.86)
+C.lookAt(x+sin(camAngle)*4-cos(camAngle)*.16,1.11,-z-cos(camAngle)*4-sin(camAngle)*.16)}
 }
-C.aspect=W/H;C.updateProjectionMatrix()
-for(let h of buildings)h.visible=hypot(h.position.x-x,h.position.z+z)<(software?54:98)
-for(let [o,u,v] of chunks)o.visible=hypot(x-u,z-v)<(software?54:105)
+wheel.rotation.z=t*.43;C.aspect=W/H;C.updateProjectionMatrix()
+for(let h of buildings)h.visible=hypot(h.position.x-x,h.position.z+z)<(software?54:82)
+for(let [o,u,v] of chunks)o.visible=hypot(x-u,z-v)<(software?54:93)
 if(sky.naturalWidth){let w=sky.naturalWidth*.59;g.drawImage(sky,(sky.naturalWidth-w)*(.5+.495*sin(camAngle)),0,w,sky.naturalHeight,0,0,W,H*.43)}
 else box('#f4ad63',0,0,W,H)
 if(software)raster(night)
@@ -506,16 +590,16 @@ box('rgba(12,21,58,'+night*.48+')',0,0,W,H)
 if(!dueling){
 let dir=wrap(atan2(tx-x,tz-z)-a)
 g.save();g.translate(W/2,H*.232);g.rotate(dir);poly('#422508',0,-24,14,14,0,9,-14,14);poly('#ffe095',0,-20,10,10,0,5,-10,10);g.restore()
-let rx=W-50,ry=H*.267
+let rx=W-45,ry=max(116,H*.21)
 ellipse('#23190ec9',rx,ry,36,36)
-for(let [,u,v] of towns){let A=u-x,B=v-z;ellipse(u===tx?'#ffb51c':'#ead4a9',rx+.14*(A*cos(a)-B*sin(a)),ry-.14*(A*sin(a)+B*cos(a)),3.4,3.4)}
+for(let [,u,v] of towns){let A=u-x,B=v-z;ellipse(u===tx?'#ffb51c':'#ead4a9',rx+.11*(A*cos(a)-B*sin(a)),ry-.11*(A*sin(a)+B*cos(a)),3.4,3.4)}
 poly('#fff',rx,ry-6,rx+4,ry+4,rx-4,ry+4)}
 if(flash>0)box('rgba(255,226,149,'+flash+')',0,0,W,H)
 }}
 function draw(){engine??=init3();engine()}
 function showView(s){mode=s;for(let id of ['title','hud','modal','duel'])$(id).hidden=id!==(s==='ride'?'hud':s==='result'?'modal':s)}
 function dialog(h,b,actions){showView('modal');$('heading').textContent=h;$('body').innerHTML=b;$('actions').replaceChildren();for(let [label,f] of actions){let el=document.createElement('button');el.textContent=label;el.onclick=f;$('actions').append(el)}}
-function home(){showView('title');$('stats').textContent=save.rank?'★ '+save.rank+' ödül   ·   '+save.cash+' $   ·   '+horses[save.horse]:'Yedi kasaba   •   Yirmi bir haydut';$('play').textContent=save.rank?'YOLA DEVAM ET':'ATA BİN';$('sound').textContent=save.mute?'SES KAPALI':'SES AÇIK'}
+function home(){showView('title');$('stats').textContent=save.rank?'★ '+save.rank+' ödül   ·   '+save.cash+' $   ·   '+horses[save.horse]:'Dokuz kasaba   •   Yirmi yedi haydut';$('play').textContent=save.rank?'YOLA DEVAM ET':'ATA BİN';$('sound').textContent=save.mute?'SES KAPALI':'SES AÇIK'}
 function shop(back,note=''){
 let h=save.horse,u=save.gun
 dialog('AHIR & SİLAH','<b>'+save.cash+' $</b><p>'+note+'</p>',[['At · '+horses[h]+' · '+[9,12,15][h]+' m/sn','horse',horses,[100,290]],['Silah · '+guns[u],'gun',guns,[85,230]]].map(([title,k,labels,prices])=>{
@@ -531,11 +615,11 @@ function guide(on){auto=on;$('auto').className=on?'on':'';$('auto').textContent=
 function travel(){
 dialog('KASABALAR','<p>Hızlı yolculuk • Görevin korunur</p>',towns.map(([name,u,v])=>[name,()=>{x=u;z=v-19;a=0;teleport=true;persist();ride();message(name)}]).concat([['GERİ',pause]]))}
 function ride(){then=performance.now();keys.clear();resetPad();guide(false);pace=0;drawn=false;showView('ride');audio();updateHUD()}
-function briefing(){audio();let n=save.rank%21;dialog('ARANIYOR','<h2>'+names[n]+'</h2><p>'+towns[n%7][0]+' · '+reward()+' $</p><p>Soldaki kumandayı ileri iterek sür. Sağa sola çevirerek yön ver. Hedefe sür düğmesi yolu bulur.</p><p>Düelloda “ÇEK” yazınca hemen dokun.</p>',[['YOLA ÇIK',ride],['ANA MENÜ',home]])}
+function briefing(){audio();let n=save.rank%27;dialog('ARANIYOR','<h2>'+names[n]+'</h2><p>'+towns[n%9][0]+' · '+reward()+' $</p><p>Soldaki kumandayı ileri iterek sür. Sağa sola çevirerek yön ver. Hedefe sür düğmesi yolu bulur.</p><p>Düelloda “ÇEK” yazınca hemen dokun.</p>',[['YOLA ÇIK',ride],['ANA MENÜ',home]])}
 $('play').onclick=briefing
 function pause(){resetPad();guide(false);persist();music.pause();dialog('MOLA','<p>'+save.rank+' ödül · '+save.cash+' $</p><p>En hızlı çekiş '+(save.best?save.best+' ms':'—')+'</p>',[['DEVAM',ride],['KASABALAR • HIZLI YOLCULUK',travel],['AHIR & SİLAH',()=>shop(pause)],[save.mute?'SESİ AÇ':'SESİ KAPAT',()=>{toggle();pause()}],['ANA MENÜ',home]])}
 $('stop').onclick=pause
-function blocked(X,Z,margin=.74){return (abs(X-38)<5.67+margin&&abs(Z-154)<3+margin)||(abs(X+44)<11+margin&&abs(Z-86)<1.38+margin)|| abs(X)>119||Z< -44||Z>161||structures.some(o=>abs(o.x-X)<4+margin&&abs(o.z-Z)<4+margin)}
+function blocked(X,Z,margin=.74){return (abs(X+16)<24+margin&&Z>155-margin)||(abs(X-43)<9+margin&&abs(Z-49)<6+margin)||(abs(X-38)<5.67+margin&&abs(Z-154)<3+margin)||(abs(X+44)<11+margin&&abs(Z-86)<1.38+margin)|| abs(X)>119||Z< -44||Z>161||structures.some(o=>abs(o.x-X)<4+margin&&abs(o.z-Z)<4+margin)}
 function findRoute(destination=target()){
 let [tx,tz]=destination,queue=[[Math.round(x/2)*2,Math.round(z/2)*2,-1]],seen=new Set()
 for(let j=0;j<queue.length;j++){
@@ -558,10 +642,10 @@ if(e.key==='Escape')return pause();if(e.key.startsWith('Arrow')){guide(false);ke
 onkeyup=e=>{if(keys.delete(e.key))keyboard()}
 function message(s){info=s;expiry=clock+2}
 function updateHUD(){
-let n=save.rank%21
+let n=save.rank%27
 $('gold').textContent=save.cash+' $';$('quest').textContent='✦ '+names[n]+' · '+Math.ceil(dist())+' m · '+reward()+' $'
 $('town').textContent=towns.find(([,u,v])=>hypot(x-u,z-v)<30)?.[0]||'Açık arazi'
-$('hint').textContent=clock<expiry?info:auto?'Hedefe gidiliyor · '+towns[n%7][0]:'Kumandayı ileri it • Sarı oku takip et'}
+$('hint').textContent=clock<expiry?info:auto?'Hedefe gidiliyor · '+towns[n%9][0]:'Kumandayı ileri it • Sarı oku takip et'}
 function advance(dt){
 t+=dt
 if(auto&&route.length){
@@ -572,11 +656,11 @@ else{let q=atan2(u-x,v-z);a+=wrap(q-a)*min(1,dt*8);pace=min(pace+dt*9,[9,12,15][
 a+=steer*dt*2.25;pace+=(throttle*[9,12,15][save.horse]*(throttle<0?.42:1)-pace)*min(1,dt*5)
 let X=x+sin(a)*pace*dt,Z=z+cos(a)*pace*dt
 if(!blocked(X,Z)){x=X;z=Z}else{pace=0;message('Yön değiştir veya geri çekil.')}}
-phase+=Math.sign(pace)*dt*(abs(pace)<.05?0:min(15.6,abs(pace)*2*pi/(1.32+abs(pace)*.314)))
+phase+=Math.sign(pace)*dt*(abs(pace)<.05?0:min(15.6,abs(pace)*2*pi/(1.34+abs(pace)*.279)))
 if(abs(phase-lastBeat)>(abs(pace)>6?pi*.67:pi/2)){lastBeat=phase;if(ctx&&ctx.currentTime-(fx.prev||0)>.075){fx.prev=ctx.currentTime;fx()}}
 if(dist()<5.6)duel()
 }
-function duel(){duelBG=null;flash=0;resetPad();keys.clear();guide(false);pace=0;persist();showView('duel');enemy=save.rank%21;$('enemy').textContent=names[enemy]+'  •  '+reward()+' $';drawn=false
+function duel(){duelBG=null;flash=0;resetPad();keys.clear();guide(false);pace=0;persist();showView('duel');enemy=save.rank%27;$('enemy').textContent=names[enemy]+'  •  '+reward()+' $';drawn=false
 signal=performance.now()+1500+Math.random()*2400
 $('cue').textContent=$('fire').textContent='BEKLE';$('fire').className='gold';music.volume=.12}
 function fire(){if(mode!=='duel')return
@@ -591,7 +675,7 @@ let amount=reward()
 if(ok){save.cash+=amount;save.rank++}
 persist()
 let restart=()=>{audio();duel()}
-dialog(ok?(save.rank%21?'ÖDÜL SENİN':'EFSANE OLDUN'):'DÜELLOYU KAYBETTİN','<p>'+names[enemy]+' · '+why+'</p><h2>'+(ok?'+'+amount+' $':'Tekrar dene')+'</h2><p>'+save.cash+' $ · '+save.rank+' ödül</p>',[[ok?'YENİ HEDEF':'YENİDEN DÜELLO',ok?briefing:restart],['AHIR & SİLAH',()=>shop(ok?briefing:restart)],['ANA MENÜ',home]])
+dialog(ok?(save.rank%27?'ÖDÜL SENİN':'EFSANE OLDUN'):'DÜELLOYU KAYBETTİN','<p>'+names[enemy]+' · '+why+'</p><h2>'+(ok?'+'+amount+' $':'Tekrar dene')+'</h2><p>'+save.cash+' $ · '+save.rank+' ödül</p>',[[ok?'YENİ HEDEF':'YENİDEN DÜELLO',ok?briefing:restart],['AHIR & SİLAH',()=>shop(ok?briefing:restart)],['ANA MENÜ',home]])
 mode='result'}
 function suspend(){if(mode==='ride'||mode==='duel')pause();music.pause();keys.clear();persist()}
 document.onvisibilitychange=()=>{if(document.hidden)suspend()};onpagehide=suspend
@@ -607,7 +691,7 @@ slow=clamp(slow+(delta>.03?1:-1),0,42)
 if(slow>40&&dpr<=1){limit=max(230,limit-30);slow=0}
 if(slow>40&&dpr>1){dpr=max(1,dpr-.23);$('world').width=W*dpr;$('world').height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);slow=0}}
 if(mode==='duel'){
-if(!drawn&&now>=signal){drawn=true;signal=performance.now();deadline=signal+max(420,1040-enemy*31-Math.floor(save.rank/21)*33)+save.gun*80;$('cue').textContent=$('fire').textContent='ÇEK';$('fire').className='gold ready';fx()}
+if(!drawn&&now>=signal){drawn=true;signal=performance.now();deadline=signal+max(420,1040-enemy*31-Math.floor(save.rank/27)*33)+save.gun*80;$('cue').textContent=$('fire').textContent='ÇEK';$('fire').className='gold ready';fx()}
 if(drawn&&now>deadline)result(false,'Geç kaldın.')}
 draw();flash=max(0,flash-dt*4)}
 home();requestAnimationFrame(frame)
