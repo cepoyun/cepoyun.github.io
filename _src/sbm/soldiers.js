@@ -1617,6 +1617,32 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     }
     }
     if(!far){
+      // A two-point nylon sling. Weight the curved centre of the strap
+      // separately so the two steel rings always stay on the receiver.
+      const rear=.058,front=weapon===3?.716:weapon===2?.487:.557;
+      const depth=weapon===3?.218:weapon===2?.17:.202;
+      for(const z of [rear,front]){
+        box(dark,-.041,-.017,z,.048,.016,.025);
+        box(steel,-.063,-.025,z,.009,.021,.027);
+        box(lining,-.068,-.028,z,.005,.012,.017);
+        box(ink,-.068,-.036,z,.007,.005,.031)
+      }
+      pivot(0,0,0);swatch(web);
+      for(let j=0;j<=16;j++){
+        const a=j/16,t=a*a*(3-2*a),w=4*a*(1-a),x=-.064-.051*w,
+          y=-.033-depth*w,z=rear+(front-rear)*t,dy=depth*(8*a-4),dz=(front-rear)*6*a*(1-a),
+          l=.014/Math.hypot(dy,dz),i=pos.length/3;
+        for(let k=0;k<4;k++){
+          const left=k<2,q=k===0||k===3?-1:1;
+          add(x+(left?-.003:.003),y+dz*l*q,z-dy*l*q,(left?1.1:.72)*(j===3||j===14?.41:1));
+          uv[uv.length-2]=.00066+.0003*(q===1?.96:.04);uv[uv.length-1]=a*.00088;
+          sk[sk.length-3]=20;wt[wt.length-4]=1-w;wt[wt.length-3]=w;
+          if(j){
+            const m=i+k,n=i+(k+1)%4;
+            idx.push(m-4,n,n-4,m-4,m,n)
+          }
+        }
+      }
       // Moving breech, interrupted slot, small pins and the worn lip of
       // the action. The hand and the bolt share travel during cycling.
       const breech=weapon===3?.245:.251;
@@ -1882,7 +1908,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
   }
   const initial=outfit(loadout),
     mat=new T.MeshPhongMaterial({map:makeSoldier.faceAtlas||null,vertexColors:true,specular:0x191b1e,shininess:18,transparent:holo,opacity:holo?.72:1}),
-    mesh=new T.SkinnedMesh(initial[0],mat),root=new T.Group(),b=Array.from({length:20},()=>new T.Bone()),rig=new T.Bone(),
+    mesh=new T.SkinnedMesh(initial[0],mat),root=new T.Group(),b=Array.from({length:21},()=>new T.Bone()),rig=new T.Bone(),
     shadow=new T.Mesh(soleBuffer,cache.shadow),scan=holo||ally?null:new T.SkinnedMesh(initial[0],cache.scan),
     muzzle=new T.Object3D(),flame=new T.Sprite(new T.SpriteMaterial({map:cache.flash,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})),
     flexion={value:new Float32Array(4)},clock={value:0},rimTint={value:new T.Color()},bounceTint={value:new T.Color()},rain={value:0},flashEnergy={value:0};
@@ -2115,7 +2141,16 @@ function makeSoldier(scene,variant=0,identity,initialGun){
   let prevX=0,prevZ=0,supportSpan=0,slideSide=1,sliding=false;
   let pivotFrom=0,transfer=0,turnLag=0,shoulderTwist=0,forwardBias=0;
   const barrelSpring={x:0,q:0},stockSpring={x:0,q:0};
-  let shoulderPressure=0;
+  let shoulderPressure=0,strapSide=0,strapLift=0,strapSwing=0;
+  // A brief upper-body response and a delayed transfer through the legs.
+  const impactSpring={x:0,q:0},stepSpring={x:0,q:0};
+  let deflect=0,flinch=0,pushOff=0,carrySide=0,react=0,exhale=0;
+  const flatQ=new Q(),slingAxis=new V(),fallGround=new V(),fallInv=new Q();
+  // Back panel, equipment and helmet support heights at full extension.
+  const packSupport=[.333,.309,.295,.226,.32,.349,.279,.252,.347][person],
+    helmetSupport=[.149,.134,.182,.225,.156,.155,.136,.207,.151][person];
+  const heelStart=[new V(),new V()],fallWorld=new V();
+  let falling=false,loadedFoot=0,fallSide=0,settlingRate=0;
   // Trailing mass at the shoulder mounts and the stroke of the action.
   // Exponentials, including their cascaded delays, work for low-detail
   // actors as well as operators updated every frame.
@@ -2146,7 +2181,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
   function update(dt,s){
     if(s.gun!==undefined||s.player!==undefined)equip(s.gun,s.player===undefined?player:!!s.player);
     if(s.region!==undefined||s.dusk!==undefined)setRegion(s.region??zone,s.dusk??twilight);
-    const t=s.time||0,f=sat(s.death||0),d=ramp(f,0,.83),alive=1-d,
+    const t=s.time||0,f=sat(s.death||0),d=ramp(f,.024,.81),alive=1-d,
       hit=sat(s.hit||0)*alive,fire=sat(s.fire||0)*alive,
       pitch=Math.min(.88,Math.max(-.82,s.pitch||0))*alive,eff=1-Math.exp(-17*dt);
     const yaw=root.rotation.y,inspect=!!s.inspect;
@@ -2159,6 +2194,9 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       surge=sideDrive=pace=compression=pressure=supportSpan=0;stepping=false;settle=1;
       pivotFrom=yaw;transfer=turnLag=shoulderTwist=forwardBias=shouldering=0;
       barrelSpring.x=barrelSpring.q=stockSpring.x=stockSpring.q=shoulderPressure=0;
+      strapSide=strapLift=strapSwing=0;
+      impactSpring.x=impactSpring.q=stepSpring.x=stepSpring.q=0;
+      deflect=flinch=pushOff=carrySide=react=exhale=0;falling=false;
       packSwing=packHeave=packTilt=packImpact=whip=stockYaw=stockPitch=0;previousPitch=pitch;
       for(let i=0;i<2;i++){
         const pin=soles[i];
@@ -2208,9 +2246,28 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     }else if(barrelSpring.q||stockSpring.q){
       barrelSpring.x=barrelSpring.q=stockSpring.x=stockSpring.q=0
     }
-    if(hit>lastHit+.07){hitSide=Number.isFinite(s.hitSide)?s.hitSide:Math.cos(18*t+seed)<0?-1:1;hitAge=0}
+    const struck=hit>lastHit+.059;
+    if(struck){
+      hitSide=Number.isFinite(s.hitSide)?s.hitSide:Math.cos(18*t+seed)<0?-1:1;
+      hitAge=0
+    }
+    if(f>0&&!falling&&Number.isFinite(s.hitSide))hitSide=s.hitSide;
     lastHit=hit;hitAge+=dt;
-    const shudder=(Math.exp(-hitAge*11)*Math.sin(hitAge*26)+hit*.27)*alive;
+    // A second hit adds to the current response. The yielding knee and
+    // the shooting shoulder have different recovery times. Do not snap the
+    // head to an opposite incoming direction on successive frames.
+    if(hitAge<1.05){
+      const force=struck?(.86+.14*hit)*(1-.13*c-.19*shouldering):0;
+      flinch=recoilStep(impactSpring,dt,dt,force,14.6,29);
+      pushOff=recoilStep(stepSpring,dt,dt,force,9.8,13.4);
+    }else if(impactSpring.q||stepSpring.q){
+      impactSpring.x=impactSpring.q=stepSpring.x=stepSpring.q=flinch=pushOff=0
+    }
+    deflect+=(hitSide-deflect)*(1-Math.exp(-dt*37));
+    const shudder=(flinch*.95+hit*.123)*alive,
+      buckle=Math.max(-.1,Math.min(.66,pushOff))*free,
+      lateral=deflect*shudder;
+    react+=(lateral-react)*(1-Math.exp(-dt*17));
     const re=sat(s.reload||0),rePose=ramp(re,0,.18)*(1-ramp(re,.79,1))*alive,
       reach=ramp(re,.068,.227)*(1-ramp(re,pump?.8:.69,pump?.94:.805))*alive,
       remove=ramp(re,.238,.39)*(1-ramp(re,.565,.688))*alive,
@@ -2332,7 +2389,16 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     // the carried load. The head stays level while the torso banks.
     shoulderTwist+=(twist-shoulderTwist)*(1-Math.exp(-dt*(compact?32:bolt?23:27)));
     forwardBias+=(uz*weight-forwardBias)*eff;
+    // Suspend the mass over the outside knee on a fast cut. Start
+    // loading the stance before the arm reaches the end of a dash.
+    carrySide+=((.45*sideDrive+.55*turnLag*forwardBias*run)*free-carrySide)*(1-Math.exp(-dt*12));
+    const effort=surge+.45*run;
+    exhale+=(effort-exhale)*(1-Math.exp(-dt*(effort>exhale?3.2:1.06)));
     const cut=ramp(transfer,0,1)*free,bankTurn=turnLag*run*forwardBias,
+      pivotPressure=carrySide*weight,
+      still=(1-weight)*free,
+      restShift=still*(1-carved)*(1-rePose)*Math.sin(t*1.08+seed)*.012,
+      braceLoad=still*carved, pulse=alive*exhale*Math.sin(t*5.12+seed),
       pivotLoad=pickUp*swingFoot,
       shoulderBeat=.38*twist+.62*shoulderTwist;
     const slideIn=Math.max(0,glide-skid)*alive,slideOut=Math.max(0,skid-glide)*alive,
@@ -2340,29 +2406,43 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       handoff=(planted?1:-1)*(settle<1?Math.sin(settle*TAU)*.022:0),
       lookDown=ramp(re,.04,.29)*(1-ramp(re,.55,.79))*alive,
       breath=Math.sin(2.8*t+seed)*alive*(1-.5*weight)*(1-.6*carved),
-      lean=.093+.068*carved+.078*drive+.023*run*catchStep+.019*compression-.025*brake+(.093*run+.115*sprint)*forwardBias+.048*cut+c*.14+.069*drop-pitch*.38-.073*absorb+.04*shoulderLoad-shudder*.23+.075*rePose-.24*slidePose+.21*slideIn+.36*slideOut+.32*vault+.062*air+.086*landing+.015*breath,
+      lean=.093+.095*carved+.016*pulse+.112*buckle+.078*drive+.023*run*catchStep+.019*compression-.025*brake+(.093*run+.115*sprint)*forwardBias+.048*cut+c*.14+.069*drop-pitch*.38-.073*absorb+.04*shoulderLoad-shudder*.23+.075*rePose-.24*slidePose+.21*slideIn+.36*slideOut+.32*vault+.062*air+.086*landing+.015*breath,
       // Walk over a nearly straight planted leg. Running compresses the
       // support leg instead, raising the body during the aerial phase.
-      hip=.934+.004*breath-.046*brake-.017*carved-.025*Math.abs(drive)-.016*Math.abs(bankingPose)-.048*weight+push*(.025-.046*run-.008*sprint)-.036*run-.017*compression-.029*lateralSpeed*weight-.01*Math.abs(sideDrive)-c*.367-.032*hit-.064*d-.629*slidePose-.079*landing+.037*vault-.009*shoulderLoad-.026*cut-.36*pickUp-.009*Math.abs(turn)*free,
-      side=-(.043-.019*run+.018*lateralSpeed)*mobility*load+.039*stagger-.46*pivotLoad+.063*shudder*hitSide+.022*drift*free-.017*bankingPose+.074*slidePose*slideSide-.025*sideDrive+handoff+.016*lookDown+.021*bankTurn;
+      hip=.934+.004*breath-.031*braceLoad-.086*buckle-.026*Math.abs(pivotPressure)-.046*brake-.017*carved-.025*Math.abs(drive)-.016*Math.abs(bankingPose)-.048*weight+push*(.025-.046*run-.008*sprint)-.036*run-.017*compression-.029*lateralSpeed*weight-.01*Math.abs(sideDrive)-c*.367-.009*hit-.064*d-.629*slidePose-.079*landing+.037*vault-.009*shoulderLoad-.026*cut-.36*pickUp-.009*Math.abs(turn)*free,
+      side=-(.043-.019*run+.018*lateralSpeed)*mobility*load+.039*stagger-.46*pivotLoad+.017*react+.055*buckle*deflect-.036*pivotPressure+restShift+.022*drift*free-.017*bankingPose+.074*slidePose*slideSide-.025*sideDrive+handoff+.016*lookDown+.021*bankTurn;
     // Collapse: the pelvis drops first, then torso, head and loose hand settle
     // separately. Impact bounce decays to the same pose at any frame rate.
-    const tumble=Math.sin(Math.PI*f),roll=Math.max(-1,Math.min(1,Math.sin(seed)*.44+.72*hitSide)),
-      rebound=Math.sin(Math.PI*sat((f-.78)/.16)),fallYaw=roll*.55,
+    if(f&&!falling){
+      // Retain the contact point of the trailing boot. A falling operator
+      // first sinks over that leg, then turns and releases the other knee.
+      heelStart[0].copy(b[9].position);heelStart[1].copy(b[12].position);
+      loadedFoot=heelStart[0].y<=heelStart[1].y?0:1;
+      fallSide=Math.max(-1,Math.min(1,.42*Math.sin(seed)+.72*hitSide+.16*drift));
+      settlingRate=.77+.073*Math.abs(fallSide);
+    }
+    falling=!!f;
+    const tumble=Math.sin(Math.PI*f),roll=fallSide,
+      rebound=Math.sin(Math.PI*sat((f-.79)/.159)),fallYaw=roll*.43,
       fold=Math.sin(Math.PI*sat(f/.78)),slack=ramp(f,.18,.94);
-    rig.position.y=.269*d+.046*rebound+.046*fold;
-    rig.rotation.set(-d*1.536+.046*rebound,fallYaw*d,.09*d*Math.cos(seed)+.22*tumble*roll,'YXZ');
+    rig.position.y=packSupport*d+.047*rebound+.016*fold;
+    rig.rotation.set(-d*1.536+.052*rebound+.071*fold,fallYaw*d,
+      .081*d*Math.cos(seed)+.24*tumble*roll,'YXZ');
+    if(falling){
+      fallInv.copy(rig.quaternion).invert();
+      fallGround.set(0,1,0).applyQuaternion(fallInv)
+    }
     const pelvis=b[0],chest=b[1],head=b[2],gun=b[13],support=b[14],magazine=b[15];
-    pelvis.position.set(side,hip-.149*fold,-.144*c-.107*fold-.08*slidePose-.054*brake+.022*drive);
+    pelvis.position.set(side,hip-.211*fold,-.144*c-.062*fold+(.200-packSupport)*d-.037*buckle+.027*braceLoad-.08*slidePose-.054*brake+.022*drive);
     pelvis.rotation.set(.07*c-.21*slidePose+.19*vault+.024*compression,
       -.09+hipLag+(.126+.084*run)*twist+.34*drift*free-.065*turn*alive-.31*slidePose*slideSide+.24*vault,
-      -.057*load+.038*stagger+.14*tumble+.14*slidePose*slideSide-.033*sideDrive);
-    chest.position.set(side-.029*bankingPose+.01*load+.011*sideDrive,
-      hip+.149-.144*fold-.006*catchStep-.011*absorb,
-      -.14*c+.013-.084*fold-.115*slidePose+.025*vault-.044*brake-.026*absorb+.022*shoulderLoad+.012*drive);
+      -.057*load+.038*stagger-.11*pivotPressure+.075*buckle*deflect+.14*tumble+.14*slidePose*slideSide-.033*sideDrive);
+    chest.position.set(side-.029*bankingPose+.027*lateral+.018*pivotPressure+.01*load+.011*sideDrive,
+      hip+.149-.186*fold+.004*pulse-.006*catchStep-.011*absorb,
+      -.14*c+.013-.024*fold-.115*slidePose+.025*vault-.044*brake-.026*absorb+.022*shoulderLoad+.012*drive+.043*braceLoad-.035*shudder);
     chest.rotation.set(lean+.217*fold-.174*d,
-      -.28-.072*carved+.22*hipLag-(.086+.111*run-.057*carved)*shoulderBeat-.081*stagger-.041*absorb+.081*turn*alive-.064*turnLag*free+.16*shudder*hitSide+.16*d+.138*rePose,
-      .029*swing-.136*shudder*hitSide-.067*drift*free-.046*turn*free-.089*bankTurn+.34*pivotLoad-.052*sideDrive+.18*fold*roll+.139*bankingPose+.173*slidePose*slideSide-.201*vault-.053*lowered,'YXZ');
+      -.28-.072*carved+.22*hipLag-(.086+.111*run-.057*carved)*shoulderBeat-.081*stagger-.041*absorb+.081*turn*alive-.064*turnLag*free+.195*lateral+.16*d+.138*rePose,
+      .029*swing-.144*lateral-.091*pivotPressure-.067*drift*free-.046*turn*free-.089*bankTurn+.34*pivotLoad-.052*sideDrive+.18*fold*roll+.139*bankingPose+.173*slidePose*slideSide-.201*vault-.053*lowered,'YXZ');
     // Shoulder pivot: the bag swings against the direction of acceleration.
     // Each boot compresses the load before the next stride or landing.
     const pack=b[17],mass=loadMass*alive,heavy=1-Math.exp(-dt*14/loadMass),
@@ -2377,14 +2457,18 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       whip+=((.126*swing+.22*turnLag-.17*bankTurn+.11*absorb-.24*shudder*hitSide)*alive-whip)*(1-Math.exp(-dt*11));
       hinge(b[18],pack,antennaAxis,-.63*packTilt-.107*sprint-.12*drive+.1*landing,0,whip)
     }
-    head.position.set(-.016-.064*carved,.546-(bolt?.032:.044)*carved,.064+.042*carved-.107*d).applyQuaternion(chest.quaternion).add(chest.position);
+    head.position.set(-.016-.064*carved,.546-(bolt?.032:.044)*carved,.064+.042*carved-(packSupport-.108)*d+.042*rebound).applyQuaternion(chest.quaternion).add(chest.position);
+    if(falling){
+      const floor=helmetSupport-rig.position.y-fallGround.dot(head.position);
+      if(floor>0)head.position.addScaledVector(fallGround,floor)
+    }
     // Stabilise the gaze while the spine absorbs each footfall. Check
     // the well during insertion, then look up before the weapon settles.
     head.position.y-=push*(.015-.034*run)-.009*compression-.004*catchStep;
     head.position.x+=.007*load-.009*sideDrive+.012*lookDown;
     head.rotation.set(-pitch*(.81-.32*lookDown)+.11+run*.044-.21*shudder-.38*d+.105*rePose+.225*lookDown-.145*vault+.148*slidePose+.104*rebound-.045*absorb,
       .019*swing+.72*d*roll+scanAngle+.23*turn*alive+.121*lookDown,
-      .032+.128*carved+.014*swing+.36*d-.17*shudder*hitSide+.075*bankingPose-.067*slidePose*slideSide-.069*lookDown,'YXZ');
+      .032+.128*carved+.014*swing+.36*d-.139*lateral+.061*react+.075*bankingPose-.067*slidePose*slideSide-.069*lookDown,'YXZ');
     if(b[16]){
       const eyes=b[16];
       eyes.position.copy(head.position);eyes.quaternion.copy(head.quaternion);
@@ -2423,8 +2507,8 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     gun.position.y-=carry*(.041+.013*push+.012*shoulderBeat);
     gun.position.x+=carry*(.026*swing+.005);
     gun.rotation.set(stockPitch-pitch*(1-.69*rePose-.48*holster)-.119*kick+.009*breath+.025*push*tuck+dip*ready-.29*shudder-.092*d-.16*rePose+.034*catchBolt-.032*seat+.23*vault+.53*holster+.066*air-.051*rack+.047*carry*shoulderBeat,
-      stockYaw+(.043-.034*carved)*swing+(.42-.102*shoulderBeat)*carry-.041*drive*tuck+.052*shudder-1.58*d+.273*rePose+.058*sweep-.064*turn*tuck*alive+.018*kick+.23*vault+.39*holster+(inspect?.34:0),
-      -.16*run*ready-.103*mount-(.188+.068*swing)*carry+.12*shudder-1.36*d+(pump?.82:.56)*rePose+.082*sweep-.042*seat+.046*absorb+.21*vault+.081*bankingPose+.25*slidePose*slideSide+.44*holster,'YXZ');
+      stockYaw+(.043-.034*carved)*swing+(.42-.102*shoulderBeat)*carry-.041*drive*tuck+.094*lateral-1.58*d+.273*rePose+.058*sweep-.064*turn*tuck*alive+.018*kick+.23*vault+.39*holster+(inspect?.34:0),
+      -.16*run*ready-.103*mount-(.188+.068*swing)*carry+.167*lateral+.077*react-1.36*d+(pump?.82:.56)*rePose+.082*sweep-.042*seat+.046*absorb+.21*vault+.081*bankingPose+.25*slidePose*slideSide+.44*holster,'YXZ');
     // Lowering a long gun on a steep slope can overextend the support
     // arm. Let the rifle follow the hand before the elbow locks straight.
     const grip=.421-.092*rack;
@@ -2435,6 +2519,30 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         const distance=delta.length(),over=distance-.553;
         gun.position.addScaledVector(delta,-over*over/((over+.041)*distance)*(1-pumpArm));
       }
+    }
+    // Let the side of the receiver settle flat. The magazine projects
+    // past it, so roll the weapon outwards before lowering the firing wrist.
+    if(falling){
+      const h=fallGround.dot(gun.position)+rig.position.y;
+      const tip=ramp(f,.43,.846);
+      palmQ.setFromAxisAngle(rotY,fallYaw-1.61+.17*roll);
+      palmQ.multiply(flatQ.setFromAxisAngle(rotZ,1.51)).premultiply(fallInv);
+      gun.quaternion.slerp(palmQ,tip);
+      gun.position.addScaledVector(fallGround,(.083+.035*rebound-h)*tip)
+    }
+    // Resolve gravity in the rifle frame, including the relative swing
+    // of the sling during a stop, a lateral cut, or an abrupt muzzle rise.
+    const webbing=b[20];
+    webbing.quaternion.copy(gun.quaternion);webbing.position.copy(gun.position);
+    if(!farMesh.visible||player){
+      const follow=1-Math.exp(-dt*9.2);
+      slingAxis.set(0,-1,0).applyQuaternion(palmQ.copy(gun.quaternion).invert());
+      strapSide+=((Math.min(.042,slingAxis.x*.094-.055*turnLag-.056*carrySide+.018*shoulderBeat+.04*react))-strapSide)*follow;
+      strapSwing+=((slingAxis.z*.114-.049*drive+.064*brake+.042*absorb+.028*catchStep)-strapSwing)*follow;
+      strapLift+=((.112*(1+slingAxis.y)+.025*compression-.024*push+.014*kick+.044*landing)-strapLift)*follow;
+      delta.set(strapSide,strapLift,strapSwing).applyQuaternion(gun.quaternion);
+      webbing.position.add(delta);
+      if(falling)webbing.position.addScaledVector(fallGround,.078*d)
     }
     const boltPart=b[19],opening=bolt?ramp(shotAge,.078,.161)*(1-ramp(shotAge,.238,.327)):
       pump?rack:ramp(shotAge,0,.024)*(1-ramp(shotAge,.039,.071));
@@ -2600,14 +2708,36 @@ function makeSoldier(scene,variant=0,identity,initialGun){
           end.x=start.x+dx*reach;end.z=start.z+dz*reach
         }
       }
-      foot.position.copy(end);foot.rotation.set(anklePitch,ankleYaw,ankleRoll,'YXZ');
+      if(falling){
+        const loaded=i===loadedFoot,progress=ramp(f,loaded?.27:.073,loaded?.84:settlingRate);
+        const bend=loaded?.14+.107*Math.abs(roll):.003;
+        end.x+=d*a*(loaded?.033:-.075);
+        end.y+=d*(bend-.079);
+        end.z-=(loaded?.045:.014)*d;
+        ankleRoll+=a*(loaded?-.37:.07)*d;
+        anklePitch+=d*(loaded?.09:-.19);
+        // Blend back to leg-local space as the shoulder reaches the floor.
+        fallWorld.copy(heelStart[i]).sub(rig.position).applyQuaternion(fallInv);
+        end.lerp(fallWorld,1-progress);
+        foot.rotation.set(anklePitch,ankleYaw,ankleRoll,'YXZ');
+        delta.copy(fallGround).applyQuaternion(palmQ.copy(foot.quaternion).invert());
+        // Lowest contact on the rounded heel, tread, or outer edge.
+        const y=.106*Math.max(0,delta.y)-.109*Math.min(0,delta.y)+
+          (delta.z>0?.093:-.196)*delta.z+.056*Math.abs(delta.x);
+        const extra=loaded?0:Math.max(0,heelStart[i].y-.106)*(1-progress)+
+          .144*4*progress*(1-progress)+.031*rebound;
+        end.addScaledVector(fallGround,y+extra-rig.position.y-end.dot(fallGround))
+      }else foot.rotation.set(anklePitch,ankleYaw,ankleRoll,'YXZ');
+      foot.position.copy(end);
       if(!holo){
         sole.set(0,-.106,.056).applyQuaternion(foot.quaternion).add(end).applyQuaternion(rig.quaternion).add(rig.position);
         const strength=1-ramp(sole.y,.003,.23);
         contactPatch(i*4,sole.x,sole.z,.196*strength,.315*strength,foot.rotation.y+fallYaw*d);
       }
-      pole.set(a*(.133+c*.28+vault*.31)+drift*.34*free-(lead?0:.69*slidePose*slideSide)+.083*sideDrive+.09*turn*free,
-        -.04+slidePose+.38*vault,1);solve(7+3*i,.423,.419);
+      pole.set(a*(.133+c*.28+vault*.31)+drift*.34*free-(lead?0:.69*slidePose*slideSide)+.083*sideDrive+.09*turn*free+.152*pivotPressure+.21*deflect*buckle,
+        -.04+slidePose+.38*vault,1);
+      if(falling)pole.x+=a*(i===loadedFoot?.85:.64)*d;
+      solve(7+3*i,.423,.419);
       // The firing shoulder yields under the stock. The opposite side
       // reaches forward as the supporting hand receives the handguard.
       const give=i?-.014*mount:.021*absorb+.012*kick;
@@ -2631,6 +2761,15 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         }
 
         end.x+=(.58+.124*roll-end.x)*slack;end.z+=(-.145-end.z)*slack;end.y+=(.928+.094*roll-end.y)*slack;
+        if(falling){
+          const height=rig.position.y+fallGround.dot(end);
+          end.addScaledVector(fallGround,(.083+.037*rebound-height)*ramp(f,.53,.84))
+        }
+        // Keep the wrist inside its two-link reach while loosening the grip.
+        if(falling){
+          delta.subVectors(end,start);
+          if(delta.lengthSq()>.590*.590)end.copy(start).addScaledVector(delta,.590/delta.length())
+        }
         support.quaternion.copy(magazine.quaternion);
         if(reach>0)support.quaternion.multiply(palmQ.setFromAxisAngle(rotX,(pump?.42:1.35)*reach));
         if(catchBolt>0)support.quaternion.multiply(palmQ.setFromAxisAngle(rotZ,.67*catchBolt));
@@ -2648,7 +2787,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       // elbow opens out to clear the vest during the exchange.
       const flare=i?.42+.32*reach+.09*catchBolt-.19*pumpArm-.12*carved:
         .74-.34*carved+.21*holster+.14*absorb+.11*rePose;
-      pole.set(a*(flare-.08*c)-.08*carry*swing,-1,-.32-.14*c+.67*d+.18*a*carry*twist);
+      pole.set(a*(flare-.08*c)-.08*carry*swing+.09*react,-1,-.32-.14*c+.42*d+.18*a*carry*twist);
       if(i&&pumpArm>.001){
         pole.x+=(.228-pole.x)*pumpArm;
         pole.y+=(-upperCos-pole.y)*pumpArm;

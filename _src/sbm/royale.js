@@ -18,7 +18,7 @@ function royaleMenu(){
  dialog('royale','BATTLE ROYALE  /  VEYRA',
   '<div class="brBrief"><div class="brArt" aria-label="İniş bölgesi seç">'+dropSites.map((s,i)=>
   '<button class="brPin" style="left:'+s.u+'%;top:'+s.v+'%" data-site="'+i+'"><i></i><span>'+s.name+'</span></button>').join('')+
-  '</div><div class="brData"><div class="brTag">SOLO &nbsp; / &nbsp; 1 OYUNCU + 31 BOT</div>'+
+  '</div><div class="brData"><div class="brTag"><span>SOLO · 31 BOT</span><button id="brFriends">ÖZEL ODA · 2–4 <b>›</b></button></div>'+
   '<div><small>500 × 500 m &nbsp; / &nbsp; İNİŞ NOKTANI SEÇ</small><h2 id="brName"></h2><p id="brTip"></p></div>'+
   '<div class="brRules"><p>Tek can. Çemberin içinde kal ve son hayatta kalan sen ol.</p><div>'+['weapon','armor','med','ammo'].map(k=>'<span style="color:'+brKinds[k][0]+'">◆ '+brKinds[k][1]+'</span>').join('')+'</div><small>Sandıkların yanına giderek topla.</small></div>'+
   '<button class="main" id="deploy">İNİŞ YAP '+icon('jump')+'</button></div></div>');
@@ -29,6 +29,7 @@ function royaleMenu(){
   $('brName').textContent=here.name;$('brTip').textContent=here.tip
  }
  pins.forEach((b,i)=>b.onclick=()=>choose(i));choose(landingIndex);
+ $('brFriends').onclick=()=>openRoom(undefined,true);
  $('deploy').onclick=()=>begin('royale')
 }
 // Keep the original eleven-person pool and reuse the four teammates here.
@@ -43,7 +44,7 @@ function royaleCast(on){
 const brKinds={armor:['#69caff','Zırh'],med:['#8bf7ab','Sağlık'],ammo:['#ff935e','Cephane'],weapon:['#ffda58','Silah']};
 const radarStation={x:0,z:-9};
 function setupRoyale(){
- const site=dropSites[landingIndex],at=snap(site),yaw=bearing(at,site.target);
+ const site=dropSites[m.online?match.me.site:landingIndex],at=snap(site),yaw=bearing(at,site.target);
  Object.assign(p,at,{yaw,armor:0,unlocked:guns.map((_,i)=>i===p.gun),shield:5});
  p.ammo=guns.map((g,i)=>i===p.gun?g.cap:0);p.reserve=p.ammo.map(n=>n*2);
  Object.assign(m,{center:{x:0,z:0},radius:Math.ceil(map.limit*Math.SQRT2),remaining:royaleSize,phase:0,brLoot:[],lootCells:new Map(),revealUntil:0,radarUsed:false,scan:0,checkLoot:0,
@@ -54,16 +55,21 @@ function setupRoyale(){
  // rival directly in the landing lane. Never place two on the same nav cell.
  map.spawns=[];
  for(let i=0;i<royaleSize-1;i++){
-  const centre=dropSites[(i+landingIndex+1)%dropSites.length].target;
+  if(m.online&&i<match.seats.length-1){
+   const visitor=match.seats.filter(r=>r!==match.me)[i];
+   map.spawns.push(snap(dropSites[visitor.site]));spawn(i);continue
+  }
+  const centre=dropSites[(i+(m.online?match.seats[0].site:landingIndex)+1)%dropSites.length].target;
   let best,score=-Infinity;
   for(let j=0;j<48;j++){
    const q=j<28?snap({x:centre.x+rand(-27,27),z:centre.z+rand(-27,27)}):snap({x:rand(-map.limit+12,map.limit-12),z:rand(-map.limit+12,map.limit-12)});
-   const clearance=Math.min(dist(q,p)-13,...map.spawns.map(b=>dist(q,b)));
+   const clearance=Math.min(dist(q,p)-13,...map.spawns.map((b,j)=>dist(q,b)-(m.online&&j<match.seats.length-1?13:0)));
    if(clearance>score){best=q;score=clearance}
    if(score>15)break
   }
   map.spawns.push(best);spawn(i)
  }
+ if(m.online&&!net.host){startPhase();drawBoundary();map.royaleKit.update();tickDrop(0);return}
  const types=['armor','weapon','ammo','med'];
  for(const s of dropSites){
   const start=snap(s),a=bearing(start,s.target);
@@ -98,6 +104,7 @@ function nearbyLoot(at){
 }
 function royaleDefeat(b){
  if(b.dropped)return;
+ if(m.online)partyRank(b);
  b.dropped=true;lootAt(b,['ammo','med','armor','weapon'][b.site%4],true);map.royaleKit.update()
 }
 function takeRoyaleLoot(item,b){
@@ -149,6 +156,7 @@ function drawBoundary(){
  storm.root.position.set(m.center.x,20,m.center.z);storm.root.scale.set(m.radius,40,m.radius);storm.uniforms.clock.value=m.time
 }
 function tickRoyale(dt){
+ if(!m.online){
  if(m.time>=m.checkLoot){
   m.checkLoot=m.time+.11;
   if(p.y<1.5)for(const item of nearbyLoot(p))if(item.active&&dist(item,p)<1.95&&sight(p,p.eye,item,.55)&&takeRoyaleLoot(item,p))break
@@ -156,6 +164,7 @@ function tickRoyale(dt){
  if(!m.radarUsed){
   m.scan=clamp(m.scan+(dist(p,radarStation)<3.25&&p.y<1.5?.5:-1)*dt);
   if(m.scan>=1){m.radarUsed=true;m.revealUntil=m.time+8;S.cue('echo');fx.scan(new V(0,1,-9));message('RADAR  •  KONUMUN AÇIK',2.3)}
+ }
  }
  if(!m.shrinking&&m.remaining<=5&&m.closesAt-m.time>4){
   m.left-=m.closesAt-m.time-4;m.phaseEnd-=m.closesAt-m.time-4;m.closesAt=m.time+4
@@ -171,7 +180,7 @@ function tickRoyale(dt){
  const loss=brStages[m.phase][3]*dt;
  const outside=b=>m.radius<=0||dist(b,m.center)>m.radius;
  m.outside=outside(p);
- if(m.outside){
+ if(m.outside&&p.hp>0){
   p.hp-=loss;p.lastHurt=m.time;p.hurt=.29;
   if(m.time>(m.zap||0)){m.zap=m.time+1;S.cue('hurt')}
  }
@@ -179,11 +188,13 @@ function tickRoyale(dt){
   b.hp-=loss;if(b.hp<=0)royaleDefeat(b)
  }
  if(m.pin&&dist(p,m.pin)<3)m.pin=null;
+ if(m.online){if(p.hp<=0)royaleDefeat(p);return}
  m.remaining=1+bots.reduce((n,b)=>n+(b.hp>0),0);
  if(p.hp<=0)finish(false,'ÇEMBERİN DIŞINDA KALDIN');
  else if(m.remaining===1)finish(true,'VEYRA ZAFERİ')
 }
 function tickDrop(dt){
+ if(m.online&&dt>=10)return;
  const d=m.drop;
  d.t=Math.min(d.end,d.t+dt);
  const t=d.t/d.end,u=1-t;

@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b141d"><title>STRIKEBOUND MOBILE • SBM</title>
-<meta name="description" content="STRIKEBOUND MOBILE. Veyra’da 31 bota karşı Battle Royale oyna veya sekiz arenada takım maçına katıl.">
+<meta name="description" content="STRIKEBOUND MOBILE. Veyra’da solo veya arkadaşlarınla Battle Royale oyna veya sekiz arenada takım maçına katıl.">
 <meta property="og:title" content="STRIKEBOUND MOBILE • SBM">
 <meta property="og:description" content="Veyra’da solo Battle Royale ve sekiz arenada çevrim içi takım maçı.">
 <meta property="og:url" content="https://cepoyun.github.io/sbm/">
@@ -392,9 +392,16 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 .roomIdentity .idPhoto{width:5.1rem;border:1px solid var(--line)}
 .roomIdentity strong{display:block;font:800 1.8rem BC;margin-top:.25rem}
 .roomModes,.roomTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-.roomModes>div{display:grid;gap:.6rem}
-.roomModes label{align-content:center}
+.roomControls{display:grid;grid-template-columns:1.48fr 1fr 1fr;gap:.65rem}
+#drawer[data-kind="room"] #roomCode{min-width:0;align-self:stretch;height:auto;text-align:center}
+#drawer[data-kind="room"] #content .roomModes button{height:8.7rem;padding:1rem 1.25rem;gap:.24rem;border:1px solid var(--line)}
+#drawer[data-kind="room"] #content .roomModes button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 -3px 0 var(--hot)}
+#drawer[data-kind="room"] #content .roomModes button[aria-pressed=true] span{color:var(--hot)}
+.roomModes button small{font:700 1.14rem BC;letter-spacing:.06em}
+.roomModes button[aria-pressed=true]:after{background:linear-gradient(70deg,#071118fd,#071118bd 42%,#162a3012)}
+.roomModes button[aria-pressed=false]:after{background:linear-gradient(70deg,#05111cfa,#04121d9e)}
 .roomMap.location{display:flex;padding:.75rem 1rem;height:auto;min-height:6rem;border:0}
+.roomMap.location[data-map=veyra]:before{background:var(--veyra) 59% 55%/cover}
 .roomMap.location:after{background:linear-gradient(85deg,#04121bef,#06182b87)}
 .roomMap.location:before{inset:-50% 0}
 .roomNote{color:#acc2cf;font-size:max(12px,1.05rem);line-height:1.4}
@@ -403,6 +410,9 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 #drawer[data-kind="room"] #roomInvite{width:7.2em;border:0;background:none;padding:0;height:auto;font:800 1.9rem BC;letter-spacing:.15em}
 #drawer[data-kind="room"] #roomCopy{min-width:8.5rem;color:var(--cold);font-size:1.13rem}
 .roomTeams>div{border-top:2px solid var(--cold);padding-top:.4rem}
+.roomSolo{grid-column:1/-1}
+.roomSolo>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.12rem .7rem}
+.roomSolo .roomEmpty{display:flex;align-items:center;justify-content:center;padding:.75rem;border:1px dashed var(--line);background:none}
 .roomTeams>div+div{border-color:var(--hot)}
 #drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
 .roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
@@ -418,7 +428,13 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 .roomEmpty{padding:1.2rem .65rem}
 @media(max-width:495px){
  #drawer[data-kind="room"] .panel{padding:1rem}
- .roomModes{grid-template-columns:auto;gap:1.55rem}
+ .roomModes{gap:.58rem}
+ #drawer[data-kind="room"] #content .roomModes button{padding:.86rem .68rem}
+ .roomModes button small,#drawer[data-kind="room"] .roomModes button span:not(.idPhoto){letter-spacing:.03em;font-size:1.03rem}
+ .roomModes button strong{font-size:1.54rem}
+ .roomControls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #roomHost{grid-column:1/-1;margin-bottom:.45rem}
+ .roomSolo>div{grid-template-columns:minmax(0,1fr)}
  .roomStrip{flex-wrap:wrap}
  .roomStrip .roomMap{flex-basis:100%}
  .roomStrip label{flex:1}
@@ -430,11 +446,19 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
  #drawer[data-kind="room"] .panel{padding:.6rem 1rem .9rem}
  #drawer[data-kind="room"] #heading{margin-bottom:.5rem}
  #drawer[data-kind="room"] #content{gap:.58rem}
+ #drawer[data-kind="room"] #content .roomModes button{height:7rem;padding:.57rem .96rem}
  .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
  .roomPlayer .idPhoto{width:3.05rem}
 }
+@media(orientation:landscape) and (max-height:345px){
+ #drawer[data-kind="room"] .panel #heading h2{font-size:1.76rem}
+ #drawer[data-kind="room"] #content .roomModes button{height:6.4rem;gap:.09rem}
+ .roomIdentity .idPhoto{width:4rem}
+ .roomNote{line-height:1.24}
+}
 #drawer[data-kind="room"] #roomLink{font-size:1.13rem}
 @media(max-width:390px){
+ #drawer[data-kind="room"] #heading h2{font-size:1.63rem}
  #drawer[data-kind="room"] .roomStrip{gap:.5rem}
  #drawer[data-kind="room"] #roomCopy{min-width:0}
  #drawer[data-kind="room"] #roomInvite{font-size:1.6rem}
@@ -581,6 +605,12 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 }
 @media(orientation:portrait) and (max-height:605px){#royale{bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 17.3rem)}#logo{top:37%}.brData{gap:.54rem}.brData p{font-size:1.12rem}.brRules p{display:none}.brArt{width:min(100%,39vh)}}
 @media(orientation:landscape) and (min-height:366px) and (max-height:460px){.brData{gap:.57rem}.brRules{padding:.72rem}.brData p{font-size:1.15rem}#deploy{height:4rem}#drawer[data-kind=royale] .panel{padding:.92rem 1.6rem 1.14rem}}
+.brTag{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-bottom:.4rem}
+#brFriends{color:#a2f9e1;background:#0f4144;border:1px solid #57d7bf88;display:flex;gap:.62rem;align-items:center;padding:.28rem .88rem;font:800 1.2rem BC;letter-spacing:.045em;border-radius:.25rem;min-height:2.95rem}
+#brFriends b{font:800 1.8rem/1 BC}
+#brFriends:hover,#brFriends:active{background:#17635c}
+@media (orientation:landscape) and (max-height:380px){.brRules p{display:none}}
+#play #pad.watching .ctrl:not(#c-pause){display:none}
 
 </style></head><body>
 <img id="faces" alt="" decoding="async" src="dossier.jpg?v=060" hidden><img id="weave" alt="" decoding="async" fetchpriority="low" src="weave.jpg?v=060" hidden>
@@ -608,14 +638,14 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <g fill="url(#ember)"><path d="M243 122H472L467 162H238ZM216 122H233L228 162H211ZM198 122H206L201 162H193ZM482 122H499L494 162H477ZM509 122H517L512 162H504Z"/><path d="M6 140H183L182 144H5ZM527 140H702L701 144H526Z" opacity=".82"/></g>
 <text x="263" y="154" textLength="193" lengthAdjust="spacingAndGlyphs" font-family="BC,Arial,sans-serif" font-weight="800" font-size="34" letter-spacing="7" fill="#101c23">MOBILE</text>
 </svg></div>
-<button id="royale" aria-label="Battle Royale · Veyra"><span data-i="aim"></span><span><small>VEYRA &nbsp; / &nbsp; SOLO</small>BATTLE ROYALE</span><b>›</b></button><div id="nav"><button id="choose"></button><button class="glass" id="diff"></button><button class="glass" id="viewmode"></button></div>
+<button id="royale" aria-label="Battle Royale · Veyra"><span data-i="aim"></span><span><small>VEYRA &nbsp; / &nbsp; 32</small>BATTLE ROYALE</span><b>›</b></button><div id="nav"><button id="choose"></button><button class="glass" id="diff"></button><button class="glass" id="viewmode"></button></div>
 <footer><button class="main" id="start">MAÇA BAŞLA <span data-i="aim"></span></button><button class="btn glass" id="gear"><span data-i="rifle"></span>TEÇHİZAT</button><button class="btn glass" id="operator"></button><button class="glass push" id="region"><small>HARİTA SEÇ</small><b id="maptitle"></b><span data-i="map"></span></button></footer></section>
 <section class="fill" id="play" hidden><canvas id="hud"></canvas><div id="pad" class="fill"></div></section>
 <section class="fill" id="editor" hidden><div id="toolbar"><p id="bartext">Düğmeleri sürükle</p><div class="opts"><button id="smaller" class="opt">−</button><button class="opt" id="bigger">+</button><button class="opt" id="dim">◐</button><button class="opt" id="shiftbar">Panel</button></div><div class="actions"><button class="btn glass" id="reset">SIFIRLA</button><button class="btn glass" id="cancel">İPTAL</button><button id="apply" class="main">KAYDET</button></div></div></section>
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=0140"></script><!--
+<script src="play.js?v=0150"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors

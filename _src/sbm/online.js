@@ -8,7 +8,7 @@ function onlineBegin(){
  const seats=net.players.map(r=>({...r,name:roomAlias(net.players,r),ready:false,left:false,hp:100,life:0,spawnAt:0,shield:2,
   kills:0,deaths:0,assists:0,heads:0,hits:0,shots:0,damage:0,held:0,count:0,
   credit:new Map(),lastDamage:-9,lastFire:-9,lastPacket:performance.now()}));
- match={prev,seats,me:seats[net.id],region:net.region,loaded:false,started:false,elapsed:0,
+ match={prev,royale:!!net.royale,seats,me:seats[net.id],region:net.region,loaded:false,started:false,elapsed:0,
   pending:[],ending:false,lastPacket:performance.now()};
  prefs.region=net.region;prefs.dusk=net.dusk;begin()
 }
@@ -41,6 +41,7 @@ function onlineSpawn(r){
  }
 }
 function onlineSetup(){
+ if(match.royale)return setupParty();
  m.myTeam=match.me.team;m.supplies=0;placeSupply();
  for(const obj of [...zones,flag,storm])obj.root.visible=false;
  for(const r of match.seats){
@@ -88,6 +89,7 @@ function acceptPose(r,a){
 function onlinePulse(){
  if(!match||match.ending)return;
  const now=performance.now();
+ if(match.royale)return partyPulse(now);
  if(!net.host){
   if(now-match.lastPacket>(match.started?18000:30000))return onlineDrop(0);
   if(match.started)net.send({k:'move',a:localPose()});
@@ -120,6 +122,7 @@ function onlinePulse(){
  net.broadcast(onlineSnapshot('sync'))
 }
 function onlineSnapshot(k,aborted=false){
+ if(match.royale)return islandState(k,aborted,true);
  return {k,aborted,t:Math.round(match.elapsed*1000),list:match.seats.map(r=>[r.pose,Math.round(r.hp*100)/100,
   r.spawnAt,r.shield,+r.left,r.kills,r.deaths,r.assists,r.heads,r.shots,r.hits,Math.round(r.damage*100)/100])}
 }
@@ -139,6 +142,7 @@ function applySeats(){
  }
 }
 function readSnapshot(msg){
+ if(match.royale)return readIsland(msg);
  const {list,t}=msg;
  if(!Number.isInteger(t)||(match.started&&t<Math.round(match.elapsed*1000))||t<0||t>roundLength*1000||!Array.isArray(list)||list.length!==match.seats.length||
   !list.every(q=>Array.isArray(q)&&q.length===12&&legalPose(q[0])&&
@@ -165,6 +169,7 @@ function onlineReceive(id,msg){
   if(match.pending.length<12&&(msg.k==='ready'||msg.k==='end'))match.pending.push([id,msg]);
   return
  }
+ if(match.royale)return partyReceive(r,msg);
  if(net.host){
   if(msg.k==='ready'){r.ready=true;return}
   if(!match.started||!r.ready||msg.k!=='move'&&msg.k!=='fire')return;
@@ -182,9 +187,14 @@ function onlineShoot(spread){
  else net.send({k:'fire',a,spread})
 }
 function resolveShot(r,spread){
- const q=r.pose,gun=q[7],g=guns[gun],pump=gun===3,t=match.elapsed;
+ const q=r.pose,gun=q[7],g=guns[gun],pump=gun===3,t=match.royale?m.time:match.elapsed;
  if(!Number.isFinite(spread)||!match.started||r.hp<=0||t<r.lastFire+g.delay*.60)return;
  spread=clamp(spread,g.spread*(pump?.73:mix(1,.095,q[8])),g.spread*3.5);
+ if(match.royale){
+  if(m.drop||r.unit.hp<=0||!(r.mask&1<<gun)||!r.stock[gun])return;
+  r.stock[gun]--;r.unit.shield=0;r.unit.lastShot=t;
+  for(const other of match.fighters)if(other!==r)other.pose=partyPose(other)
+ }
  r.shots++;r.lastFire=t;r.shield=0;
  const fxEvent={k:'fx',id:r.id,gun,targets:[],head:0,kill:0};
  const x=q[1],z=q[3],eye=q[2]+1.62-.67*q[6];
@@ -192,8 +202,8 @@ function resolveShot(r,spread){
   const d=spread*Math.sqrt(Math.random()),a=rand(0,tau),yaw=q[4]+d*Math.sin(a),pitch=q[5]+d*Math.cos(a);
   const dx=Math.sin(yaw)*Math.cos(pitch),dy=Math.sin(pitch),dz=-Math.cos(yaw)*Math.cos(pitch);
   let distance=wall(x,eye,z,dx,dy,dz,105),target=null,head=false;
-  for(const other of match.seats){
-   if(other.left||other.team===r.team||other.hp<=0||other.shield>t)continue;
+  for(const other of match.royale?match.fighters:match.seats){
+   if(match.royale?other===r||other.unit.hp<=0||other.unit.shield>t:other.left||other.team===r.team||other.hp<=0||other.shield>t)continue;
    const u=other.pose,X=u[1]-x,Z=u[3]-z,l=(X*dx+Z*dz)/Math.max(.001,1-dy*dy);
    if(l<.02||l>distance)continue;
    const height=eye+dy*l-u[2],top=1.86-.67*u[6]-.46*u[13],high=height>top-.35,rad=high?.225:height<.72?.265:.34;
@@ -204,7 +214,13 @@ function resolveShot(r,spread){
   if(!target)continue;
   if(!fxEvent.targets.includes(target.id))fxEvent.targets.push(target.id);
   if(head)fxEvent.head=1;
-  const damage=Math.min(target.hp,g.damage*(head?1.82:1)*clamp(1-Math.max(0,distance-g.fall)*(pump?.052:.011),pump?.21:.62,1));
+  let damage=Math.min(match.royale?target.unit.hp:target.hp,g.damage*(head?1.82:1)*clamp(1-Math.max(0,distance-g.fall)*(pump?.052:.011),pump?.21:.62,1));
+  if(match.royale){
+   const dealt=partyDamage(target.unit,damage,r.unit);
+   r.damage+=dealt;
+   if(target.unit.hp<=0){fxEvent.kill=1;r.kills++;if(head)r.heads++}
+   continue
+  }
   target.hp-=damage;target.lastDamage=t;target.credit.set(r.id,t);r.damage+=damage;
   if(target.hp<=0){
    target.spawnAt=t+4;target.deaths++;r.kills++;if(head)r.heads++;
@@ -214,16 +230,20 @@ function resolveShot(r,spread){
   }
  }
  if(fxEvent.targets.length)r.hits++;
+ if(match.royale){
+  partyStats();showNetworkShot(fxEvent);net.broadcast(fxEvent);return
+ }
  applySeats();showNetworkShot(fxEvent);net.broadcast(fxEvent);
  // Deliver the final event before the immutable standings.
  if(match&&Math.max(m.blue,m.red)>=roundGoal)onlineConclude(false)
 }
 function showNetworkShot(e){
  if(!Number.isInteger(e.id)||!Number.isInteger(e.gun)||!guns[e.gun]||!Array.isArray(e.targets)||e.targets.length>8||
-  !Array.isArray(e.end)||e.end.length!==3||!e.end.every(v=>Number.isFinite(v)&&Math.abs(v)<150))return;
- const r=match.seats[e.id];if(!r)return;
+  !Array.isArray(e.end)||e.end.length!==3||!e.end.every(v=>Number.isFinite(v)&&Math.abs(v)<(match.royale?370:150)))return;
+ const r=(match.royale?match.fighters:match.seats)[e.id];if(!r)return;
  const own=r===match.me,b=own?p:r.avatar,hit=e.targets.length>0;
  if(!own){
+  if(match.royale&&dist(p,b)>115&&!e.targets.includes(match.me.id))return;
   b.fire=1;b.lastShot=m.time;
   if(b.seen&&prefs.quality&&!renderer.cpu&&dist(p,b)<12)fx.discharge(b.actor.muzzle,b.yaw,e.gun);
   S.shot(e.gun,.48/(1+.072*dist(p,b)),Math.sin(bearing(p,b)-p.yaw));
@@ -256,11 +276,15 @@ function onlineTick(dt){
  if(!match.started||net?.reconnecting){gyroTick(dt);return}
  if(!m.dead){gyroTick(dt);movement(dt);weaponTick(dt)}
  if(!match)return;
- for(const r of match.seats){
+ animatePeers(dt,match.seats);
+ fx.update(dt)
+}
+function animatePeers(dt,peers){
+ for(const r of peers){
   if(r===match.me||r.left)continue;
   const a=r.pose,b=r.avatar,rig=b.actor;
   if(!b.hp){
-   b.down+=dt;rig.root.visible=b.down<1.3;
+   b.down+=dt;rig.root.visible=b.down<1.3&&(!match.royale||rig.root.visible);
    if(rig.root.visible)rig.update(dt,{time:m.time,death:clamp(b.down/.89)});
    continue
   }
@@ -285,7 +309,10 @@ function onlineTick(dt){
   b.dx+=(vx-b.dx)*blend;b.dz+=(vz-b.dz)*blend;
   b.slope+=(a[5]-b.slope)*f;b.slide+=(a[6]-b.slide)*f;b.boost+=(a[10]-b.boost)*blend;
   b.crouch=b.slide*1.52;b.fire=Math.max(0,b.fire-dt*11);b.hit=Math.max(0,b.hit-dt*5);
-  if(m.time>=(b.checkSight||0)){b.seen=sight(p,p.eye,b,b.y+1.45-b.crouch*.42);b.checkSight=m.time+.09}
+  if(match.royale){
+   rig.root.visible=royaleVisible(b,dist(p,b))||m.watch===r;
+   if(!rig.root.visible)continue
+  }else if(m.time>=(b.checkSight||0)){b.seen=sight(p,p.eye,b,b.y+1.45-b.crouch*.42);b.checkSight=m.time+.09}
   rig.root.position.set(b.x,b.y,b.z);rig.root.rotation.y=pi-b.yaw;
   b.anim+=dt;
   if(b.anim>=(b.seen&&dist(p,b)<25?.016:.05)||b.fire>.7){
@@ -296,19 +323,20 @@ function onlineTick(dt){
     vault:a[13],pin:true});b.anim=0
   }
  }
- fx.update(dt)
 }
 function onlineDrop(id){
  if(!match||match.ending)return;
  const r=match.seats[id];if(!r||r.left)return;
  r.left=true;
  if(!match.loaded){match.dropout=true;return}
+ if(match.royale)return partyDrop(r);
  if(id===0||!match.seats.some(b=>b.team===r.team&&!b.left))return onlineConclude(true);
  r.avatar.actor.root.visible=false;r.avatar.hp=0;message(r.name+' AYRILDI')
 }
 function onlineConclude(aborted){
  if(!match||match.ending)return;
  match.ending=true;
+ if(match.royale)return partyEnd(aborted);
  if(net.host)net.broadcast(onlineSnapshot('end',aborted));
  const {me,region,seats,elapsed}=match,blue=m.blue,red=m.red;
  const win=!aborted&&(me.team?red>blue:blue>red);

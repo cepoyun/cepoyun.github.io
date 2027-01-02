@@ -220,6 +220,13 @@ const fieldDisplay=(()=>{
     label(m.ops?'VERİ':'KALAN',xL,sy+7.4,9.5,muted);label(t1,xL,sy+22,17.3,aqua,'center',800);
     label('ELEME',xR,sy+7.4,9.5,muted);label(t2,xR,sy+22,17.3,'#ffbd8e','center',800)
   }
+  if(m.online&&m.royale){
+    const ping=net?.ping,alive=match.seats.reduce((n,r)=>n+Number(!r.left&&r.unit.hp>0),0);
+    const x=w-63;
+    panel(x-54,57,108,20,dark,4);
+    label(alive+' OYUNCU',x-47,67,11,pale,'left',700,54);
+    label(Number.isFinite(ping)?ping+' ms':'YEREL',x+46,67,11,ping>180?amber:aqua,'right',800,39)
+  }
   if(m.team){
     const q=pos.pause,px=q.x/U,py=q.y/U;
     if(small)panel(px-24,py+26,48,21,'#03121bce',4);
@@ -488,7 +495,7 @@ const fieldDisplay=(()=>{
    label('İNİŞ     '+Math.ceil(p.y)+' m     •     32 KİŞİ',cx,47,12,aqua);
    panel(cx-92,height-51,184,30,dark);
    rect(cx-92,height-51,184*d.t/d.end,2.6,amber);
-   label(touch?'HEMEN İNMEK İÇİN DOKUN':'BOŞLUK    /    HEMEN İN',cx,height-35,12,pale);
+   label(m.online?(match.started?'EŞ ZAMANLI İNİŞ':'OYUNCULAR BEKLENİYOR'):touch?'HEMEN İNMEK İÇİN DOKUN':'BOŞLUK    /    HEMEN İN',cx,height-35,12,pale);
    h.restore();return
   }
   if(m.largeMap){drawMap(true);h.restore();return}
@@ -500,12 +507,17 @@ const fieldDisplay=(()=>{
     if(m.time<m.noticeTill&&m.notice)banner(m.notice,cy+((m.active&&m.ops)?105:53),pale,portrait?185:242);
     if(m.time<m.msgTill&&m.msg&&(!m.team||m.online||dist(p,flag)>flag.r))banner(m.msg,m.team?101:84,aqua,portrait?184:270);
     else if(m.outside)banner('ÇEMBERİN DIŞINDASIN',83,'#ff996c',191);
+  }else if(m.royale&&m.online){
+    banner('ELENDİN  •  '+match.me.place+'. SIRA',height-56,amber,238);
+    if(m.watch)banner('İZLENİYOR  /  '+m.watch.name,height-30,aqua,238);
+    if(match.seats.filter(r=>r.unit.hp>0).length>1)banner(touch?'OYUNCU DEĞİŞTİRMEK İÇİN DOKUN':'BOŞLUK  /  OYUNCU DEĞİŞTİR',height-82,pale,235);
   }else{
     rect(0,0,w,height,'#020a1399');panel(cx-111,cy-29,222,58,dark);
     label('YENİDEN DOĞUŞ',cx,cy-12,15,pale);
     label(Math.max(1,Math.ceil(m.dead-m.time)),cx,cy+11,26,aqua,'center',800)
   }
   drawMap(false);scoreboard();
+  if(m.online&&m.royale&&net?.reconnecting)banner('YENİDEN BAĞLANIYOR…',cy-72,amber,215);
   if(m.royale){
    const t=Math.max(0,Math.ceil((m.shrinking?m.phaseEnd:m.closesAt)-m.time));
    const scan=m.revealUntil>m.time;

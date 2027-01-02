@@ -72,7 +72,11 @@ if os.environ.get('REVERSE'):
 if os.environ.get('PIXEL_HOST'):
     profiles = ['Pixel 8 landscape', 'iPhone 15', 'Galaxy S24']
 full = os.environ.get('FULL_ROOM')=='1'
-if full:
+br = os.environ.get('ROYALE_ROOM')=='1'
+if br:
+    profiles = profiles + ['iPhone 13 landscape']
+    observe=observe.replace('===18,PLAYERS)', '===18,PLAYERS,true)').replace('net.stats=m.obj.list;', 'net.zone=m.obj.zone;net.stats=m.obj.list;')
+elif full:
     profiles = ['Galaxy S24 landscape', 'Pixel 8', 'iPhone 15 landscape', 'iPhone 13',
                 'Galaxy S9+ landscape', 'Pixel 7', 'iPhone 14 landscape', 'Pixel 5']
 observe=observe.replace('PLAYERS',str(len(profiles))).replace('const net=', Path('packets.js').read_text()+'\nconst net=')
@@ -111,7 +115,12 @@ try:
                 p.goto(url)
                 log(key, p.evaluate('[innerWidth,innerHeight,devicePixelRatio,navigator.maxTouchPoints]'))
             h, g = allp[:2]
-            h.locator('#joinRoom').tap()
+            if br:
+                h.locator('#royale').tap()
+                h.locator('#brFriends').tap()
+                assert h.locator('#roomRoyale').get_attribute('aria-pressed')=='true'
+            else:
+                h.locator('#joinRoom').tap()
             h.locator('#roomNickname').fill('Fox')
             h.locator('#roomHost').tap()
             code = h.locator('#roomInvite').input_value()
@@ -129,6 +138,11 @@ try:
             h.locator('#roomLaunch').tap()
             check('spawn and sync', '!document.getElementById("play").hidden && (C.traffic.move>4||C.traffic.sync>4)', 30000)
             check('negotiated binary snapshots and poses', 'C.binary>=5')
+            if br:
+                for x in allp[1:]:
+                    x.wait_for_function('C.stats.length===32 && C.zone[9]<0 && C.traffic.supply>0')
+                    assert x.evaluate('new Set(C.stats.map(q=>q[0][1]+" "+q[0][3])).size===32')
+                log('PASS 4 unique human drops + 28 bots, shared loot and circle')
             for x in allp:
                 pad(x, 'fire')
                 x.wait_for_timeout(210)
@@ -137,17 +151,17 @@ try:
             pad(g, 'sprint')
             g.wait_for_timeout(1050)
             pad(g, 'sprint')
-            g.wait_for_function('old=>C.stats[1][0][3]!==old[3]', arg=old)
+            g.wait_for_function('old=>C.stats[1][0][3]!==old[3]||C.stats[1][0][1]!==old[1]', arg=old)
             pad(g, 'reload')
             g.wait_for_function('C.stats[1][0][12]>0')
             log('PASS authoritative movement + reload')
             assert h.evaluate('C.opens')==len(allp)-1, 'spurious reconnect during level load'
             assert all(t.evaluate('C.opens===1') for t in allp[1:])
             log('PASS single connection through cold start')
-            before = g.evaluate('C.stats[1].slice(5)')
+            before = g.evaluate('C.stats[1].slice(6,10)' if br else 'C.stats[1].slice(5)')
             g.evaluate('C.channels.at(-1).close()')
             g.wait_for_function('C.opens===2&&C.traffic.resume===1&&performance.now()-C.rx<1200', timeout=14800)
-            assert before == g.evaluate('C.stats[1].slice(5)')
+            assert before == g.evaluate('C.stats[1].slice(6,10)' if br else 'C.stats[1].slice(5)')
             log('PASS recovery + identical stats')
             pad(g, 'fire')
             g.wait_for_timeout(800)
@@ -156,7 +170,25 @@ try:
                 a = sample(t)
                 log(profiles[j], a)
                 assert a['local'] == 0 and a['play']
-            if full:
+            if br:
+                log('PASS bytes per island frame',g.evaluate('C.bytes/C.binary'))
+                if os.environ.get('QUICK'):
+                    for x in allp[1:]:
+                        x.close()
+                    h.locator('#result').wait_for(timeout=22000)
+                    log('PASS last guest exits Veyra')
+                else:
+                    check('Veyra room match end', '!document.getElementById("result").hidden', 650000)
+                    scores = []
+                    for x in allp:
+                        assert x.evaluate('C.binary>100 && C.local===0')
+                        rows=x.locator('#summary tbody tr').evaluate_all('''rows=>rows.map(row=>
+                            [row.querySelector("bdi").textContent,...Array.from(row.querySelectorAll('td'),c=>c.textContent)])''')
+                        assert len(rows)==4 and 'YARIDA' not in x.locator('#summary').inner_text()
+                        scores.append(rows)
+                    assert all(board==scores[0] for board in scores) and not errs
+                    log('PASS identical room placement and scores',scores[0])
+            elif full:
                 # Leave the match clock untouched. Rotate the active handset
                 # and compare the actual reports on all eight clients.
                 start_sample = time.monotonic()

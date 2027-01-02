@@ -184,7 +184,8 @@ function teamLineup(playerId){
 }
 function spawn(i,ally=false,alert=false,slot=-1){
  let actor;
- if(m.team)actor=(ally?m.lineup.blue:m.lineup.red)[slot];
+ if(m.online&&m.royale)actor=actors[i];
+ else if(m.team)actor=(ally?m.lineup.blue:m.lineup.red)[slot];
  else{
   const free=actors.filter(x=>!bots.some(b=>b.actor===x));
   actor=free.find(x=>x.person!==prefs.operator&&!bots.some(b=>b.actor.person===x.person))||free.find(x=>x.person!==prefs.operator)||free[0]
@@ -199,7 +200,7 @@ function spawn(i,ally=false,alert=false,slot=-1){
  bots.push(b);actor.root.visible=!m.royale;actor.root.position.set(b.x,0,b.z);actor.root.rotation.y=pi-b.yaw;
  if(!m.royale)actor.update(0,{time:m.time});return b
 }
-function targetHeight(t){return t===p?p.eye-.22:t===echo?t.y+1.25:1.32-t.crouch*.43}
+function targetHeight(t){return t===p?p.eye-.22:t===echo?t.y+1.25:(t.y||0)+1.32-t.crouch*.43}
 function chooseTarget(b){
  let pick=null,cost=1e5;
  const signal=m.royale&&m.revealUntil>m.time&&dist(b,p)<45;
@@ -214,25 +215,26 @@ function chooseTarget(b){
  if(m.royale&&(t.shield>m.time||Math.abs(t.x-b.x)>47||Math.abs(t.z-b.z)>47))continue;
  const d=dist(b,t),loud=m.time-t.lastShot<.56&&d<29;
  if(m.ops&&t===p&&(loud||d<12)){b.search={x:p.x,z:p.z};b.alertTill=m.time+3;b.alert=true}
- const reach=m.royale?(t===p&&(signal||m.time-b.hitByPlayer<3)?47:loud||t===b.focus?35:range):(m.ops&&!b.alert?20:42);
+ const reach=m.royale?((t===p||t.human)&&(signal||m.time-b.hitByPlayer<3)?47:loud||t===b.focus?35:range):(m.ops&&!b.alert?20:42);
  if(d>reach||(!loud&&d>9&&Math.abs(wrap(bearing(b,t)-b.yaw))>1.62&&!b.alert))continue;
- const q=d*(b.focus===t?.73:1)*(t===p&&m.solo?1.07:1);
+ const q=d*(b.focus===t?.73:1)*((t===p||t.human)&&m.solo?1.07:1);
  if(q>=cost||!sight(b,1.49-.4*b.crouch,t,targetHeight(t)))continue;
  cost=q;pick=t
  }
  if(!b.ally&&echo&&dist(b,echo)<34&&sight(b,1.45,echo,echo.y+1.25))pick=echo;
- if(pick!==b.focus&&pick)b.next=Math.max(b.next,m.time+rand(.19,.36)+(pick===p?[.52,.32,.12][prefs.diff]:.08));
+ if(pick!==b.focus&&pick)b.next=Math.max(b.next,m.time+rand(.19,.36)+(pick===p||pick.human?[.52,.32,.12][prefs.diff]:.08));
  b.focus=pick;if(pick){b.search={x:pick.x,z:pick.z};b.alertTill=m.time+3;b.alert=true}
  b.detect=m.time+(m.royale&&!pick?rand(.32,.52):rand(.12,.22))
 }
 function botShoot(b,t){
  const d=dist(b,t),q=dist(b,p),friendly=b.ally,isMe=t===p,fake=t===echo;
- const accuracy=isMe?[.26,.41,.57][prefs.diff]:friendly?.44:m.royale?.22:.43;
- const miss=Math.random()>accuracy*clamp(1.17-d/58,.28,1)*(isMe&&p.slide?.54:1);
+ const accuracy=(isMe||t.human)?[.26,.41,.57][prefs.diff]:friendly?.44:m.royale?.22:.43;
+ const miss=Math.random()>accuracy*clamp(1.17-d/58,.28,1)*((isMe?p:t.human?t:null)?.slide?.54:1);
  const hit=!fake&&!miss&&!(t.shield>m.time);
  b.fire=1;b.lastShot=m.time;b.next=m.time+rand(.14,.21);b.ammo--;
  if(--b.burst<=0){b.burst=rand(3,6)|0;b.next+=m.royale?rand(.6,1.1):rand(.36,.72)}
  if(b.ammo<=0){b.reload=1.77;b.ammo=18}
+ if(m.online)return partyBotFire(b,t,hit);
  const pan=Math.sin(bearing(p,b)-p.yaw);
  if(!m.royale||q<63)S.shot(b.site%2,(b.seen?.5:.22)/(1+q*.073),pan);
  if(!m.royale||isMe||q<24||q<75&&b.actor.root.visible){
@@ -282,6 +284,7 @@ function botTick(frame){
  if(m.royale)royaleNav.plan();
  for(let i=bots.length-1;i>=0;i--){
  const b=bots[i],a=b.actor;
+ if(b.human)continue;
  let dt=frame;
  if(b.hp<=0){
  b.down+=dt;
@@ -296,7 +299,7 @@ function botTick(frame){
  if(m.royale){
   // Stagger distant simulation. Re-enter at full cadence before nearby
   // combat and never postpone damage, storm ticks, or death processing.
-  const cadence=dp>70?.08:dp>41?.048:dp>24&&!a.root.visible?.032:0;
+  const cadence=m.online&&match.seats.some(r=>r.unit.hp>0&&dist(r.unit,b)<32)?0:dp>70?.08:dp>41?.048:dp>24&&!a.root.visible?.032:0;
   b.lag+=dt;
   if(b.lag<cadence)continue;
   dt=Math.min(.096,b.lag);b.lag=0;
@@ -372,7 +375,7 @@ function botTick(frame){
  const ahead=(b.x-p.x)*Math.sin(p.yaw)-(b.z-p.z)*Math.cos(p.yaw);
  const skip=ahead< -1||!b.seen&&!echo&&!b.scanned;
  if(b.anim>=(m.royale&&dp>43?.068:skip?.082:dp>26?.038:dp>15?.026:.0155)||b.fire>.6||!!echo!==!!b.scanned){
- a.update(b.anim,{time,focus:!!t,walk:along,strafe:across,pin:dp<17,gait:b.cycle,hitSide:b.hitSide,pitch:b.pitch,fire:b.fire,hit:b.hit,death:0,crouch:b.low,lean:b.lean,slide:b.slide,echo:!!echo&&!b.ally,reload:b.reload?1-b.reload/1.77:0});b.anim=0;b.scanned=!!echo
+ a.update(b.anim,{time,gun:m.online?b.gun:undefined,focus:!!t,walk:along,strafe:across,pin:dp<17,gait:b.cycle,hitSide:b.hitSide,pitch:b.pitch,fire:b.fire,hit:b.hit,death:0,crouch:b.low,lean:b.lean,slide:b.slide,echo:!!echo&&!b.ally,reload:b.reload?1-b.reload/1.77:0});b.anim=0;b.scanned=!!echo
  }
  }
 }
@@ -602,9 +605,9 @@ function royaleVisible(b,d){
  if(d>121||ahead<d*.23-4){b.seen=false;b.checkSight=0;return false}
  if(m.time>=(b.checkSight||0)){
   b.checkSight=m.time+(d<14?.043:d<40?.083:.135);
-  b.seen=sight(p,p.eye,b,1.46-b.crouch*.41);
+  b.seen=sight(p,p.eye,b,(b.y||0)+1.46-b.crouch*.41);
   // A low barricade can conceal the torso but leave a head exposed.
-  b.exposed=b.seen||wall(p.x,p.eye,p.z,b.x-p.x,1.87-b.crouch*.41-p.eye,b.z-p.z,1)>=1
+  b.exposed=b.seen||wall(p.x,p.eye,p.z,b.x-p.x,(b.y||0)+1.87-b.crouch*.41-p.eye,b.z-p.z,1)>=1
  }
  return d<14||b.exposed||!!echo
 }

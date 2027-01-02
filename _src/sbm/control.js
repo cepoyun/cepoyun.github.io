@@ -125,6 +125,7 @@ function press(name){
  if(state!=='play')return;
  if(m.drop){if(name==='fire'||name==='jump')tickDrop(10);return}
  if(name==='map'){resetInput();m.largeMap=!m.largeMap;return}
+ if(m.royale&&m.online&&m.dead&&name==='jump')return cyclePartyView();
  if(m.largeMap||!p||p.hp<=0)return;
  if(sprintLock&&['aim','fire','reload','slide','swap'].includes(name))setSprintLock(false);
  switch(name){
@@ -166,6 +167,7 @@ ui.addEventListener('pointerdown',e=>{
  if(m.largeMap&&m.royale)royalePing(x/U,y/U);
  let key=inputHit(x,y);
  if(key==='pause'||key==='map'){press(key);return}
+ if(m.royale&&m.online&&m.dead)return cyclePartyView();
  if(!p||p.hp<=0)return;try{ui.setPointerCapture(id)}catch{}
  if(!key)key=(prefs.left?x>W*.56:x<W*.44)&&y>H*.34&&joyPointer===null?'joy':'look';
  if(key==='joy'&&joyPointer!==null)key='look';
@@ -198,6 +200,7 @@ ui.onmousedown=e=>{
  if(m.largeMap&&m.royale&&document.pointerLockElement!==ui)royalePing(e.clientX/U,e.clientY/U);
  if(m.largeMap||key==='map'){press('map');return}
  if(key==='pause'){pause();return}
+ if(m.royale&&m.online&&m.dead)return cyclePartyView();
  if(!p||p.hp<=0)return;lockPointer();
  if(!e.button){mouseFire=true;press('fire')}if(e.button===2)mouseAim=true;updateInput()
 };

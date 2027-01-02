@@ -54,7 +54,7 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0140">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0150">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  for(const track of ['watch-1.mp3','watch-2.mp3']){
@@ -65,7 +65,7 @@ function checkBuild(){
  }
  assert.doesNotMatch(embedded,/watch-[12]\.mp3/);
  const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("veyra.jpg?v=0140")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('veyra.jpg').toString('base64')+'")').replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0140"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0150"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -195,7 +195,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
- if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'districts','outer','veyra','royale','music','gyro','packets','transport','room','report','online');
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'districts','outer','veyra','royale','music','gyro','packets','transport','room','report','party','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -746,4 +746,77 @@ if(process.argv.includes('--royale-matches'))scenario(['arena','soldiers','weapo
   assert.ok(history.every((n,i)=>n>0&&(!i||n<=history[i-1])));
   console.log('PASS Veyra',landingIndex,Math.floor(m.time),'s',m.kills,'kills',JSON.stringify(history))
  }
+});
+// Use independent serialized snapshots for host and guests. Lock results
+// before leaving a room, then re-use the scene for a local match.
+scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
+ init();
+ function start(id,n){
+  state='home';prefs.operator=2;prefs.gun=id;
+  net={host:!id,royale:true,id,region:3,code:'27291922',dusk:false,players:Array.from({length:n},(_,i)=>({id:i,operator:2,team:i%2,gun:i,name:'Katılımcı'+i})),
+   close(){net=null},send(){},broadcast(obj){if(obj.k==='end')result=JSON.parse(JSON.stringify(obj))}};
+  onlineBegin();resize(true);newGame();state='play';match.loaded=true;
+  for(const r of match.seats)r.ready=true;
+  assert.ok(m.royale&&m.online&&m.solo&&!m.team&&!m.ops);
+  assert.equal(match.fighters.length,32);
+  assert.equal(new Set(bots.map(b=>b.actor)).size,31);
+  assert.equal(new Set(match.fighters.map(r=>r.pose[1]+' '+r.pose[3])).size,32);
+  assert.equal(p.gun,id)
+ }
+ let result;
+ for(const n of [2,3,4]){
+  start(0,n);
+  partyPulse(performance.now());
+  for(let j=0;j<264;j++)tick(1/60);
+  assert.ok(!m.drop&&m.remaining===32);
+  const h=match.seats[0],g=match.seats[1];
+  const invalid=g.pose.slice();invalid[1]+=85;
+  partyReceive(g,{k:'move',a:invalid});
+  assert.notEqual(g.pose[1],invalid[1]);
+  for(const kind of ['armor','weapon','ammo']){
+   const item=m.brLoot.find(q=>q.active&&q.kind===kind);
+   assert.ok(partyCollect(g,item));
+   assert.ok(!item.active)
+  }
+  assert.equal(g.mask,6);
+  assert.equal(g.unit.armor,55);
+  assert.equal(g.supplies,3);
+  const raw=packMotion(islandState('sync'),true);
+  assert.equal(raw.byteLength,717+n*15);
+  const snapshot=unpackMotion(raw,false,n,true);
+  assert.equal(snapshot.list.length,32);
+  assert.equal(unpackMotion(raw.slice(0,-1),false,n,true),undefined);
+  assert.equal(unpackMotion(raw,true,n,true),undefined);
+  const shot=g.pose.slice();shot[1]=247.65;shot[3]=-246.28;
+  assert.deepEqual(unpackMotion(packMotion({k:'move',a:shot},true),true,n,true).a.slice(1,4),shot.slice(1,4));
+  const resume=JSON.parse(JSON.stringify(onlineSnapshot('sync')));
+  const supplyCount=m.brLoot.filter(q=>q.active).length;
+  // Position two humans on the same open stretch and exercise host damage.
+  const lane=dropSites.find(s=>s.x===0),other=g.unit;
+  Object.assign(p,snap(lane),{y:0,eye:1.62,shield:0});
+  Object.assign(other,{x:p.x,z:p.z-2,y:0,shield:0});
+  g.pose=[0,other.x,0,other.z,0,0,0,1,0,0,0,0,0,0];
+  p.yaw=0;p.pitch=-.15;
+  h.pose=localPose();
+  resolveShot(h,0);
+  assert.ok(other.hp<100&&other.armor<55&&other.hp>0);
+  for(let i=0;i<14&&other.hp>0;i++){m.time+=.4;resolveShot(h,0)}
+  assert.equal(h.kills,1);assert.equal(m.remaining,31);assert.equal(g.place,32);
+  for(const r of match.fighters.slice(2))royaleDefeat(r.unit);
+  tick(1/60);
+  assert.equal(state,'result');assert.ok($('summary').innerHTML.includes('VEYRA ZAFERİ'));
+  assert.equal(result.list[0][3]&63,1);assert.ok(JSON.stringify(result).length<30000);
+  start(1,n);
+  readIsland(resume);readIsland(resume);
+  assert.equal(p.armor,55);assert.equal(m.supplies,3);
+  assert.equal(p.unlocked[2],true);assert.equal(m.brLoot.filter(q=>q.active).length,supplyCount);
+  assert.ok(!m.drop);tick(1/60);updateCamera(.016);draw();
+  const bad=structuredClone(snapshot);bad.zone[2]=NaN;bad.t+=500;
+  readIsland(bad);assert.ok(Number.isFinite(m.center.z)&&m.time<bad.t/1000);
+  readIsland(result);assert.equal(state,'result');
+  assert.ok($('summary').innerHTML.includes('32 / 32'));
+  assert.equal(($('summary').innerHTML.match(/<tr class=/g)||[]).length,n);
+  state='play';newGame(true);assert.ok(!m.online&&m.royale&&bots.length===31)
+ }
+ console.log('PASS Veyra rooms 2-4, 32 slots, packet bounds, armor, unlock, host hits, ranks, resume, return to solo')
 });

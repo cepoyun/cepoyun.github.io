@@ -13,9 +13,16 @@
 .roomIdentity .idPhoto{width:5.1rem;border:1px solid var(--line)}
 .roomIdentity strong{display:block;font:800 1.8rem BC;margin-top:.25rem}
 .roomModes,.roomTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-.roomModes>div{display:grid;gap:.6rem}
-.roomModes label{align-content:center}
+.roomControls{display:grid;grid-template-columns:1.48fr 1fr 1fr;gap:.65rem}
+#drawer[data-kind="room"] #roomCode{min-width:0;align-self:stretch;height:auto;text-align:center}
+#drawer[data-kind="room"] #content .roomModes button{height:8.7rem;padding:1rem 1.25rem;gap:.24rem;border:1px solid var(--line)}
+#drawer[data-kind="room"] #content .roomModes button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 -3px 0 var(--hot)}
+#drawer[data-kind="room"] #content .roomModes button[aria-pressed=true] span{color:var(--hot)}
+.roomModes button small{font:700 1.14rem BC;letter-spacing:.06em}
+.roomModes button[aria-pressed=true]:after{background:linear-gradient(70deg,#071118fd,#071118bd 42%,#162a3012)}
+.roomModes button[aria-pressed=false]:after{background:linear-gradient(70deg,#05111cfa,#04121d9e)}
 .roomMap.location{display:flex;padding:.75rem 1rem;height:auto;min-height:6rem;border:0}
+.roomMap.location[data-map=veyra]:before{background:var(--veyra) 59% 55%/cover}
 .roomMap.location:after{background:linear-gradient(85deg,#04121bef,#06182b87)}
 .roomMap.location:before{inset:-50% 0}
 .roomNote{color:#acc2cf;font-size:max(12px,1.05rem);line-height:1.4}
@@ -24,6 +31,9 @@
 #drawer[data-kind="room"] #roomInvite{width:7.2em;border:0;background:none;padding:0;height:auto;font:800 1.9rem BC;letter-spacing:.15em}
 #drawer[data-kind="room"] #roomCopy{min-width:8.5rem;color:var(--cold);font-size:1.13rem}
 .roomTeams>div{border-top:2px solid var(--cold);padding-top:.4rem}
+.roomSolo{grid-column:1/-1}
+.roomSolo>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.12rem .7rem}
+.roomSolo .roomEmpty{display:flex;align-items:center;justify-content:center;padding:.75rem;border:1px dashed var(--line);background:none}
 .roomTeams>div+div{border-color:var(--hot)}
 #drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
 .roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
@@ -39,7 +49,13 @@
 .roomEmpty{padding:1.2rem .65rem}
 @media(max-width:495px){
  #drawer[data-kind="room"] .panel{padding:1rem}
- .roomModes{grid-template-columns:auto;gap:1.55rem}
+ .roomModes{gap:.58rem}
+ #drawer[data-kind="room"] #content .roomModes button{padding:.86rem .68rem}
+ .roomModes button small,#drawer[data-kind="room"] .roomModes button span:not(.idPhoto){letter-spacing:.03em;font-size:1.03rem}
+ .roomModes button strong{font-size:1.54rem}
+ .roomControls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #roomHost{grid-column:1/-1;margin-bottom:.45rem}
+ .roomSolo>div{grid-template-columns:minmax(0,1fr)}
  .roomStrip{flex-wrap:wrap}
  .roomStrip .roomMap{flex-basis:100%}
  .roomStrip label{flex:1}
@@ -51,11 +67,19 @@
  #drawer[data-kind="room"] .panel{padding:.6rem 1rem .9rem}
  #drawer[data-kind="room"] #heading{margin-bottom:.5rem}
  #drawer[data-kind="room"] #content{gap:.58rem}
+ #drawer[data-kind="room"] #content .roomModes button{height:7rem;padding:.57rem .96rem}
  .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
  .roomPlayer .idPhoto{width:3.05rem}
 }
+@media(orientation:landscape) and (max-height:345px){
+ #drawer[data-kind="room"] .panel #heading h2{font-size:1.76rem}
+ #drawer[data-kind="room"] #content .roomModes button{height:6.4rem;gap:.09rem}
+ .roomIdentity .idPhoto{width:4rem}
+ .roomNote{line-height:1.24}
+}
 #drawer[data-kind="room"] #roomLink{font-size:1.13rem}
 @media(max-width:390px){
+ #drawer[data-kind="room"] #heading h2{font-size:1.63rem}
  #drawer[data-kind="room"] .roomStrip{gap:.5rem}
  #drawer[data-kind="room"] #roomCopy{min-width:0}
  #drawer[data-kind="room"] #roomInvite{font-size:1.6rem}

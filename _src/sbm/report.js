@@ -8,7 +8,7 @@ function renderReport(data){
  const num=n=>Number.isFinite(n)?Math.max(0,Math.floor(n)):0;
  const operator=row=>Number.isInteger(row.operator)&&personnel[row.operator]?row.operator:0;
  const side=row=>row.team===1?'TURUNCU':'TURKUAZ';
- const rank=own>=0?own+1:num(data.placement);
+ const rank=online&&data.royale?me.place:(own>=0?own+1:num(data.placement));
  const unit=personnel[operator(me)];
  const name=online&&me.name?me.name:unit[0];
  const selfLabel=online?unit[0]+(team?' · '+side(me):''):team?side(me)+' TAKIM':unit[1].toLocaleUpperCase('tr-TR');
@@ -27,7 +27,7 @@ function renderReport(data){
   const status=(mine?'<small>SEN</small>':'')+(row.bot?'<small>BOT</small>':'')+(row.left?'<small>AYRILDI</small>':'');
   const color=team?(row.team===1?'repOrange':'repTeal'):'';
   return '<tr class="'+color+(mine?' repMe':'')+'"'+(mine?' aria-current="true"':'')+'>'+
-   '<td>'+(i+1)+'.</td><th scope="row"><div>'+mugshot(operator(row))+
+   '<td>'+(data.royale?(row.place?row.place+'.':'—'):(i+1)+'.')+'</td><th scope="row"><div>'+mugshot(operator(row))+
    '<bdi dir="auto">'+esc(row.name||personnel[operator(row)][0])+'</bdi>'+status+'</div></th>'+
    '<td>'+num(row.kills)+'</td><td>'+num(row.deaths)+'</td><td class="repA">'+num(row.assists)+'</td><td>'+num(row.score)+'</td></tr>'
  };

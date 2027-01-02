@@ -1,31 +1,53 @@
 // Private matches use a star topology. Only the host chooses player IDs and teams.
 var net=null;
 function leaveRoom(){if(net)net.close()}
+function roomCapacity(royale){return royale?4:8}
 
-function openRoom(inviteCode){
+function openRoom(inviteCode,royale=false){
  leaveRoom();
  const op=prefs.operator;
- dialog('room','ÖZEL ODA  ·  15 ELEME  ·  3 DAKİKA',`
+ dialog('room','ÖZEL ODA',`
   <div class="roomIdentity">${mugshot(op)}
    <label><span>OYUNCU ADI</span><input id="roomNickname" maxlength="16" autocomplete="off" spellcheck="false"></label>
    <div><span>OPERATÖR</span><strong>${personnel[op][0]}</strong></div>
   </div>
-  <div class="roomModes">
-   <div><div class="roomMap location" data-map="${prefs.region}"><span>TAKIM MAÇI · 2–8 OYUNCU</span><strong>${maps[prefs.region]}</strong></div>
-    <button class="main" id="roomHost">ODA KUR</button></div>
-   <div><label for="roomCode"><span>DAVET KODU</span><input id="roomCode" inputmode="numeric" placeholder="8 haneli kod" maxlength="128" autocomplete="off"></label>
-    <button class="glass btn" id="roomJoin">ODAYA KATIL</button></div>
+  <div class="roomModes" role="group" aria-label="Kuracağın odanın oyun modu">
+   <button class="roomMap location" data-map="${prefs.region}" id="roomTeam">
+    <span>2–8 OYUNCU · 15 ELEME</span><strong>TAKIM MAÇI</strong><small>${maps[prefs.region]}</small>
+   </button>
+   <button class="roomMap location" data-map="veyra" id="roomRoyale">
+    <span>2–4 OYUNCU + BOTLAR</span><strong>BATTLE ROYALE</strong><small>VEYRA · 32 KATILIMCI</small>
+   </button>
+  </div>
+  <div class="roomControls">
+   <button class="main" id="roomHost"></button>
+   <input id="roomCode" aria-label="8 haneli davet kodu" inputmode="numeric" placeholder="Davet kodu" maxlength="128" autocomplete="off">
+   <button class="glass btn" id="roomJoin">ODAYA KATIL</button>
   </div>
   <div id="roomStatus" role="status"></div>
-  <div class="roomNote">Her iki cihazda da v0.14.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
+  <div class="roomNote">Tüm cihazlarda v0.15.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
  const name=$('roomNickname'),code=$('roomCode');
+ function chooseMode(br){
+  royale=br;
+  $('roomTeam').setAttribute('aria-pressed',String(!br));
+  $('roomRoyale').setAttribute('aria-pressed',String(br));
+  $('roomHost').textContent=br?'ROYALE ODASI KUR':'TAKIM ODASI KUR'
+ }
+ $('roomTeam').onclick=()=>chooseMode(false);
+ $('roomRoyale').onclick=()=>chooseMode(true);
+ chooseMode(royale);
  name.value=roomName(prefs.nickname)||personnel[op][0];
  if(typeof inviteCode==='string'&&/^\d{8}$/.test(inviteCode))code.value=inviteCode;
  name.onfocus=()=>name.select();
- code.addEventListener('input',()=>{
+ function updateInvite(){
   const digits=code.value.trim().match(/(?:^|#oda=)(\d{8})$/);
-  if(digits)code.value=digits[1]
- });
+  if(digits)code.value=digits[1];
+  const joining=/^\d{8}$/.test(code.value.replace(/\s/g,''));
+  $('roomHost').className=joining?'glass btn':'main';
+  $('roomJoin').className=joining?'main':'glass btn'
+ }
+ code.addEventListener('input',updateInvite);
+ updateInvite();
  code.onkeydown=e=>{if(e.key==='Enter')$('roomJoin').click()};
  function enter(host){
   if(net)return;
@@ -33,7 +55,8 @@ function openRoom(inviteCode){
   if(!alias)return roomNotice('Oyuncu adında harf, rakam, boşluk, kısa çizgi veya alt çizgi kullan.');
   if(!host&&!/^\d{8}$/.test(pin))return roomNotice('8 haneli davet kodunu gir.');
   prefs.nickname=alias;save();
-  connectRoom(host,pin,{name:alias,operator:op})
+  const gun=Number.isInteger(prefs.gun)&&guns[prefs.gun]?prefs.gun:0;
+  connectRoom(host,pin,{name:alias,operator:op,gun},0,royale)
  }
  $('roomHost').onclick=()=>enter(true);
  $('roomJoin').onclick=()=>enter(false)
@@ -50,10 +73,11 @@ function roomAlias(players,row){
  return players.some(p=>p.id!==row.id&&p.name===row.name)?row.name+' · '+(row.id+1):row.name
 }
 function showRoom(room,code){
+ const br=room.royale,n=room.players.length,limit=roomCapacity(br);
  if(!$('roomInvite')){
-  dialog('room','TAKIM MAÇI  ·  15 ELEME  ·  3 DAKİKA',`
+  dialog('room',br?'BATTLE ROYALE  ·  TEK CAN':'TAKIM MAÇI  ·  15 ELEME  ·  3 DAKİKA',`
    <div class="roomStrip">
-    <div class="roomMap location" data-map="${room.region}"><span id="roomCount"></span><strong>${maps[room.region]}</strong></div>
+    <div class="roomMap location" data-map="${br?'veyra':room.region}"><span id="roomCount"></span><strong>${br?'VEYRA':maps[room.region]}</strong></div>
     <label><span>DAVET KODU</span><input id="roomInvite" readonly value="${code}"></label>
     <button id="roomCopy" class="glass btn">KOPYALA</button>
     <button id="roomLink" class="glass btn" aria-label="Davet bağlantısını kopyala">BAĞLANTI</button>
@@ -62,7 +86,7 @@ function showRoom(room,code){
    <div id="roomStatus" role="status"></div>
    <div class="actions"><button class="glass btn" id="roomExit">ODADAN AYRIL</button>${room.host?'<button class="main" id="roomLaunch">MAÇI BAŞLAT</button>':''}</div>`,
    ()=>{leaveRoom();close()});
-  $('roomExit').onclick=()=>openRoom();
+  $('roomExit').onclick=()=>openRoom(undefined,br);
   const invite=$('roomInvite'),copy=$('roomCopy');
   const share=$('roomLink');
   share.hidden=window.location?.protocol!=='https:';
@@ -77,15 +101,22 @@ function showRoom(room,code){
    catch{if(invite.isConnected){invite.focus();invite.select();roomNotice('Seçili kodu kopyalamak için üzerine basılı tut.')}}
   }
  }
- const team=(t,title)=>`<div><span>${title}</span>${room.players.filter(x=>x.team===t).map(x=>`
-  <div class="roomPlayer">${mugshot(x.operator)}
-   <div><b>${roomAlias(room.players,x)}</b><small>${personnel[x.operator][0]}${!x.id?' · KURUCU':''}${x.id===room.id?' · SEN':''}</small></div><em id="latency${x.id}"></em>
-  </div>`).join('')||'<div class="roomEmpty">Oyuncu bekleniyor…</div>'}</div>`;
- $('content').querySelector('.roomTeams').innerHTML=team(0,'TURKUAZ')+team(1,'TURUNCU');
- $('roomCount').textContent=room.players.length+' / 8 OYUNCU';
- if(room.host)$('roomLaunch').disabled=room.players.length<2;
+ const player=x=>`<div class="roomPlayer">${mugshot(x.operator)}
+   <div><b>${roomAlias(room.players,x)}</b><small>${personnel[x.operator][0]}${br?' · '+guns[x.gun].name:''}${!x.id?' · KURUCU':''}${x.id===room.id?' · SEN':''}</small></div><em id="latency${x.id}"></em>
+  </div>`;
+ const team=(t,title)=>`<div><span>${title}</span>${room.players.filter(x=>x.team===t).map(player).join('')||'<div class="roomEmpty">Oyuncu bekleniyor…</div>'}</div>`;
+ const players=$('content').querySelector('.roomTeams');
+ players.innerHTML=br?`<div class="roomSolo">
+    <span>${n} OYUNCU + ${royaleSize-n} BOT</span>
+    <div>${room.players.map(player).join('')}${'<div class="roomEmpty">Boş yer</div>'.repeat(limit-n)}</div>
+   </div>`:team(0,'TURKUAZ')+team(1,'TURUNCU');
+ $('roomCount').textContent=n+' / '+limit+' OYUNCU';
+ if(room.host)$('roomLaunch').disabled=n<2;
  room.measure?.();
- roomNotice(room.host?(room.players.length<2?'Kodu paylaş. Başlamak için bir oyuncu daha gerekli.':'Takımlar hazır. Maçı başlatabilir veya oyuncu bekleyebilirsin.'):room.route+' · Kurucunun maçı başlatması bekleniyor.')
+ roomNotice(!room.host?room.route+' · Kurucunun maçı başlatması bekleniyor.':
+   n<2?'Kodu paylaş. Başlamak için bir oyuncu daha gerekli.':
+   br?'Herkes tek başına. Son hayatta kalan kazanır.':
+   n===limit?'Oda doldu. Maçı başlatabilirsin.':'Takımlar hazır. Maçı başlatabilir veya oyuncu bekleyebilirsin.')
 }
 
 // Keep PeerJS's existing ICE services. Include TCP relay candidates on
@@ -99,12 +130,12 @@ function roomTransport(defaults){
  });
  return {config:{...defaults,iceServers}}
 }
-function connectRoom(host,code,me,collisions=0){
+function connectRoom(host,code,me,collisions=0,royale=false){
  if(host)code=String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000);
  const links=new Map(),tickets=new Map(),ticket=socketTag();
  let started=false,welcomed=false,recovering=false,closed=false;
  const room=net={
-  host,id:host?0:-1,region:prefs.region,dusk:!!prefs.dusk,players:[],available:false,
+  host,code,royale:host&&royale,id:host?0:-1,region:prefs.region,dusk:!!prefs.dusk,players:[],available:false,
   close(grace=0){
    if(net!==room)return;
    closed=true;net=null;clearInterval(pulse);
@@ -149,7 +180,7 @@ function connectRoom(host,code,me,collisions=0){
  function fail(text){
   if(closed)return;
   if(started)return onlineDrop(0);
-  room.close();openRoom();if(!host)$('roomCode').value=code;roomNotice(text)
+  room.close();openRoom(host?undefined:code,room.royale||royale);roomNotice(text)
  }
  function exiting(e){if(!e.persisted)room.close()}
  window.addEventListener('pagehide',exiting);
@@ -196,7 +227,7 @@ function connectRoom(host,code,me,collisions=0){
   let packet,raw;
   for(const [c,l] of links)if(l.id>=0&&l.active){
    // Encode at most once per format regardless of how many players joined.
-   const data=motion&&l.packed?(packet??=packMotion(obj)):(raw??=JSON.stringify({type:'game',obj}));
+   const data=motion&&l.packed?(packet??=packMotion(obj,room.royale)):(raw??=JSON.stringify({type:'game',obj}));
    write(c,data,motion)
   }
  }
@@ -212,32 +243,37 @@ function connectRoom(host,code,me,collisions=0){
   started=start;
   for(const [c,l] of links)if(l.profile){
    if(start)tickets.set(l.ticket,l.id);
-   write(c,JSON.stringify({type:'roster',players,id:l.id,metrics:1,packed:+l.packed,region:room.region,dusk:room.dusk,start}));
+   write(c,JSON.stringify({type:'roster',players,id:l.id,metrics:1,packed:+l.packed,region:room.region,dusk:room.dusk,royale:room.royale,start}));
    if(room.players!==players)return
   }
   if(start){onlineBegin();return}
   showRoom(room,code);
   $('roomLaunch').onclick=()=>{if(!started&&net===room)sync(true)}
  }
- function validProfile(x){
+ function validProfile(x,br){
   return x&&typeof x.name==='string'&&x.name.length>0&&x.name.length<=16&&roomName(x.name)===x.name&&
+   (!br||Number.isInteger(x.gun)&&x.gun>=0&&x.gun<guns.length)&&
    Number.isInteger(x.operator)&&x.operator>=0&&x.operator<personnel.length
  }
  function join(c,link,msg){
-  if(link.profile||msg.type!=='join'||!validProfile(msg)||typeof msg.ticket!=='string'||!/^[0-9a-f]{32}$/.test(msg.ticket))return drop(c);
+  // A team-only client would otherwise load an arena on receiving the new roster.
+  if(room.royale&&(msg.br!==1||msg.packed!==1))return reject(c,'version');
+  if(link.profile||msg.type!=='join'||!validProfile(msg,room.royale)||typeof msg.ticket!=='string'||!/^[0-9a-f]{32}$/.test(msg.ticket))return drop(c);
   const seat=tickets.get(msg.ticket);
   if(started){
    if(!seat||!match||match.ending||match.seats[seat].left||
+     room.royale&&room.players[seat].gun!==msg.gun||
      room.players[seat].name!==msg.name||room.players[seat].operator!==msg.operator)return drop(c)
   }
   for(const [prev,l] of links)if(l.ticket===msg.ticket)discard(prev);
-  if(!started&&room.players.length>=8&&Array.from(links.values()).filter(l=>l.profile).length>=7)return reject(c,'full');
+  if(!started&&Array.from(links.values()).filter(l=>l.profile).length>=roomCapacity(room.royale)-1)return reject(c,'full');
   clearTimeout(link.timeout);link.ticket=msg.ticket;link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;
   link.profile={name:msg.name,operator:msg.operator};
+  if(room.royale)link.profile.gun=msg.gun;
   if(!started){sync(false);probe(c,link,performance.now());return}
   link.id=seat;
   match.seats[seat].lastPacket=performance.now();
-  write(c,JSON.stringify({type:'resume',id:seat,metrics:1,packed:+link.packed,data:match.started?onlineSnapshot('sync'):null}))
+  write(c,JSON.stringify({type:'resume',id:seat,metrics:1,packed:+link.packed,royale:room.royale,data:match.started?onlineSnapshot('sync'):null}))
  }
  function reject(c,why){
   write(c,JSON.stringify({type:'denied',why}));setTimeout(()=>discard(c),350)
@@ -247,7 +283,7 @@ function connectRoom(host,code,me,collisions=0){
   if(!link||closed||!c.open)return;
   if(typeof raw!=='string'){
    if(!started||!link.active||!link.packed)return drop(c);
-   const obj=unpackMotion(raw,host,room.players.length);
+   const obj=unpackMotion(raw,host,room.players.length,room.royale);
    if(!obj)return drop(c);
    link.received=performance.now();
    return onlineReceive(link.id,obj)
@@ -275,14 +311,16 @@ function connectRoom(host,code,me,collisions=0){
    if(started&&msg.type==='join'&&!tickets.has(msg.ticket))return reject(c,'playing');
    return join(c,link,msg)
   }
-  if(!host&&msg.type==='denied')return fail(msg.why==='full'?'Oda dolu.':'Maç başladı. Bir sonraki maçı bekle.');
+  if(!host&&msg.type==='denied')return fail(msg.why==='full'?'Oda dolu.':
+   msg.why==='version'?'Bu oda için oyunu yenileyerek v0.15.0 sürümünü aç.':'Maç başladı. Bir sonraki maçı bekle.');
   if(started){
    if(!host&&recovering&&msg.type==='resume'&&msg.id===room.id&&match){
+    if((msg.royale??false)!==room.royale||room.royale&&msg.packed!==1)return drop(c);
     link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;recovering=false;wire.connected();clearTimeout(link.timeout);
     if(msg.data&&match.loaded){
      readSnapshot(msg.data);
      // Snap to the host's confirmed position, not a speculative movement.
-     if(match?.me.hp>0){const a=match.me.pose;p.x=a[1];p.y=a[2];p.z=a[3];p.vx=p.vz=0}
+     if(match?.me.hp>0&&match.me.pose){const a=match.me.pose;p.x=a[1];p.y=a[2];p.z=a[3];p.vx=p.vz=0}
     }
     if(match?.loaded){net.send({k:'ready'});message('BAĞLANTI YENİLENDİ',1.7)}
     return
@@ -291,14 +329,16 @@ function connectRoom(host,code,me,collisions=0){
    onlineReceive(link.id,msg.obj);return
   }
   if(host)return drop(c);
-  const {players,id,region,dusk,start}=msg;
-  if(msg.type!=='roster'||!Array.isArray(players)||players.length<2||players.length>8||
+  // Invitees learn the mode from the host, even if a different card was selected.
+  const {players,id,region,dusk,start,royale:br=false}=msg;
+  if(msg.type!=='roster'||typeof br!=='boolean'||br&&msg.packed!==1||welcomed&&br!==room.royale||
+     !Array.isArray(players)||players.length<2||players.length>roomCapacity(br)||
      !Number.isInteger(id)||id<1||id>=players.length||typeof start!=='boolean'||typeof dusk!=='boolean'||
      !Number.isInteger(region)||region<0||region>=maps.length||
-     !players.every((p,i)=>validProfile(p)&&p.id===i&&p.team===i%2)||
+     !players.every((p,i)=>validProfile(p,br)&&p.id===i&&p.team===i%2)||br&&players[id].gun!==me.gun||
      players[id].name!==me.name||players[id].operator!==me.operator)return drop(c);
   wire.connected();clearTimeout(link.timeout);welcomed=link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;recovering=false;
-  Object.assign(room,{players:players.map(({name,operator,id,team})=>({name,operator,id,team})),id,region,dusk,route:c.local?'Aynı tarayıcı':'WebRTC'});
+  Object.assign(room,{players:players.map(({name,operator,id,team,gun})=>({name,operator,id,team,gun:br?gun:undefined})),id,region,dusk,royale:br,route:c.local?'Aynı tarayıcı':'WebRTC'});
   if(start){started=true;onlineBegin()}else {showRoom(room,code);if(link.sent==null)probe(c,link,performance.now())}
  }
  function attach(c){
@@ -328,8 +368,8 @@ function connectRoom(host,code,me,collisions=0){
    if(!links.has(c)||link.open)return;
    link.open=true;expire(5500);
    if(!host){
-    status('Bağlantı kuruldu. Takım bilgileri bekleniyor…');
-    write(c,JSON.stringify({type:'join',...me,ticket,metrics:1,packed:1}))
+    status('Bağlantı kuruldu. Oda bilgileri bekleniyor…');
+    write(c,JSON.stringify({type:'join',...me,ticket,metrics:1,packed:1,br:1}))
    }
   }
   c.on('data',raw=>receive(c,raw));
@@ -362,7 +402,7 @@ function connectRoom(host,code,me,collisions=0){
   }
  },2300);
  status(host?'Oda kuruluyor…':'Odaya bağlanılıyor…');
- for(const id of ['roomHost','roomJoin','roomNickname','roomCode'])$(id).disabled=true;
+ for(const id of ['roomHost','roomJoin','roomNickname','roomCode','roomTeam','roomRoyale'])$(id).disabled=true;
  const wire=matchTransport(host,code,{
   attach,status,fail,
   reset(){for(const c of links.keys())discard(c)},
@@ -370,7 +410,7 @@ function connectRoom(host,code,me,collisions=0){
   offline(){room.available=false;status('Oda hizmetine yeniden bağlanılıyor. Mevcut oyuncularla devam edebilirsin.')},
   collision(){
    if(collisions>=2)return fail('Oda kodu alınamadı. Yeniden dene.');
-   room.close();connectRoom(true,'',me,collisions+1)
+   room.close();connectRoom(true,'',me,collisions+1,room.royale)
   }
  });
  wire.connect()

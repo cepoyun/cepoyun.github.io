@@ -128,8 +128,9 @@ function makeVeyra(world,renderer){
   const water=mesh(new T.PlaneGeometry(1450,1450),new T.MeshBasicMaterial({color:0x188499}));
   water.rotation.x=-pi/2;water.position.y=-2.35
  }
- const atlas=canvas(1024),tiles={},types=['plain','stucco','stone','metal','glass','wood','roof','leaf','rock','grit'];
+ const atlas=canvas(1024),tiles={},types=['plain','stucco','stone','metal','glass','wood','roof','leaf','rock','grit','straw'];
  for(const [i,name] of types.entries()){
+  const textureSeed=seed;
   const c=canvas(256);
   c.fillStyle=name==='plain'?'#fff':name==='stone'?'#736d62':name==='wood'?'#766454':'#ededed';
   c.fillRect(0,0,256,256);
@@ -165,8 +166,17 @@ function makeVeyra(world,renderer){
     c.fillStyle=pick(['#fffbd670','#62492849','#34281640']);c.fillRect(rand()*256,rand()*256,range(1,3),range(1,2))
    }
   }
+  if(name==='straw'){
+   // Short streaks follow the direction of compressed stalks.
+   for(let j=0;j<5500;j++){
+    c.fillStyle=pick(['#58260a50','#fffcb99a','#69331155','#e4ae4744']);
+    c.fillRect(range(-16,256),rand()*256,range(2,25),range(.4,1.7))
+   }
+   weathered(c,70,98)
+  }
+  if(name==='straw')seed=textureSeed;
   atlas.drawImage(c.canvas,i%4*256,(3-(i>>2))*256);
-  tiles[name]={i,c,size:[1,4,3.4,3,3,2,3.3,2.5,4,3][i]}
+  tiles[name]={i,c,size:[1,4,3.4,3,3,2,3.3,2.5,4,3,1.68][i]}
  }
  // Atlas is sampled with gradients of continuous world UVs. Tile borders
  // stay stable through mip transitions on narrow angled surfaces.
@@ -589,6 +599,190 @@ function makeVeyra(world,renderer){
    rock(x+w*.46*sin(a),z+d*.46*cos(a),range(.52,1.35),range(.17,.43),range(.55,1.37),false)
   }
  }
+ // Roadside stops and farm equipment. Measured lay-bys outside the driving
+ // lanes keep every original spawn and avoid the overhead power lines.
+ function waystations(){
+  const {frame}=kit,steel=0x576264,iron=0x33393b,tyre=0x242729,cream=0xf4ead2,brass=0xffac42;
+  const sides=[-1,1],cabins=[0x447a81,0xbc603f,0x8a8d61,0x558baa,0xddad49,0x407570,0xc7c2a3];
+  // Axis-aligned quarters make the same cover rectangles available to
+  // movement, bullet tests and the map. Insets keep grass out of the floor.
+  function station(x,z,q,w,d){
+   const {b,p,wall,label}=frame(x,z,q),a=pi*q*.5;
+   function bound(u,v,w,d,h){
+    const [X,,Z]=p(u,0,v);
+    if(h)block(X,Z,q%2?d:w,q%2?w:d,h);
+    else pads.push({x:X,z:Z,w:q%2?d:w,d:q%2?w:d})
+   }
+   bound(0,0,w,d,0);
+   function piece(u,y,v,W,H,D,c,m='metal',roll=0,lod=null){
+    add(primitive('box',()=>new T.BoxGeometry()),...p(u,y,v),W,H,D,c,m,a,0,roll,null,lod)
+   }
+   // Painted details share geometry batches, each using one visible face.
+   function stripe(u,y,v,w,h,col,s=1,roll=0){
+    add(primitive('panel',()=>new T.PlaneGeometry()),...p(u,y,v),w,h,1,col,'plain',s<0?a+pi:a,0,s*roll,null,1)
+   }
+   return {b,p,wall,label,piece,bound,a,stripe}
+  }
+  // Cab-over flatbeds, alternating canvas loads and timber cargo.
+  function truck(x,z,q,i){
+   const {p,label,piece:b,bound,a}=station(x,z,q,8,3);
+   const tint=cabins[i],bed=0x71634f,canopy=i%3===0;
+   bound(1.92,0,2.15,2.22,2.57);
+   bound(-1.07,0,3.83,2.24,canopy?2.47:1.53);
+   darken(x,z,q%2?1.94:4.42,q%2?4.42:1.94,.92);
+   ground.save();ground.translate(x,z);ground.rotate(-a);
+   for(const s of sides){
+    ground.fillStyle='#34271834';ground.fillRect(-4.6,s*.91-.23,7.6,.43);
+    ground.fillStyle='#241c1c39';ground.fillRect(-4.36,s*.91-.13,7,.12)
+   }
+   ground.restore();
+   b(0,.65,0,5.99,.5,1.86,iron);
+   b(1.92,1.20,0,2.13,.90,2.24,tint);
+   b(1.82,1.98,0,1.95,.92,2.19,tint);
+   b(1.81,2.48,0,2.08,.19,2.30,tint);
+   b(2.854,2.025,0,.20,.79,2.04,0x648397,'glass',.20,0);
+   b(2.961,2.025,0,.058,.79,.051,iron,'metal',.20);
+   b(1.84,2.596,0,.22,.103,1.71,tint);
+   b(1.04,.553,0,.56,.11,2.37,steel);
+   b(2.92,1.67,0,.23,.06,2.05,iron);
+   b(3.012,1.185,0,.08,.53,1.28,tyre);
+   b(3.06,.74,0,.27,.23,2.36,steel);
+   b(-3.07,.74,0,.19,.25,2.24,steel);
+   b(-1.08,.98,0,3.83,.23,2.29,bed,'wood');
+   b(-3,1.31,0,.11,.53,2.29,tint);
+   if(canopy){
+    b(-1.05,1.79,0,3.81,1.34,2.17,0x848568,'grit');
+    b(-1.05,2.47,0,3.88,.12,2.20,0x656b56,'grit');
+   }else{
+    const length=i%2?2.28:1.53,u=i%2?-1.6:-.23,h=i%2?1.02:.82;
+    bound(u,0,length,1.94,1.10+h);
+    b(u,1.10+h/2,0,length,h,1.94,0xa87b50,'wood');
+    for(const s of sides)b(u+length*.34*s,1.10+h/2,0,.085,h+.03,1.97,iron)
+   }
+   for(const s of sides){
+    b(1.93,2.021,s*1.104,1.47,.701,.044,0x71939d,'glass');
+    b(1.216,1.498,s*1.151,.032,1.733,.041,iron);
+    b(2.425,2.036,s*1.133,.064,.77,.04,iron);
+    b(1.96,1.394,s*1.122,1.56,.483,.04,tint);
+    b(1.4,1.496,s*1.164,.29,.069,.05,tyre);
+    b(2.55,1.794,s*1.23,.068,.067,.334,steel);
+    b(2.62,1.946,s*1.366,.14,.35,.13,iron);
+    b(1.84,2.632,s*.789,.24,.098,.141,brass);
+    b(3.039,1.114,s*.858,.116,.226,.317,cream);
+    b(3.039,1.313,s*.93,.118,.092,.172,brass);
+    b(-3.131,.81,s*.824,.12,.108,.349,0xcf372b);
+    b(-1.962,.662,s*.923,1.755,.51,.32,iron);
+    b(-1.066,1.306,s*1.10,3.88,.51,.113,tint);
+    b(-1.066,1.55,s*1.13,3.92,.056,.11,steel);
+    b(-1.066,1.292,s*1.16,3.8,.044,.04,cream);
+    for(const u of [-2.87,-1.75,-.59,.61]){
+     b(u,1.298,s*1.179,.084,.545,.095,iron);
+     if(canopy)b(u,2.023,s*1.092,.05,.932,.035,0x5f5548)
+    }
+    for(const u of [-2.12,2.03]){
+     const [X,,Z]=p(u,0,.95*s);
+     darken(X,Z,.73,.63,.78);
+     // Wheels remain visible even at the lowest scenery setting.
+     const wheel=(radius,depth,v,c,n,lod)=>add(primitive('hub'+n,()=>new T.CylinderGeometry(1,1,1,n)),
+      ...p(u,.496,v*s),radius,depth,radius,c,'metal',a,pi/2,0,null,lod);
+     wheel(.506,.43,.967,tyre,12,0);wheel(.31,.065,1.185,steel,10,1);
+     wheel(.202,.072,1.213,iron,8,1);wheel(.106,.077,1.246,0x9d9484,6,1);
+     b(u,1.012,s*1.078,1.07,.107,.33,iron);
+     b(u-.59,.825,s*1.078,.092,.417,.33,iron,'metal',-.46);
+     b(u+.59,.825,s*1.078,.092,.417,.33,iron,'metal',.46);
+     b(u-.68,.442,s*1.012,.083,.54,.389,tyre)
+    }
+   }
+   for(let k=-2;k<3;k++)b(3.063,1.19+k*.101,0,.04,.029,1.24,steel);
+   sign(...p(-3.066,1.28,0),.73,.22,'35 OA 0'+(i+1),a-pi/2,'#e4dfcc','#1e2f30');
+   label(1.938,1.411,1.149,.52,.181,'OA  /  0'+(i+1),'#333e3b');
+  }
+  for(const [i,loc] of [[19,-167,2],[115,-194,2],[-137,114,3],[118,136,2],[-177,-20,0],[179,19,0],[-25,182,1]].entries())truck(...loc,i);
+  // Low Jersey barriers have a broad foot, tapered shoulder and marker
+  // bands on both faces. Space beside each end for walking around them.
+  function barrier(x,z,q){
+   const {b,stripe,bound}=station(x,z,q,4.1,1.1);
+   bound(0,0,3.47,.63,1.13);
+   b(0,.183,0,3.51,.366,.749,0xb2a995,'rock');
+   b(0,.731,0,3.47,.805,.29,0xe0d6bc,'rock');
+   for(const s of sides){
+    b(0,.462,s*.24,3.45,.409,.208,0xbab5a5,'rock',-s*.555);
+    stripe(0,.918,s*.151,3.37,.353,0x353b37,s);
+    for(let j=-3;j<4;j++)stripe(.432*j,.918,s*.162,.213,.284,brass,s,-.46)
+   }
+   darken(x,z,q%2?.84:2.32,q%2?2.32:.84,.47)
+  }
+  for(const loc of [[-118,-151,3],[-41,-167,2],[56,-204,0],[153,-170,1],[179,-39,1],[224,2,3],
+   [189,74,1],[120,182,0],[52,201,0],[-42,189,0],[-185,80,3],[-223,43,1],[-125,-123,3],[-104,53,0],
+   [-99,14,2],[119,41,2],[147,21,0],[-27,-135,3],[-44,109,1],[-12,152,3]])barrier(...loc);
+  // The shelter has one open face. The glazed sides and back stop fire.
+  for(const [x,z,q,name] of [[-11,-180,0,'ÇAM GEÇİDİ'],[87,-213,0,'DALGAKIRAN'],[230,34,3,'LİMAN'],[-95,198,0,'KERVANSARAY'],[-131,21,2,'ESKİ KASABA']]){
+   const {b,p,wall,label,a,bound,stripe}=station(x,z,q,10,4.7),paint=0x296265;
+   ground.save();ground.translate(x,z);ground.rotate(-a);
+   ground.fillStyle='#baa98d';ground.fillRect(-5,-2.29,10,4.58);ground.fillStyle='#a9a397';ground.fillRect(-4.27,-1.78,8.54,3.58);
+   ground.strokeStyle='#d3c8af';ground.lineWidth=.08;ground.strokeRect(-4,-1.6,8,3.2);
+   ground.restore();
+   wall(0,-1.21,5.44,.28,2.72,0xe8dcbf);
+   wall(0,-.81,3.87,.66,.52,0x996744,'wood');
+   b(0,2.72,.14,6.44,.142,3.53,paint,'metal',.055);
+   b(0,2.542,1.886,6.47,.35,.126,paint,'metal');
+   b(0,2.353,1.886,6.47,.052,.131,cream,'metal');
+   for(const s of sides){
+    bound(2.67*s,-.34,.28,1.92,2.6);
+    b(2.67*s,.57,-.34,.28,1.14,1.92,0xe7decb,'stone');
+    b(2.65*s,1.29,.547,.188,2.58,.191,paint,'metal');
+    b(2.651*s,1.85,-.283,.104,1.48,1.48,0x66959e,'glass');
+    b(2.65*s,1.172,-.366,.33,.093,1.99,paint,'metal');
+    b(1.32*s,1.612,-1.041,1.35,1.81,.056,paint,'metal');
+    b(1.32*s,1.602,-.999,1.18,1.64,.061,s<0?0xc79b63:0xb7bfad,'metal');
+    stripe(1.32*s,2.219,-.954,.92,.114,cream);
+    for(let n=0;n<4;n++)stripe(1.32*s,1.36-.125*n,-.954,n===3?.595:.92,.048,paint)
+   }
+   label(0,2.561,1.964,2.21,.311,name,'#234f4c');
+   label(-1.32,1.71,-.95,1.01,.35,'OA','#8e362a');
+   label(1.32,1.71,-.95,1.01,.35,'VEYRA');
+   sign(...p(0,1.76,-1.372),2.36,.614,name,a+pi,'#2c605d');
+   darken(x,z,q%2?2.68:4.1,q%2?4.1:2.68,.71)
+  }
+  // Split each harvest stack into independent low and high cover. Faces
+  // vary slightly in colour, with fine straw packed into a shared tile.
+  for(const [x,z,q] of [[22,150,0],[56,162,2],[-118,158,0],[-84,170,2],[127,-181,0],[144,-169,2],
+   [119,79,0],[153,91,2],[-26,238,0],[8,226,2],[-175,46,0],[-141,46,2]]){
+   const {b,bound}=station(x,z,q,4,1.84);
+   const lean=x%2?.26:-.28;
+   bound(0,0,3.44,1.34,1.02);bound(lean,0,1.69,1.25,2.02);
+   for(const [u,y,tint] of [[-.864,.51,0xe2b972],[.864,.51,0xd3a554],[lean,1.516,0xe5bc6c]]){
+    b(u,y,0,1.71,1.006,1.31,tint,'straw');
+    for(const k of sides)b(u+k*.473,y,0,.037,1.037,1.342,0x766547,'wood')
+   }
+   darken(x,z,2.66,1.44,.63)
+  }
+  // Elevated irrigation tanks break up the skyline on the long, exposed
+  // field crossings. Only the pylons and pipe obstruct ground movement.
+  for(const [x,z] of [[39,150],[-101,158],[136,91],[-158,58]]){
+   const {wall}=station(x,z,0,4.8,4);
+   for(const s of sides)for(const k of sides){
+    const X=x+s*1.27,Z=z+k*1.27;
+    wall(s*1.27,k*1.27,.299,.299,6.68,steel,'metal');
+    box(X,.39,Z,.488,.78,.488,0xb3a98f,'rock');
+    beam([X,2.22,Z],[x-s*1.27,6.41,Z],.066,iron,'metal');
+    beam([X,2.22,Z],[X,6.41,z-k*1.27],.066,iron,'metal')
+   }
+   box(x,6.63,z,3.89,.23,3.89,steel,'metal');
+   tube(x,8.505,z,1.865,3.57,0xacc1be,16,'metal');
+   const hoop=primitive('hoop',()=>new T.CylinderGeometry(1,1,1,16,1,true));
+   for(const y of [6.81,8.1,9.32,10.29])add(hoop,x,y,z,1.91,.109,1.91,steel,'metal',0,0,0,null,1);
+   tube(x,10.65,z,1.92,.689,0x596968,16,'metal',.49);
+   tube(x,11.096,z,.496,.221,iron,8,'metal');
+   tube(x,3.42,z,.168,6.84,0x985939,8,'metal');
+   block(x,z,.33,.33,6.84);
+   for(const s of sides){
+    box(x,8.71,z+s*1.86,1.95,.78,.083,iron,'metal');
+    sign(x,8.71,z+s*1.91,1.83,.706,'OA',s<0?pi:0,'#324a4b')
+   }
+   darken(x,z,3.29,3.29,.555)
+  }
+ }
  function wilds(){
   indexRoad();roadside();
   // Scatter solid cover before non-solid undergrowth. Keep all collision
@@ -614,6 +808,7 @@ function makeVeyra(world,renderer){
     break
    }
   }
+  waystations();
   for(let i=0;i<3640;i++){
    const x=range(-249,249),z=range(-249,249);
    if(!clear(x,z,0))continue;
