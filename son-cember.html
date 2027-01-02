@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 11.0 • Cep Oyun</title>
-<meta name="description" content="Son Çember 11.0 • Sekiz haritada Tekli, Takım Ölüm Maçı veya Bayrak Tut oyna. Çevrimiçi maçlara katıl veya çevrimdışı savaş.">
+<title>Son Çember 12.0 • Cep Oyun</title>
+<meta name="description" content="Son Çember 12.0 • Sekiz haritada Tekli, Takım Ölüm Maçı veya Bayrak Tut oyna. Çevrimiçi maçlara katıl veya çevrimdışı savaş.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Cep Oyun">
-<meta property="og:title" content="Son Çember 11.0 • Cep Oyun">
+<meta property="og:title" content="Son Çember 12.0 • Cep Oyun">
 <meta property="og:description" content="8 harita, 3 oyun modu. Tekli mücadelede hayatta kal, 5’e 5 takım ölüm maçına katıl veya 4’e 4 bayrağı savun.">
 <meta property="og:image" content="https://cepoyun.github.io/port/oper9.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -629,25 +629,46 @@ em{font-style:normal;color:var(--gold)}
 #onRoster b.me.red small:first-child{color:#ff988a}
 #onRoster:has(.blue){grid-template-columns:repeat(2,minmax(0,1fr));max-height:max(161px,29cqh);gap:4px}
 @container (max-width:360px){#onRoster b{gap:4px;padding:5px 4px}}
-/* Lobby audio controls */
-#score11{margin:clamp(10px,1.8cqh,18px) auto 0;display:flex;width:max-content;background:linear-gradient(105deg,#061721d9,#0d2130c7);box-shadow:0 2px 9px #01101c38;border:1px solid #dceef245;border-radius:5px;align-items:center;color:#fcfcf7}
-#score11 button{height:38px;display:flex;align-items:center;justify-content:center;background:none;min-width:40px;border:0;letter-spacing:1px;font-size:13px}
-#score11 svg{width:16px;height:16px;fill:currentColor;stroke:none}
-#score11 #music11{padding:0 11px;gap:9px}
-#music11 svg{color:var(--gold)}
-#score11:before{display:none}
+/* Keep controls fixed even when the audio changes tracks. */
+#score11{display:flex;align-items:center;border:1px solid #ffffff4d;background:#07151e9c;border-radius:5px;margin-right:6px;flex:none}
+#score11 button{width:clamp(33px,9.4cqw,42px);height:40px;background:none;border:0;padding:0}
+#score11 svg{fill:currentColor;stroke:none;width:19px;height:19px}
+#score11 #next11 svg{width:15px}
+#music11{color:var(--gold)}
+#score11 #track11{display:none}
 #score11:not(.playing) .bars11,#score11.playing .start11{display:none}
 #score11 .bars11{width:16px;display:flex;align-items:center;justify-content:center;gap:2px;height:15px}
 .bars11 i{background:#ffca5a;width:2px;height:100%;animation:meter11 .78s ease-in-out infinite alternate;transform-origin:center}
 .bars11 i:nth-child(2){animation-delay:-.24s}.bars11 i:nth-child(3){animation-delay:-.56s}.bars11 i:nth-child(4){animation-delay:-.85s}
 @keyframes meter11{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
-#score11 span{min-width:75px}
-#score11 #next11{position:relative;padding:0 11px}
+#score11 #next11{position:relative}
 #next11:before{content:'';width:1px;height:18px;background:#bad2de59;position:absolute;left:0}
 #score11 button:disabled{opacity:.68}
 @media(prefers-reduced-motion:reduce){.bars11 i{animation:none}.bars11 i:nth-child(odd){height:50%}}
-@media(max-height:735px){#title .episode{display:none}#score11{margin-top:14px}#score11 button{height:34px}}
-@media(max-height:525px){#score11{margin-top:8px}#score11 button{height:30px}}
+@media(max-height:735px){#title .episode{display:none}}
+#cover #gyroMenu{width:40px;min-width:35px;padding:0;margin-right:6px}
+#gyroMenu span{display:none}
+#cover #customize{margin-right:6px}
+#sound{width:40px;min-width:35px}
+@container (max-width:414px){#customize span{display:none}}
+@container (max-width:360px){
+ #cover .brand{font-size:11px;letter-spacing:.4px;gap:4px}
+ #cover #gyroMenu,#sound{width:35px;min-width:34px}
+ #cover #customize,#cover #gyroMenu,#score11{margin-right:4px}
+}
+@container (max-width:318px){#cover .brand{font-size:0;gap:0}#cover #customize svg{display:block}}
+#jump,#duck{width:clamp(42px,11.3cqw,48px);background:#081b2691}
+#jump{right:calc(5% + clamp(46px,13cqw,65px) + 9px);bottom:calc(var(--low) + max(27cqh,142px))}
+#duck{left:6%;bottom:calc(var(--low) + 1.3%)}
+#jump svg,#duck svg{width:61%;height:61%}
+#jump.on,#duck.on{background:#493012c7;color:var(--gold)}
+@media(max-height:720px){#jump{bottom:calc(var(--low) + 30cqh)}}
+@media(max-height:560px){#jump{bottom:calc(var(--low) + 34cqh)}}
+@media(min-height:521px){
+ #hud.shoulder12 #swap:not(.control){bottom:calc(var(--low) + 45cqh);width:clamp(86px,25cqw,105px);padding:5px;font-size:14px}
+ #hud.shoulder12 #pad:not(.control){left:3.6%}
+}
+#onPrivate #launch12{width:100%;height:42px;min-height:42px;margin-top:12px;font-size:16px}
 </style>
 </head>
 <body>
@@ -668,22 +689,23 @@ em{font-style:normal;color:var(--gold)}
 </div>
 <button id="fire" class="round" aria-label="Ateş" data-icon="fire"></button>
 <button id="aim" class="round" aria-label="Nişan" data-icon="aim"></button>
-<button id="duck" class="round" aria-label="Çömel" data-icon="duck"></button>
+<button id="jump" class="round" aria-label="Zıpla" data-icon="jump"></button>
+<button id="duck" class="round" aria-pressed="false"  aria-label="Çömel" data-icon="duck"></button>
 <button id="heal" class="round" aria-label="İlk yardım" data-icon="plus"><span id="meds"></span></button>
 <div id="belt"><button id="reload" aria-label="Şarjör değiştir"><span id="weapon"></span><span id="ammo"></span><span data-icon="reload"></span></button><div id="arm" class="track"><i id="armor"></i></div><div class="track"><i id="hp"></i></div></div>
 <button id="pick" hidden></button>
 </section>
 <section id="cover">
-<div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ<span> DÜZENİ</span></button><button id="gyroMenu" class="square" aria-label="Jiroskop" title="Jiroskop"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-32 12 12)"/><path d="M12 2v20M8 3h8M10 21h4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>JİROSKOP</span></button><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　11.0</div>
-<div id="score11" role="group" aria-label="Menü müziği">
+<div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square" aria-label="Tuş düzeni"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ<span> DÜZENİ</span></button><button id="gyroMenu" class="square" aria-label="Jiroskop" title="Jiroskop"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-32 12 12)"/><path d="M12 2v20M8 3h8M10 21h4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>JİROSKOP</span></button><div id="score11" role="group" aria-label="Menü müziği">
  <button id="music11" type="button" aria-pressed="false">
-  <svg class="start11" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.2 17 10 4 17.8Z"/></svg>
+  <svg class="start11" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 18 1.5v12.3c0 3.1-6.8 4.4-6.8 1.1 0-2.1 2.9-3.5 4.8-3.1V6L9.9 7.5v8.6c0 3.1-6.9 4.3-6.9 1.1 0-2.1 3-3.6 5-3.1Z"/></svg>
   <b class="bars11" aria-hidden="true"><i></i><i></i><i></i><i></i></b>
-  <span id="track11">MENÜ MÜZİĞİ</span>
+  <span id="track11" hidden></span>
  </button>
  <button id="next11" type="button" aria-label="Sonraki parça"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l10 7-10 7V3Zm11 0h3v14h-3Z"/></svg></button>
-</div></div>
+</div><button id="sound" class="square" aria-label="Ses"></button></div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　12.0</div>
+</div>
 <div id="dock">
 <div class="selection10"><b>01</b> HARİTA<i></i><span id="mapName10" lang="tr" aria-live="polite"></span></div>
 <div id="routes" role="group" aria-label="Haritanı seç">
@@ -753,6 +775,7 @@ em{font-style:normal;color:var(--gold)}
      <div><label>ODA KODU</label><strong id="onPass"></strong></div>
      <button id="onShare" class="secondary"><svg viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 1-.01 0M18 2a3 3 0 1 1-.01 0M18 16a3 3 0 1 1-.01 0M9 10l6-4M9 14l6 4"/></svg>DAVET ET</button>
     </div>
+    <button id="launch12" class="primary" hidden>MAÇI BAŞLAT</button>
     <input id="onLink" readonly aria-label="Davet bağlantısı" hidden>
    </div>
    <div id="onCounts" class="onRow"></div>
@@ -1164,15 +1187,37 @@ function kit(T,variant,hero,low=false,team=-1){
             pixels[k]=pixels[k+1]=pixels[k+2]=lut[photo.image.data[j]];pixels[k+3]=255;
           }
         }
+        // Bake light and compression into the weave once per atlas. A tapered
+        // trough surrounded by two ridges reads as a fold at gameplay scale.
+        const creases=new Float32Array(128*128)
+        for(let r=0;r<32;r++){
+          const left=random()*152-48,width=49+random()*71,start=random()*126
+          const slope=(random()-.5)*.66,wave=2+6*random(),s=1.4+2.7*random()
+          for(let x=Math.max(0,Math.ceil(left));x<Math.min(128,left+width);x++){
+            const u=(x-left)/width,e=Math.sin(u*Math.PI)
+            const cy=start+slope*(x-left)+Math.sin(u*4+r)*wave
+            for(let y=Math.max(0,Math.ceil(cy-3*s));y<Math.min(128,cy+3*s);y++){
+              const a=(y-cy)/s
+              creases[y*128+x]+=e*(27*Math.exp(-1.1*(a+1.16)**2)-46*Math.exp(-1.5*a*a)+12*Math.exp(-(a-1.45)*(a-1.45)))
+            }
+          }
+        }
         // Scatter broad, broken fabric patches over the camouflage quadrant.
         // Use the other quadrants for plain canvas, leather, armour and metal.
         for(let y=0;y<side/2;y++)for(let x=0;x<side/2;x++){
-          const a=Math.floor(x*512/side),b=Math.floor(y*512/side);
+          const u=x*256/side,v=y*256/side
+          const clothFold=creases[(v|0)*128+(u|0)]
+          const shift=.5*patches[(u>>2)+32*(v>>2)]+.5*patches[((u>>1)&31)+32*((v>>1)&31)]
+          const a=Math.max(0,Math.min(255,(2*u+shift*17-8)|0))
+          const b=Math.max(0,Math.min(255,(2*v+shift*13-6)|0))
           const dye=.54*patches[(a>>4)+32*(b>>4)]+.28*patches[(a>>3)+32*(b>>3)]+.18*patches[((a>>2)&31)+32*((b>>2)&31)]
           const off=4*((y+side/2)*side*2+x)
           const tone=dye<.283?.61:dye<.402?.793:dye<.563?.954:dye<.71?1.08:1.22
           const w=Math.min(255,Math.max(0,(pixels[off]-173)*1.22+177)*tone)
-          pixels[off]=pixels[off+1]=pixels[off+2]=w
+          const grain=random()*12-6
+          const canvas=off+side*2
+          pixels[off]=pixels[off+1]=pixels[off+2]=Math.max(0,Math.min(255,w+clothFold+grain))
+          pixels[canvas]=pixels[canvas+1]=pixels[canvas+2]=Math.max(0,Math.min(255,pixels[canvas]+.71*clothFold+grain))
         }
         map=new T.DataTexture(new Uint8Array(pixels.buffer),2*side,side);
         map.colorSpace=T.SRGBColorSpace;faces=true;
@@ -1208,6 +1253,7 @@ function kit(T,variant,hero,low=false,team=-1){
   const shoulder9=[.216,.232,.19,.185,.213,.214,.205][look9];
   const blk=0x17191b,metal=0x353837,strap=0x333129,iron=0x59605b;
   const seg=hero?16:10, tau=Math.PI*2, pi=Math.PI;
+  const skinTone=[0xaf7553,0x774a36,0xe39f7d,0xbc8365,0xba8565,0xad7147,0xae7f57][opID]
   const obj={material:library.material};
   // Form composite curved surfaces and hard fittings in one shared buffer.
   function part(name,build){
@@ -1218,6 +1264,10 @@ function kit(T,variant,hero,low=false,team=-1){
       if(!library.photo){uv.push((camo?.52:.02)+.46*u,v);return}
       const print=camo&&(hero||woods9||desert9||snow9&&name==='thigh'||snow9&&name==='shin')
       let tile=print?2:gun||col===iron||col===metal||col===red?0:leather||col===blk||col===hide9||field9&&col===cloth?1:3;
+      if(col===skinTone||hero&&col===0xbc815d){
+        // Use a small region of smooth leather to keep textile seams off bare skin.
+        tile=1;u=.68+.11*u;v=.34+.11*v
+      }
       uv.push((.008+.5*(tile&1)+.484*u)*(library.faces?.5:1),.008+.5*(tile>>1)+.484*(1-v));
     }
     const colorAt=(light)=>{c.push(light*color.r,light*color.g,light*color.b)};
@@ -1228,20 +1278,53 @@ function kit(T,variant,hero,low=false,team=-1){
       for(let i=0;i<g.position.count;i++){
         v.fromBufferAttribute(g.position,i).applyMatrix4(M);p.push(v.x,v.y,v.z);
         v.fromBufferAttribute(g.normal,i).applyMatrix3(NM).normalize();n.push(v.x,v.y,v.z);
-        colorAt(.92+.08*v.y);
+        // A recessed lower edge softens the transition between stacked pouches.
+        const inset=geo===pad?.76+.27*g.uv.getY(i):1
+        colorAt(inset*(.936+.114*v.y));
         surface(g.uv.getX(i),g.uv.getY(i),camo,col);
       }
       for(let i=0;i<geo.index.count;i++)ix.push(base+geo.index.array[i]);
     }
     const block=new T.BoxGeometry(), cyl=new T.CylinderGeometry(1,1,1,hero?10:6);
-    const b=(...args)=>solid(block,...args);
-    const tube=(...args)=>solid(cyl,...args);
+    const band=new T.CylinderGeometry(1,1,1,hero?8:6,1,true)
+    // Bevel broad pockets and pads. The narrow straps and fittings retain
+    // crisp edges. Reuse the same normalized corner profile for each part.
+    let pad
+    function cushion(){
+      if(pad)return pad
+      const P=[],N=[],U=[],I=[]
+      let k=0
+      for(const [h,r,tilt] of [[-.5,.69,-1.7],[-.387,.98,-.26],[.349,1,.21],[.5,.76,1.5]]){
+        for(let j=0;j<8;j++,k++){
+          const a=pi*(j+.5)/4,cs=Math.cos(a),sn=Math.sin(a)
+          const fx=Math.sign(cs)*(Math.abs(cs)>.7?.5:.334)
+          const fz=Math.sign(sn)*(Math.abs(sn)>.7?.5:.334)
+          P.push(fx*r,h,fz*r);N.push(cs,tilt,sn);U.push(fx+.5,.5+h)
+          if(k>=8){
+            const o=j===7?k-7:k+1
+            I.push(k-8,k,o-8,o-8,k,o)
+          }
+        }
+      }
+      for(let i=1;i<7;i++)I.push(0,i,i+1,24,25+i,24+i)
+      pad=new T.BufferGeometry()
+      for(let [name,v,n] of [['position',P,3],['normal',N,3],['uv',U,2]])pad.setAttribute(name,new T.Float32BufferAttribute(v,n))
+      pad.setIndex(I)
+      return pad
+    }
+    const b=(...args)=>{
+      const [col,x,y,z,w,h,d]=args
+      const soft=!low&&!gun&&name!=='head'&&name!=='boot'&&col!==metal&&col!==iron&&col!==blk&&
+        h>.085&&w>=.043&&d>=.043&&(z>.024||Math.abs(x)>.081||w>.104)
+      solid(soft?cushion():block,...args)
+    }
+    const tube=(...args)=>solid(name==='chest'&&args[5]<.036&&args[4]>.04?band:cyl,...args);
     // ring list is [height, width radius, depth radius, center Z, offset X, ambient]
     function loft(col,rows,cam=false,count=seg,shape=1){
       // Retain the silhouette where it counts. Short cloth rings and boots
       // need fewer facets than the head and the armor surrounding the torso.
       if(!low&&count===seg&&name!=='head'&&name!=='chest')
-        count=hero?14:(name==='boot'?10:8);
+        count=hero?(name==='boot'?10:12):(name==='boot'?10:8);
       color.set(col);
       const sp=x=>Math.sign(x)*Math.abs(x)**shape;
       const fold=!low&&cam&&(name==='arm'||name==='fore'||name==='thigh'||name==='shin');
@@ -1256,10 +1339,27 @@ function kit(T,variant,hero,low=false,team=-1){
           const pinch=fold?Math.sin(5*a-i)*Math.sin(2*a+i*.71):0;
           p.push(x+sp(cs)*(w+.0043*crease),y+.009*pinch,z+sp(sn)*(d+.005*crease));
           const dy=upper[0]-lower[0];
-          const slope=(cs*cs*(upper[1]-lower[1])+sn*sn*(upper[2]-lower[2])+sn*((upper[3]||0)-(lower[3]||0)))/Math.max(.001,dy);
-          v.set(cs,-slope+.25*pinch,sn).normalize();n.push(v.x,v.y,v.z);
-          colorAt(ao*(.925+.07*Math.cos(3*a+i*.6)+.16*crease+.087*pinch));
-          surface(j/count,i/(rows.length-1),cam,col);
+          // Analytic superellipse normal, following the shifting centre of
+          // the garment profile from cuff to shoulder and ankle to knee.
+          const nx=Math.sign(cs)*Math.abs(cs)**(2-shape)*d,nz=Math.sign(sn)*Math.abs(sn)**(2-shape)*w
+          const dx=sp(cs)*(upper[1]-lower[1])+(upper[4]||0)-(lower[4]||0)
+          const dz=sp(sn)*(upper[2]-lower[2])+(upper[3]||0)-(lower[3]||0)
+          const slope=(nx*dx+nz*dz)/Math.max(.001,dy)
+          v.set(nx,-slope,nz).normalize()
+          if(fold){
+            v.x+=.095*sn*crease;v.y+=.32*pinch;v.z-=.095*cs*crease;v.normalize()
+          }
+          n.push(v.x,v.y,v.z);
+          const contact=low?1:name==='arm'&&y<-.28?.77:name==='thigh'&&y>-.11?.63:
+            name==='head'&&y<.056?.69:name==='shin'&&y>-.084?.75:name==='chest'&&y<.13?.81:1
+          const drape=fold?.21*crease+.13*pinch:0
+          const sky=low?1:.99+.106*v.y
+          const shade=contact*ao*sky*(.96+.063*Math.cos(3*a+i*.6)+drape)
+          colorAt(shade);
+          const outer=!low&&rows.length>3&&col!==skinTone&&name!=='boot' 
+          const vk=i/(rows.length-1)
+          const bend=outer?Math.sin(vk*pi)*(.066*Math.sin(3*a+opID)+.038*Math.cos(2*a-vk*4)):0
+          surface(outer?Math.abs(j*2/count-1):j/count,vk+bend,cam,col);
           if(i&&j)ix.push(q-count-2,q-1,q-count-1,q-count-1,q-1,q);
         }
       }
@@ -1285,12 +1385,21 @@ function kit(T,variant,hero,low=false,team=-1){
           p.push(-sn*w*width*(i<3?jaw:1),y,z-d*cs-bridge*nose-cheek);
           v.set(-sn*(1+bridge*140),i<2?-.35:i===4?.125:.019,-cs).normalize();
           n.push(v.x,v.y,v.z);
-          const ao=shade*(.69+.43*cs);
+          const underBrow=i===8&&opID!==1?.82:i===7&&opID===3?.74:1
+          const ao=underBrow*shade*(.58+.55*cs);
           c.push(ao,ao,ao);
           uv.push(.5+.25*((tile&1)+.5+sn*.443),.25*((tile>>1)+vv));
           if(i&&j)ix.push(q-N-2,q-N-1,q-1,q-N-1,q,q-1);
         }
       }
+    }
+    // Bent webbing, stitched piping and braided cords share the parent mesh.
+    function wire(col,radius,...pts){
+      const path=new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a)))
+      path.arcLengthDivisions=pts.length*6
+      const cord=new T.TubeGeometry(path,Math.ceil(pts.length*1.35),radius,4,false)
+      solid(cord,col,0,0,0,1,1,1)
+      cord.dispose()
     }
     if(low){
       const simple={
@@ -1327,14 +1436,50 @@ function kit(T,variant,hero,low=false,team=-1){
         b(blk,0,0,-.264,.084,.103,.528);b(blk,0,.002,-length*.5,.053,.057,length);
         b(blk,0,-.091,-.356,.067,.173,.091);b(metal,0,.08,-.303,.062,.082,.142)
       }
-    }else build(b,loft,tube,portrait);
+    }else build(b,loft,tube,portrait,wire);
+    // Bake contact darkening into vertex colour. Rasterize the local back
+    // profile only when building a cached rig, never in the render loop.
+    if(!low&&(name==='chest'||name==='head')){
+      const chest=name==='chest',scale=chest?100:195,base=chest?9:15
+      const depth=new Float32Array(64*80)
+      for(let k=0;k<ix.length;k+=3){
+        const a=3*ix[k],b=3*ix[k+1],d=3*ix[k+2]
+        if(Math.max(p[a+2],p[b+2],p[d+2])<.036)continue
+        const x=32+scale*p[a],y=base+scale*p[a+1]
+        const l=scale*(p[b]-p[a]),m=scale*(p[b+1]-p[a+1]),u=scale*(p[d]-p[a]),v=scale*(p[d+1]-p[a+1])
+        const det=l*v-m*u
+        if(det<.056)continue
+        const minX=Math.max(0,Math.ceil(x+Math.min(l,u,0))),maxX=Math.min(63,x+Math.max(0,l,u))
+        const minY=Math.max(0,Math.ceil(y+Math.min(m,v,0))),maxY=Math.min(79,y+Math.max(m,v,0))
+        for(let iy=minY;iy<=maxY;iy++)for(let j=minX;j<=maxX;j++){
+          const r=((j-x)*v-(iy-y)*u)/det,t=((iy-y)*l-(j-x)*m)/det
+          if(r<0||t<0||r+t>1)continue
+          const z=p[a+2]*(1-r-t)+p[b+2]*r+p[d+2]*t
+          const ptr=iy*64+j
+          if(depth[ptr]<z)depth[ptr]=z
+        }
+      }
+      const taps=[-1,1,64,63,65,-64,128,-128,2,-2,126,130,192]
+      for(let j=0;j<p.length;j+=3){
+        if(p[j+2]<(chest?.06:.024))continue
+        const x=Math.round(32+p[j]*scale),y=Math.round(base+p[j+1]*scale)
+        if(x<3||x>60||y<3||y>76)continue
+        const k=64*y+x
+        let occ=0
+        for(let i=0;i<taps.length;i++){
+          const h=scale*(depth[k+taps[i]]-p[j+2])
+          occ+=Math.min(1,Math.max(0,(h-.45)*(i<6?.85:.48)))
+        }
+        const shade=1-.51*occ/taps.length
+        c[j]*=shade;c[j+1]*=shade;c[j+2]*=shade
+      }
+    }
     const g=new T.BufferGeometry();
     for(let [label,data] of Object.entries({position:p,normal:n,color:c,uv}))g.setAttribute(label,new T.Float32BufferAttribute(data,label==='uv'?2:3));
     g.setIndex(ix);g.computeBoundingSphere();obj[name]=g;
-    block.dispose();cyl.dispose();
+    block.dispose();cyl.dispose();band.dispose();pad?.dispose();
   }
-  part('chest',(b,f,t)=>{
-    if(!hero){
+  part('chest',(b,f,t,face,wire)=>{
       // The same articulated skeleton carries each tailored layer. All
       // fittings are baked into the chest, including straps and lashing.
       // Bend webbing over the shoulders rather than leaving a straight
@@ -1346,6 +1491,7 @@ function kit(T,variant,hero,low=false,team=-1){
             Math.atan2(dz,dy),0,-Math.atan2(dx,Math.hypot(dy,dz)))
         }
       }
+    if(!hero){
       f(trouser,[[-.093,.125,.079],[-.045,.193,.117],[.078,.181,.129]],true);
       f(cloth,[[.04,.182,.13],[.102,.193,.137],[.15,.177,.122],[.234,narrow9?.164:.178,.124],[.36,.203,.139],[.445,.22,.145],[.511,.233,.124],[.56,.165,.109],[.62,.076,.082]],woods9||desert9,12,.88);
       f(vest,[[.035,.185,.134],[.084,.193,.143],[.102,.183,.134]],false,10,.77);
@@ -1386,7 +1532,7 @@ function kit(T,variant,hero,low=false,team=-1){
           b(iron,sign*.142,.098,.201,.085,.054,.018);
           b(vest,sign*.142,.086,.213,.043,.023,.009);
         }
-        badge=.224;
+        badge=.227;badgeY=.431;
       }else if(field9){
         // Russet bomber jacket, fur collar, diagonal satchel and mechanic's roll.
         f(0x69361e,[[.024,.193,.139],[.07,.201,.144],[.102,.199,.143]],false,10,.73);
@@ -1477,7 +1623,7 @@ function kit(T,variant,hero,low=false,team=-1){
             b(trim,x,y,.205,.026,.063,.026,0,0,-.91)
             b(vest,x,y,.213,.027,.031,.026,0,0,-.91)
           }
-          badge=.192;badgeY=.121;
+          badge=.256;badgeY=.131;
         }
         if(desert9){
           // Sand canvas field coat with a woven terracotta shawl.
@@ -1518,6 +1664,56 @@ function kit(T,variant,hero,low=false,team=-1){
             f(weave[(i+3)%6],[[y-.113,.003,.001,z+.007,x+.041*Math.sin(i*17.3)],[y,.031,.019,z,x],[y+.156,.021,.018,z-.049,x*.86]],true,4);
           }
           badge=.303;badgeY=.339;
+        }
+      }
+      // Personal kit follows the silhouette of each uniform, clear of IFF panels.
+      if(shield9){
+        for(let d of [-1,1]){
+          wire(0x83929a,.006,[d*.068,.5,.197],[d*.141,.455,.199],[d*.157,.366,.188],[d*.123,.311,.193])
+          web(0x252a32,.042,.024,[[d*.139,.305,.198],[d*.13,.204,.209],[d*.132,.12,.21]])
+          b(iron,d*.134,.211,.222,.053,.039,.012)
+          b(blk,d*.134,.207,.23,.027,.014,.008)
+        }
+        t(metal,-.184,.369,.183,.032,.188,.032)
+        t(blk,-.184,.453,.183,.033,.03,.033)
+        wire(blk,.0055,[-.184,.454,.183],[-.18,.555,.189],[-.203,.686,.191])
+      }else if(snow9){
+        for(let d of [-1,1]){
+          wire(trim,.006,[d*.087,.49,.212],[d*.139,.438,.214],[d*.148,.345,.235],[d*.15,.188,.252])
+          b(0xff8a3b,d*.142,.265,.263,.054,.043,.012)
+          b(vest,d*.142,.265,.273,.031,.025,.007)
+        }
+        wire(0x80a6ae,.007,[-.146,.535,.205],[-.102,.497,.227],[0,.482,.238],[.102,.497,.227],[.146,.535,.205])
+      }else if(shade9){
+        f(hide9,[[.034,.031,.008,.13,-.095,.5],[.05,.086,.053,.153,-.095],[.157,.093,.06,.156,-.095],[.18,.074,.047,.145,-.095],[.191,.05,.009,.153,-.095]],false,10,.49)
+        b(vest,-.096,.136,.215,.161,.065,.019,.08)
+        for(let d of [-1,1]){
+          b(0x863540,d*.041-.096,.113,.228,.023,.086,.014)
+          b(trim,d*.041-.096,.105,.237,.023,.018,.009)
+        }
+        wire(0xb74c53,.005,[-.138,.536,.131],[-.055,.489,.177],[.066,.441,.193],[.111,.366,.173])
+      }else if(field9){
+        wire(0xd19666,.003,[-.17,.152,.237],[-.155,.121,.241],[-.055,.109,.243],[.051,.102,.243],[.067,.131,.239])
+        wire(0x503323,.01,[-.147,.51,.123],[-.089,.471,.154],[0,.455,.147],[.099,.477,.142],[.144,.502,.114])
+        for(let k=0;k<3;k++){
+          const x=-.146+.033*k
+          b(hide9,x,.294,.142,.026,.129,.039,0,0,-.09)
+          b(trim,x-.005,.353,.143,.018,.038,.026,0,0,-.09)
+          b(vest,x,.277,.166,.028,.05,.012)
+        }
+      }else if(desert9){
+        for(let d of [-1,1]){
+          t(hide9,d*.165,.095,.201,.067,.017,.067,0,0,pi/2)
+          t(trim,d*.179,.095,.201,.045,.015,.045,0,0,pi/2)
+          b(trim,d*.106,.094,.269,.034,.027,.013)
+          b(vest,d*.106,.094,.276,.02,.014,.01)
+          wire(0xd98b61,.005,[d*.18,.487,.122],[d*.162,.46,.175],[d*.074,.417,.21],[0,.406,.218])
+        }
+      }else if(woods9){
+        for(let d of [-1,1]){
+          f(0x706942,[[.017,.043,.01,.158,d*.092,.61],[.042,.078,.052,.204,d*.092],[.14,.081,.064,.218,d*.09],[.172,.063,.046,.213,d*.084],[.18,.048,.004,.189,d*.083]],true,10,.52)
+          b(vest,d*.091,.101,.281,.038,.08,.023)
+          b(trim,d*.091,.099,.294,.038,.022,.011)
         }
       }
       if(squad){
@@ -1583,86 +1779,93 @@ function kit(T,variant,hero,low=false,team=-1){
       b(red,-.142,.481,-.166,.089,.029,.017,.22,0,.27)
       for(let j=0;j<3;j++)b(j===1?strap:khaki,.03,.501+.023*j,-.175,.176-j*.016,.015,.026,-.31,0,.29);
     }
-    // Contoured hydration carrier with gussets and sewn webbing.
-    f(khaki,[[.089,.102,.018,.169,0,.54],[.102,.137,.076,.176],[.136,.151,.086,.184],[.427,.143,.081,.173],[.486,.121,.061,.163],[.509,.085,.026,.14]],true,seg,.47);
-    b(vest,0,.295,.258,.248,.283,.036);
-    b(khaki,0,.246,.285,.223,.165,.045);
-    b(strap,0,.308,.311,.215,.012,.013);
-    for(let j=0;j<3;j++)b(vest,0,.193+j*.038,.31,.222,.021,.011);
-    for(let s of [-1,1]){
-      b(strap,.087*s,.302,.285,.024,.325,.017,-.116);
-      b(khaki,.087*s,.389,.286,.02,.146,.011,-.116);
-      b(metal,.087*s,.348,.289,.031,.028,.022);
-      b(iron,.087*s,.348,.303,.02,.01,.006);
-      b(vest,s*.148,.213,.214,.036,.189,.093);
+    // Loose collar rises behind the nape and tucks under the shoulder straps.
+    f(vest,[[.474,.115,.124,.022,0,.57],[.512,.154,.146,.022],[.547,.138,.123,.031],[.566,.113,.13,.022],[.58,.112,.103,.024]],true,14,.83)
+    f(0x98805b,[[.545,.108,.11,.016,0,.55],[.568,.122,.121,.027],[.589,.111,.113,.032],[.594,.103,.103,.018]],false,12,.93)
+    // Padded assault pack with separate gussets, inset edges and compression lid.
+    const sand=0xa68b5a,edge=0x5b513b,tape=0x80704c;
+    f(vest,[[.092,.115,.016,.173,0,.42],[.12,.162,.081,.182],[.31,.171,.09,.181],
+      [.437,.153,.076,.169],[.503,.124,.052,.154],[.513,.093,.005,.157]],false,12,.51)
+    f(khaki,[[.123,.087,.01,.212,0,.49],[.148,.141,.064,.213,0,.72],
+      [.26,.148,.069,.224],[.333,.145,.068,.225],[.375,.133,.062,.222,0,.72],
+      [.417,.149,.056,.216],[.486,.126,.041,.201],[.503,.078,.006,.164]],true,12,.45)
+    f(tape,[[.319,.101,.006,.259,0,.43],[.335,.135,.026,.262,0,.72],[.351,.144,.039,.256],
+      [.395,.148,.044,.253],[.457,.136,.037,.236],[.48,.118,.031,.218],[.49,.076,.003,.19]],false,12,.46)
+    f(0x927b50,[[.139,.065,.006,.257,0,.44],[.147,.11,.037,.269,0,.64],[.162,.125,.053,.268],
+      [.209,.132,.046,.278],[.256,.134,.05,.277],[.293,.127,.047,.273],[.316,.105,.026,.269],
+      [.329,.071,.006,.27]],false,12,.44)
+    // Bound seams and zipper follow the swollen pocket.
+    wire(strap,.0065,[-.127,.161,.303],[-.134,.247,.294],[-.116,.302,.301],[0,.309,.315],[.116,.302,.301],[.134,.247,.294],[.127,.16,.303])
+    wire(0xc0a774,.003,[-.122,.17,.31],[-.128,.252,.307],[-.112,.291,.312],[0,.3,.32],[.112,.291,.312],[.128,.252,.307],[.122,.17,.31])
+    wire(tape,.014,[-.081,.475,.205],[-.063,.518,.203],[0,.527,.205],[.064,.518,.203],[.081,.475,.205])
+    // Horizontal rows of folded load-bearing tape.
+    for(let k=0;k<3;k++){
+      const y=.178+k*.043,z=.322+.004*k
+      b(edge,0,y,z,.229,.028,.009)
+      for(let a=-2;a<=2;a++)b(a%2?0x887654:0x9d885f,.045*a,y+.004,z+.005-.001*a*a,.04,.022,.009,0,.04*a)
     }
-    // Rear buckle and crossing shock cord remain visible while running.
-    for(const s of [-1,1]){
-      b(strap,.057*s,.25,.322,.009,.16,.009,0,0,s*.59);
-      b(strap,.057*s,.25,.322,.009,.16,.009,0,0,-s*.59);
-      b(iron,.054*s,.25,.329,.021,.018,.01);
-      b(khaki,.098*s,.449,.264,.042,.032,.017,0,0,s*.12);
+    for(let d of [-1,1]){
+      web(tape,.037,.016,[[d*.077,.47,.249],[d*.09,.431,.288],[d*.091,.311,.304],[d*.094,.274,.33],[d*.091,.181,.334],[d*.08,.152,.302]])
+      b(blk,d*.091,.326,.313,.046,.063,.024,-.22)
+      b(iron,d*.091,.328,.328,.036,.026,.014,-.22)
+      b(vest,d*.091,.34,.331,.018,.024,.009,-.22)
+      b(sand,d*.092,.304,.332,.028,.009,.008)
+      b(vest,.091*d,.209,.345,.032,.06,.011,-.1)
+      wire(0xc1a26f,.003,[d*.134,.373,.273],[d*.122,.437,.269],[d*.093,.463,.257],[0,.467,.263])
+      web(vest,.041,.019,[[d*.143,.556,.044],[d*.16,.513,.165],[d*.148,.448,.222],[d*.145,.37,.221]])
+      b(iron,d*.153,.479,.204,.042,.035,.017,-.68)
+      b(vest,d*.153,.477,.212,.025,.018,.011,-.68)
+      f(hide9,[[.054,.031,.01,.11,d*.146,.52],[.076,.058,.05,.132,d*.15],[.176,.057,.053,.132,d*.154],[.194,.043,.03,.124,d*.15]],false,8,.5)
     }
-    b(blk,0,.399,.281,.126,.063,.009);
-    for(let j=0;j<3;j++)b(red,-.029+j*.029,.398,.288,.017,.035,.005,0,0,-.35);
-    // Load-bearing webbing, buckles, cinches and a compact bedroll.
-    if(hero||heavy){
-      t(vest,0,.121,.253,.051,.294,.051,0,0,pi/2)
-      for(let s of [-1,1]){
-        t(strap,s*.095,.121,.253,.055,.024,.055,0,0,pi/2)
-        b(iron,s*.095,.113,.304,.03,.02,.013)
-        b(blk,s*.095,.113,.314,.014,.009,.01)
-        b(strap,s*.106,.254,.318,.018,.163,.011)
-        b(khaki,s*.105,.257,.326,.012,.139,.006)
-      }
+    // Soft canvas bedroll, bound at both ends. Radio, PTT lead and canteen.
+    t(0x706345,0,.094,.225,.062,.341,.062,0,0,pi/2)
+    for(let d of [-1,1]){
+      t(vest,d*.105,.094,.225,.066,.034,.066,0,0,pi/2)
+      t(edge,d*.162,.094,.225,.064,.012,.064,0,0,pi/2)
+      t(0x948161,d*.172,.094,.225,.049,.009,.049,0,0,pi/2)
+      t(vest,d*.179,.094,.225,.031,.009,.031,0,0,pi/2)
+      b(iron,d*.105,.096,.294,.04,.031,.012)
+      b(blk,d*.105,.096,.303,.021,.014,.01)
     }
-    if(hero){
-      for(let i=-2;i<=2;i++){
-        b(0x73694b,i*.041,.243,.311,.033,.149,.011)
-        b(metal,i*.041,.318,.32,.034,.014,.007)
-      }
-      for(let s of [-1,1]){
-        b(iron,s*.085,.438,.28,.043,.017,.016)
-        b(strap,s*.088,.477,.216,.022,.022,.13,.438)
-        b(vest,s*.157,.364,.201,.037,.102,.062)
-        b(trim,s*.133,.463,.224,.028,.006,.016)
-        for(let j=0;j<6;j++)b(trim,s*.118,.2+j*.034,.310,.003,.014,.006)
-      }
-      b(strap,0,.487,.217,.174,.019,.027,.33)
-      t(0x898573,.176,.257,.212,.032,.189,.032)
-      t(blk,.176,.362,.212,.026,.025,.026)
-      t(vest,.176,.248,.212,.034,.061,.034)
-      b(iron,.175,.254,.25,.036,.019,.011)
-      b(metal,-.176,.424,.232,.05,.023,.013)
-      b(0x729ca1,-.176,.423,.241,.034,.014,.009)
-      for(let i=0;i<4;i++)b(blk,-.176,.343+i*.012,.225,.044,.006,.013)
+    b(0x252925,-.177,.342,.217,.069,.183,.073)
+    b(iron,-.177,.396,.256,.055,.035,.009)
+    b(0x79b1ae,-.177,.396,.262,.042,.021,.006)
+    for(let j=0;j<4;j++)b(iron,-.177,.338+j*.01,.257,.047,.005,.009)
+    t(blk,-.185,.443,.225,.014,.047,.014)
+    wire(blk,.006,[-.185,.454,.225],[-.189,.55,.224],[-.218,.687,.216])
+    wire(0x444234,.009,[-.162,.43,.226],[-.172,.474,.248],[-.137,.512,.231],[-.114,.544,.179],[-.131,.562,.032])
+    f(0x838175,[[.126,.021,.01,.201,.176],[.152,.041,.049,.209,.177],[.287,.04,.048,.21,.18],[.317,.029,.033,.208,.178],[.323,.015,.015,.208,.178]],false,10,.71)
+    t(blk,.178,.33,.207,.027,.034,.027)
+    for(let d of [-1,1]){
+      b(vest,d*.18,.233,.219,.078,.059,.089)
+      b(tape,d*.18,.235,.265,.064,.024,.009)
     }
-    b(metal,-.172,.37,.185,.061,.167,.071);
-    b(blk,-.184,.564,.197,.011,.261,.012,0,0,.083);
-    b(iron,-.177,.46,.18,.019,.042,.018);
-    if(squad){
-      for(let s of [-1,1]){
-        b(red,.151*s,.467,-.156,.065,.177,.024,-.132,0,s*.19)
-        b(red,.147*s,.432,.149,.047,.188,.021,.124,0,s*.16)
-        b(red,.167*s,.286,.214,.019,.041,.093)
-      }
-      b(red,0,.401,.291,.208,.064,.014);
-      for(let j=-1;j<=1;j++)b(trim,j*.031,.401,.301,.014,.039,.005,0,0,-.36)
+    // Unit patch with dark binding and team-coloured edging.
+    b(blk,0,.4,.297,.155,.079,.011,-.188)
+    b(squad?red:0x3e4031,0,.4,.305,.145,.068,.01,-.188)
+    for(let k=-1;k<=1;k++)b(squad?trim:accent,k*.032,.4,.313,.018,.044,.007,-.188,0,-.4)
+    if(squad)for(let d of [-1,1]){
+      b(red,.151*d,.467,-.156,.065,.177,.024,-.132,0,d*.19)
+      b(red,.17*d,.436,.149,.05,.157,.032,.124,0,d*.16)
+      b(red,.09*d,.231,.353,.027,.066,.008)
     }
     // Elastic waist folds and a zipped collar standing off the plate.
     f(cloth,[[.089,.176,.129],[.114,.194,.142],[.121,.182,.135],[.149,.185,.137]],true)
     f(khaki,[[.525,.112,.12],[.552,.124,.11],[.575,.109,.108],[.602,.093,.097],[.628,.084,.084]],false,seg);
   });
-  part('head',(b,f,t,face)=>{
+  part('head',(b,f,t,face,wire)=>{
     const id=opID,thin=id===2||id===3
     const tile=window.castTile(id),hair=[0x30221a,0x38241d,0x813922,0x301d1a,0x93908a,0x291914,0x181815][id]
-    const skin=[0xaf7553,0x774a36,0xe39f7d,0xbc8365,0xba8565,0xad7147,0xae7f57][id]
+    const skin=skinTone
     const scarf=[0x454333,0x232831,0x568288,0x71292c,0x47382d,0x964529,0x42432b][id]
     // Variable nape, temples and jaw. The frontal profile is continuous across the bridge.
     f(skin,[[-.058,.052,.059,.019],[.004,.059,.068,.019],[.07,.073,.079,.007],[.13,.075,.084,.002],[.177,.078,.086],[.206,.06,.067],[.226,.002,.002]],false,14)
-    f(scarf,[[-.046,.097,.105,.015],[-.026,.102,.106,.009],[-.005,.084,.084,.016],[.014,.071,.075,.018]],true)
+    const tucked=id===1||id===2||id===3
+    f(scarf,[[-.054,.088,.092,.021,0,.61],[-.036,.099,tucked?.083:.105,.018,0,.83],[-.021,.099,tucked?.083:.109,.017],
+      [-.012,.09,.089,.018,-.005,.76],[.001,.083,.09,.017,.003],[.015,.074,.083,.019,0,.77],
+      [.026,.065,.074,.021,0,.54]],true,12)
     if(id!==1){
-      f(hair,[[.048,.058,.055,.038],[.096,.081,.08,.025],[.157,.083,.092,.013],[.176,.083,.101,-.001],[.207,.074,.08],[.227,.056,.054],[.239,.001,.001]],false,16)
+      f(hair,[[.031,.046,.044,.043,0,.53],[.051,.063,.06,.038,0,.72],[.096,.081,.08,.025],[.157,.083,.092,.013],[.176,.083,.101,-.001],[.207,.074,.08],[.227,.056,.054],[.239,.001,.001]],false,16)
     }
     if(library.faces)face(tile)
     else{
@@ -1754,6 +1957,23 @@ function kit(T,variant,hero,low=false,team=-1){
         f(leaf,[[h,.002,.002,sn*.151,.132*cs],[h+.015,.015,.01,sn*.14,.128*cs],[.194,.021,.014,sn*.134,.114*cs],[.223+.013*Math.sin(i),.001,.002,sn*.123,.11*cs]],false,5)
       }
     }
+    if(!id){
+      // Crossed retention straps, padded neck guard, rear adjustment dial.
+      f(vest,[[.036,.036,.016,.081,0,.47],[.056,.071,.027,.089],[.108,.078,.023,.088],[.136,.067,.017,.094]],false,12,.62)
+      for(let d of [-1,1]){
+          wire(0x484634,.01,[d*.103,.122,.031],[d*.081,.099,.085],[d*.056,.081,.113],[d*.009,.076,.119])
+          wire(0xb69a68,.007,[d*.084,.164,.095],[d*.071,.203,.091],[d*.047,.233,.069],[d*.034,.249,.026])
+        b(iron,d*.047,.174,.141,.014,.029,.012)
+        b(vest,d*.056,.12,.111,.019,.056,.015,-.36,0,-d*.35)
+      }
+      t(blk,0,.076,.121,.029,.019,.029,pi/2)
+      t(iron,0,.076,.134,.017,.009,.017,pi/2)
+    }else if(id===3){
+      wire(0x484651,.004,[0,.261,.039],[0,.219,.129],[0,.153,.151],[0,.081,.147],[.009,-.006,.168])
+      for(let d of [-1,1])wire(0x373540,.009,[d*.102,.048,.093],[d*.087,.042,.134],[d*.032,.011,.169],[d*.005,-.018,.17])
+    }else if(id===1||id===5){
+      wire(blk,.008,[-.095,.111,.027],[-.071,.097,.082],[0,.083,.115],[.071,.097,.087],[.095,.111,.027])
+    }
     if(id===0||id===1||id===5){
       for(let s of [-1,1]){
         b(strap,s*.081,.125,.01,.017,.106,.031,.08,0,-s*.16)
@@ -1769,7 +1989,8 @@ function kit(T,variant,hero,low=false,team=-1){
     if(squad&&(id===3||id===6))b(red,0,.127,id===3?.147:.153,.06,.017,.009)
   });
   part('thigh',(b,f)=>{
-    f(trouser,[[-.469,.03,.05],[-.438,.07,.074],[-.371,.076,.079],[-.315,.091,.086],[-.267,.084,.086],[-.184,.106,.107],[-.065,.109,.115],[.028,.088,.098]],true);
+    f(trouser,[[-.469,.03,.05],[-.438,.07,.074],[-.387,.08,.086],[-.345,.079,.079,0,0,.72],[-.318,.092,.087],
+      [-.28,.088,.089],[-.225,.099,.102],[-.176,.102,.106],[-.101,.112,.113],[-.055,.108,.115],[.028,.088,.098]],true,hero?12:8);
     if(field9||shade9){
       // Side holster with elastic ties. A stitched inset rather than a hard cap.
       for(let i of [0,1])f(vest,[[-.304+.168*i,.099+i*.012,.096+i*.021],[-.276+.168*i,.098+i*.013,.099+i*.019]],false,8);
@@ -1793,7 +2014,8 @@ function kit(T,variant,hero,low=false,team=-1){
     b(strap,.122,-.153,-.026,.012,.044,.015);
   });
   part('shin',(b,f)=>{
-    f(trouser,[[-.374,.063,.064],[-.31,.067,.076],[-.28,.077,.076],[-.233,.068,.07,.014],[-.152,.085,.089,.015],[-.093,.079,.076],[0,.068,.063]],true);
+    f(trouser,[[-.374,.063,.064],[-.31,.067,.076],[-.28,.077,.076],[-.255,.073,.071,.008,0,.69],
+      [-.227,.072,.076,.014],[-.181,.08,.086,.017],[-.145,.087,.089,.015],[-.093,.078,.076,.004],[0,.068,.063]],true);
     if(shield9||snow9||shade9){
       const gaiter=snow9?cloth:shield9?0x3d4651:0x211f29
       f(gaiter,[[-.398,.069,.073],[-.326,.078,.078],[-.294,.081,.087],[-.23,.077,.084,.008],[-.163,.092,.094,.014],[-.121,.086,.091,.01]],false,10,.76);
@@ -1813,12 +2035,17 @@ function kit(T,variant,hero,low=false,team=-1){
     f(0x393831,[[-.094,.002,.002,-.05],[-.093,.067,.146,-.05],[-.073,.069,.149,-.05],[-.057,.068,.141,-.05]],false,seg,.52);
     f(hide9,[[-.066,.07,.149,-.05],[-.044,.07,.146,-.05],[-.027,.067,.133,-.05],[.02,.062,.082,-.008],[.099,.065,.068]],false,seg,.58);
     f(vest,[[.024,.063,.078,-.004],[.046,.066,.078,-.004],[.062,.063,.069]],false,8);
+    // Raised heel guard and pull loop follow the soft leather upper.
+    b(hide9,0,-.031,.085,.105,.049,.022,-.23)
+    b(vest,0,.004,.081,.032,.087,.012,-.331)
+    b(iron,0,.026,.078,.033,.012,.009,-.331)
     for(let j=0;j<3;j++)b(blk,0,-.078,.043-.091*j,.125,.022,.031);
     b(snow9?vest:desert9||field9?0x936f49:0x514c3e,0,-.017,-.105,.107,.026,.094,-.34);
     for(let i=0;i<4;i++)b(i===3?strap:iron,0,-.006+i*.017,-.111+i*.011,.086,.006,.009,0,0,i%2?.19:-.19);
   });
   part('arm',(b,f)=>{
-    f(cloth,[[-.356,.043,.044],[-.307,.068,.073],[-.214,.072,.073],[-.121,.084,.089],[-.036,.091,.097],[.028,.077,.071],[.065,.041,.05],[.073,.001,.001]],true);
+    f(cloth,[[-.356,.043,.044],[-.307,.068,.073],[-.222,.076,.08],[-.195,.073,.074,0,0,.68],[-.134,.082,.087],
+      [-.071,.091,.097],[-.026,.097,.095],[.016,.085,.083],[.05,.064,.069],[.071,.034,.039],[.077,.001,.001]],true,hero?12:8);
     f(squad?red:shield9?accent:vest,[[-.191,.081,.088],[-.136,.088,.095]]);
     if(shield9){
       f(vest,[[-.193,.089,.096],[-.082,.121,.121],[-.022,.116,.121],[.055,.09,.091],[.071,.033,.048]],false,10,.8);
@@ -1858,7 +2085,10 @@ function kit(T,variant,hero,low=false,team=-1){
     }
     f(strap,[[-.303,.044,.046],[-.244,.056,.058]]);
     f(0x292720,[[-.393,.015,.015],[-.378,.047,.044],[-.337,.051,.059],[-.279,.045,.046]],false,seg,.7);
+    f(hide9,[[-.29,.046,.049],[-.282,.056,.058],[-.268,.055,.06],[-.262,.052,.056]],false,8)
     b(vest,.024,-.338,.022,.064,.064,.052)
+    b(blk,.052,-.343,.025,.013,.071,.048)
+    for(let k=0;k<4;k++)b(k%2?0x736754:0x665e4c,.06,-.369+.018*k,.021,.014,.015,.033,.095,0,-.04)
     for(let j=0;j<4;j++){
       const y=-.37+.019*j;
       b(0x4e4a3c,.043,y,-.015,.021,.016,.054,0,.27,-.06)
@@ -1872,8 +2102,8 @@ function kit(T,variant,hero,low=false,team=-1){
   for(let id=0;id<3;id++){
     part('gun'+id,(b,f,t)=>{
       const length=[.91,.706,1.134][id],compact=id===1,long=id===2
-      const stock=[0xb38957,0x3a6574,0x905438][id],steel=0x434953,dark=0x22272c
-      const body=long?steel:stock,accent=long?0xb67b4d:compact?0x67d0bf:0xe0c58d
+      const stock=[0x936d46,0x305367,0x845537][id],steel=0x41474d,dark=0x20242b
+      const body=long?steel:compact?0x345064:0x66533f,accent=long?0xb67b4d:compact?0x67d0bf:0xe0c58d
       const ring=(c,z,r,d,y=.006)=>t(c,0,y,-z,r,d,r,pi/2)
       // Butt plate, folding steel struts or oil-finished walnut cheek rest.
       b(blk,0,-.019,-.014,.056,.134,.026,-.06)
@@ -1915,6 +2145,15 @@ function kit(T,variant,hero,low=false,team=-1){
         if(!long)b(metal,s*.035,-.021,z,.005,.012,.022,.09)
        }
        if(long)b(0x693a24,s*.035,-.016,-.564,.004,.004,.201)
+      }
+      // Contrast receiver pins and the fore-end retaining collar.
+      for(let d of [-1,1]){
+        b(steel,d*.04,-.008,-.355,.009,.047,.071)
+        b(0x171b20,d*.046,-.009,-.357,.007,.031,.052)
+        b(iron,d*.05,-.009,-.364,.005,.008,.033)
+        b(body,d*.041,-.001,-.437,.011,.076,.019)
+        b(iron,d*.042,-.019,-.243,.009,.012,.012)
+        b(0x9a9586,d*.019,.062,-.231,.006,.012,.012)
       }
       ring(dark,(hinge+length)/2,.017,length-hinge)
       ring(metal,hinge,.031,.03)
@@ -2010,8 +2249,9 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
   const easeOut=(x,a,b)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
   const bootPitch=new T.Quaternion(),across=new T.Vector3(1,0,0),tau=2*pi;
   let gaitSpeed=0,dash=0,breathPhase=variant;
+  let airTime=0,tuck=0,leading=1,landing=1,surge=0,sway=0;
   let previous=0,shock=0,pull=0,rollKick=0,loading=0;
-  function update(dt=0,speed=0,pitch=0,recoil=0,weapon=0,dead=false,crouch=false,reloading=false,hurt=0,strafe=0,forward=1,ads=0,sprint=0,stridePhase=null){
+  function update(dt=0,speed=0,pitch=0,recoil=0,weapon=0,dead=false,crouch=false,reloading=false,hurt=0,strafe=0,forward=1,ads=0,sprint=0,stridePhase=null,lift=0,vertical=0){
     dt=min(.09,max(0,dt));
     // A completed fall is static, even if the network keeps sending poses.
     if(dead&&collapse>=1)return;
@@ -2026,6 +2266,23 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const approach=1-exp(-15*dt);
     const active=dead?0:1;
     speed=min(8.05,abs(speed));
+    // Freeze the leading knee at takeoff. The game translates the root in Y.
+    const airborne=lift>.001&&active;
+    if(airborne){
+      if(!airTime)leading=cos(phase-.4)>0?1:-1;
+      airTime+=dt;
+    }else{
+      if(airTime>.07&&active)landing=0;
+      airTime=0;
+    }
+    landing=min(1,landing+dt*3.85);
+    const impact=active*sin(pi*landing)*(1.22-.86*landing);
+    const descend=easeOut(-vertical,.26,4.65);
+    tuck+=((airborne?easeOut(lift,.01,.31)*(1-.41*descend):0)-tuck)*(1-exp(-dt*23));
+    if(dead)tuck=0;
+    const air=active*tuck;
+    surge+=(max(-1,min(1,(speed-gaitSpeed)*.33))-surge)*(1-exp(-8*dt));
+    sway+=(lateral-sway)*(1-exp(-6*dt));
     const magnitude=max(1,sqrt(strafe*strafe+forward*forward));
     lateral+=(strafe/magnitude-lateral)*approach;
     longitudinal+=(forward/magnitude-longitudinal)*approach;
@@ -2067,7 +2324,7 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const step=.54+.20*min(gaitSpeed,6)+.13*max(gaitSpeed-6,0);
     const jog=easeOut(gaitSpeed,1.95,4.3)*(1-.79*duck);
     const fast=max(easeOut(gaitSpeed,5.1,8.05),dash*jog)*(1-duck);
-    const sideways=abs(lateral),back=max(0,-longitudinal),stride=walk*(1-fall);
+    const sideways=abs(lateral),back=max(0,-longitudinal),stride=walk*(1-fall)*(1-.94*air);
     const run=jog*stride,drive=run*longitudinal,lean=lateral*stride,brace=1-.75*aim;
     // A planted boot has constant ground speed relative to the hips. At
     // faster cadences we shorten support time and leave a flight phase.
@@ -2078,24 +2335,25 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const load=cos(phase-middle)*stride,scissor=cos(phase+.07)*stride;
     const bounceWalk=-.024*cos(2*phase),bounceRun=-(.037+.013*fast)*cos(2*(phase-middle));
     const motionBob=(bounceWalk+(bounceRun-bounceWalk)*jog)*stride*(1-.43*duck);
-    const y=.906+stride*(-.054-.014*jog+.005*fast)-.305*duck+motionBob-.041*stagger+.34*breath;
-    const pelvis=load*(.039-.021*jog)+.022*stagger*side+.021*lean;
+    const y=.906-.066*air-.102*impact-.038*abs(surge)+stride*(-.054-.014*jog+.005*fast)-.305*duck+motionBob-.041*stagger+.34*breath;
+    const pelvis=.023*(lateral-sway)+.027*air*leading+load*(.039-.021*jog)+.022*stagger*side+.021*lean;
     hip.position.set(pelvis+.17*fall*side,y+(.213-y)*drop+bounce,
                      .094*duck+.29*drop+.045*stagger+.022*pull-.018*drive);
     const hipYaw=(.089+.066*jog+.041*fast)*scissor*longitudinal-.11*lean;
     const hipRise=(.013-.004*jog)*load;
     const bearing=[0,.034,-.012,-.04,.028,.017,-.032][outfit]*active*(1-aim)
-    const tilt=-.124+bearing-.128*drive-.138*fast*drive-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.031*recover+.061*pull+.11*hit;
+    const tilt=-.124+bearing-.079*surge-.14*impact-.098*air-.052*pull-.128*drive-.138*fast*drive-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.031*recover+.061*pull+.11*hit;
     // Counter-rotate the shoulders. Keep the eyes level and delay the
     // stock slightly relative to the rib cage during the weight transfer.
     const counter=cos(phase-.25)*stride*longitudinal*brace;
-    const twist=-(.105+.108*jog+.087*fast)*counter+.153*side*stagger+.099*lean+.154*swap+.049*rollKick+.137*side*buckle;
-    const roll=(.028+.034*jog)*load-side*.144*stagger-.139*lean+.34*bearing
-    const rest=(1-walk)*(1-aim)*(1-max(recoil,recover))*(1-swap)*(1-fall)
+    const simBrace=active*aim*(1-swap)*(1-air);
+    const twist=-.1*air*leading-.066*pull+.049*simBrace-(.105+.108*jog+.087*fast)*counter+.153*side*stagger+.099*lean+.154*swap+.049*rollKick+.137*side*buckle;
+    const roll=.044*(sway-lateral)+.041*leading*air+.033*shock+(.028+.034*jog)*load-side*.144*stagger-.139*lean+.34*bearing
+    const rest=(1-air)*(1-impact)*(1-walk)*(1-aim)*(1-max(recoil,recover))*(1-swap)*(1-fall)
     const watch=rest*(.065*sin(.83*clock+outfit*3)+.029*sin(1.38*clock+outfit))
     chest.rotation.set(tilt*(1-fall)+fall*1.514+1.54*bounce,twist*(1-fall)+.28*side*fall,
                        roll*(1-fall)+side*fallSide*settle,'YXZ');
-    head.position.set(.024+.044*aim,.604-.01*aim-.01*pull-.23*motionBob,-.04-.026*aim);
+    head.position.set(.024+.044*aim+.007*shock,.604-.016*impact-.01*aim-.01*pull-.23*motionBob,-.04-.026*aim);
     head.rotation.set((-tilt+.52*pitch-.018*load-.24*swap+.171*stagger-.032*aim-.081*fast)*(1-fall)-.108*fall-.14*buckle-2*bounce+.09*hit+.036*pull,
                       -.83*twist+watch+.019*sin(clock*1.86)*brace+.38*fall*side,-.054-.72*roll-.066*side*stagger-.068*aim);
     const busy=(1-.85*max(recoil,recover))*(1-.87*swap)*brace;
@@ -2103,12 +2361,16 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const weight=weapon===2?1.16:weapon===1?.79:1
     const ready=rest*(.78+.1*sin(breathPhase-.7))*weight
     const pump=sin(phase-.57)*lower;
-    gun.position.set(.138-.012*drive+.013*pump-.024*aim+.021*full,
-                     .488+breath-.031*ready-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
+    // The hands follow the stock as the shoulder absorbs each impulse.
+    const cradle=(air*.176+impact*.122+surge*.054)*busy;
+    const cheek=simBrace*(.012+.012*pull);
+    const catchMag=swap*sin(pi*easeOut(loading,.55,.79));
+    gun.position.set(.138-cheek-.031*catchMag-.012*drive+.013*pump-.024*aim+.021*full,
+                     .488-.139*cradle+.023*catchMag+breath-.031*ready-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
                      -.043+.046*recoil+.041*stagger+.02*recover+.035*draw+.021*shock-.027*lower+.028*counter*lower);
-    gun.rotation.set(pitch-tilt-.161*ready+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
+    gun.rotation.set(pitch-tilt-cradle+.081*catchMag-.161*ready+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
                      .87*side*fall+.11*ready+.22*swap-(.92-.54*lower)*twist+.251*lower+.138*full-.087*stagger*side-.18*draw,
-                     -.61*swap+.49*side*fall+.043*recoil+.073*rollKick-.63*roll-.153*lower+.32*draw-.092*full+.052*pump,'YXZ');
+                     -.61*swap+.108*catchMag-.74*cradle+.49*side*fall+.043*recoil+.073*rollKick-.63*roll-.153*lower+.32*draw-.092*full+.052*pump,'YXZ');
     for(let {sign,thigh,shin,boot,arm,fore} of limbs){
       const cycle=(phase/tau+(sign<0?.5:0))%1;
       const support=min(1,cycle/contactShare),swing=max(0,(cycle-contactShare)/(1-contactShare));
@@ -2125,17 +2387,18 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
         travel+=-reachDistance*easeOut(swing,.062,.955)+(2*step-reachDistance)*swing*q*(q4*q4-s4*s4);
         rocker+=(strike-off)*easeOut(swing,.19,.885)-arc*(.169+.115*jog)*(1-back);
       }
-      rocker*=stride*(1-.53*duck);
+      const high=sign===leading;
+      rocker=rocker*stride*(1-.53*duck)-air*(high?.21:.67)*(1-.64*descend);
       const elevation=arc*(1+.22*fold)*stride*(.058+.158*jog+.088*fast)*(1-.54*duck)*(1-.48*sideways-.27*back);
       const pivot=rocker>0?.092:-.188,cs=cos(rocker),sn=sin(rocker);
-      const ankle=.094*cs+pivot*sn+elevation;
+      const ankle=.094*cs+pivot*sn+elevation+air*(high?.231:.09)*(1-.48*descend);
       const rollZ=pivot*(1-cs)+.094*sn;
       const yaw=-.095*sign-.29*lean;
       const direction=-.068*sign-.34*lean;
       const width=.095+.017*duck;
       thigh.position.set(sign*width*cos(hipYaw),sign*hipRise,-sign*width*sin(hipYaw));
-      const z=longitudinal*travel*stride+.068*sign*(1-walk)+.049*sign*duck+.087*sign*lean+rollZ*cos(yaw);
-      const x=sign*(.125+.035*duck+.075*abs(lean))-lateral*travel*stride+rollZ*sin(yaw);
+      const z=air*(high?-.17:.249)*(1-.48*descend)+longitudinal*travel*stride+.068*sign*(1-walk)*(1-air)+.049*sign*duck+.087*sign*lean+rollZ*cos(yaw);
+      const x=sign*(.125+.019*air+.017*impact+.035*duck+.075*abs(lean))-lateral*travel*stride+rollZ*sin(yaw);
       const dx=(x-hip.position.x-thigh.position.x)*(1-fall)+sign*.138*fall;
       const dz=(z-hip.position.z-thigh.position.z)*(1-fall)-(.594+.187*sign*side)*fall;
       const dy=max(.049,hip.position.y+thigh.position.y-ankle);
@@ -2162,7 +2425,7 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
       }
       dir.subVectors(hand,arm.position);
       const dist=max(.01,dir.length());dir.multiplyScalar(1/dist);
-      pole.set(sign*(.59-.22*aim+.41*fall+.16*swap),-1,.23+.14*lower);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+      pole.set(sign*(.586-.231*aim+.41*fall+.16*swap+.106*shock+.087*air+.071*catchMag),-1,.23+.14*lower+.083*pull-.061*pump);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
       const h=sqrt(max(.001,.323*.323-.25*dist*dist));
       fore.position.copy(arm.position).addScaledVector(dir,dist*.5).addScaledVector(pole,h);
       grip.subVectors(fore.position,arm.position);arm.scale.y=grip.length()/.323;
@@ -4629,7 +4892,7 @@ window.makeGunView=function(T,cam){
  let seed=3379,rnd=()=>((seed=seed*16807%2147483647)/2147483647)
  // One 512px atlas for the entire view model. The last strip carries
  // weapon-specific plates, brushed rings, etched serials, and walnut grain.
- // Three draws in either renderer, plus one for the long optic coating.
+ // Shared steel shader for receiver, cycling bolt, magazine and brass.
  const source=window.rigSurface?.(T)?.image
  const tile=document.createElement('canvas');tile.width=tile.height=512
  const art=tile.getContext('2d'),sheet=art.createImageData(512,512),pixels=sheet.data
@@ -4644,6 +4907,32 @@ window.makeGunView=function(T,cam){
   }
  }
  art.putImageData(sheet,0,0)
+ // Worn phosphate finish, with fine hairlines and isolated rubbed patches.
+ art.save()
+ art.beginPath();art.rect(3,3,249,185);art.clip()
+ for(let i=0;i<260;i++){
+   const x=rnd()*256,y=rnd()*192,d=2+21*rnd()
+   art.beginPath();art.moveTo(x,y);art.lineTo(x+d,y+(rnd()-.5)*(i%5?4:29))
+   art.strokeStyle=i%4?'#20191450':'#fff4daac';art.lineWidth=.44+rnd();art.stroke()
+ }
+ art.restore()
+ // Woven ripstop panels and a contoured disruptive print mapped continuously
+ // over the sleeve loft. The outfit tint remains a separate vertex attribute.
+ art.save();art.beginPath();art.rect(0,192,256,191);art.clip()
+ for(let j=0;j<103;j++){
+   const x=rnd()*256,y=190+rnd()*195,w=5+21*rnd(),h=4+rnd()*11
+   art.fillStyle=['#161c22cc','#090f11ad','#fff4df89','#67564692'][j%4]
+   art.beginPath()
+   for(let i=0;i<22;i++){
+     const q=i*PI/11,k=.55+rnd()*.62
+     art.lineTo(x+w*k*sin(q),y+h*k*cos(q)+w*.31*sin(q))
+   }
+   art.closePath();art.fill()
+ }
+ for(let i=0;i<256;i+=6){
+   art.fillStyle='#251e1826';art.fillRect(i,192,1,191);art.fillRect(0,192+i,256,1)
+ }
+ art.restore()
  let wood=art.createLinearGradient(0,448,0,512)
  for(let [f,tint] of [[0,'#a57c51'],[.17,'#edba78'],[.54,'#c38856'],[1,'#80553a']])wood.addColorStop(f,tint)
  art.fillStyle=wood;art.fillRect(0,448,512,64)
@@ -4666,12 +4955,31 @@ window.makeGunView=function(T,cam){
  const cloth=new T.MeshPhongMaterial({vertexColors:true,map:patina,shininess:11,specular:0x141615})
  // Broad reflection of the sky at grazing angles on anodized hardware.
  // The software path uses the baked edge lighting below.
+ const ignition={value:0}
  steel.onBeforeCompile=shader=>{
+  shader.uniforms.ignition=ignition
+  shader.fragmentShader='uniform float ignition;\n'+shader.fragmentShader
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
    'float gunEdge=1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);',
    'float gunSky=clamp(0.58+0.42*normal.y,0.0,1.0);',
-   'outgoingLight+=vec3(0.029,0.039,0.048)*gunSky*gunEdge*gunEdge;',
+   'float alloy=(1.0-step(0.5,vMapUv.x))*(1.0-step(0.375,vMapUv.y));',
+   'vec3 dir=reflect(-normalize(vViewPosition),normal);',
+   'float line=1.0-smoothstep(0.0,0.18,abs(dir.y+0.16));',
+   'float rim=gunEdge*gunEdge;',
+   'float abrasion=0.48+0.72*sampledDiffuseColor.r;',
+   'vec3 sky=vec3(.072,.094,.121)*smoothstep(-.14,.92,dir.y);',
+   'vec3 edge=vec3(.18,.17,.14)*line*line;',
+   'outgoingLight+=alloy*abrasion*((sky+edge)*(.26+.74*rim)+vec3(.048,.064,.078)*gunSky*rim);',
+   'outgoingLight+=vec3(.30,.119,.035)*ignition*max(0.0,.14-.44*normal.z+.36*normal.y-.37*normal.x);',
    '#include <opaque_fragment>'].join('\n'))
+ }
+ cloth.onBeforeCompile=shader=>{
+  shader.uniforms.ignition=ignition
+  shader.fragmentShader='uniform float ignition;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+    'float fuzz=1.0-max(0.0,dot(normal,normalize(vViewPosition)));',
+    'outgoingLight+=vec3(.046,.046,.042)*fuzz*fuzz*(.64+.36*normal.y);',
+    'outgoingLight+=vec3(.27,.115,.041)*ignition*max(0.0,.12-.48*normal.z+.3*normal.y);',
+    '#include <opaque_fragment>'].join('\n'))
  }
  const glassRim=new T.CylinderGeometry(1,1,1,24)
  const openTube=new T.CylinderGeometry(1,1,1,24,1,true)
@@ -4764,7 +5072,21 @@ window.makeGunView=function(T,cam){
    }
    b(blk,0,-8,78,27,31,48);c(blk,0,4,83,14,63)
    edge(night,0,10,89,29,8,41)
-   b(0x636768,0,15,93,24,2.3,29)
+   if(id===2){
+    skin(7);edge(0xc39064,0,13.5,95,34,9.4,41,.052);skin(0)
+    b(0x392b20,0,18,101,34,2.2,14,.052)
+    for(const s of [-1,1]){
+     b(0xa3774d,0,19,101+s*6,33,.39,.83,.052)
+     for(let i=-3;i<=3;i++)b(0xd4b283,i*4.6,19.45,101+s*4.8,2.9,.5,.48)
+    }
+   }else if(id===1){
+    b(0x21333a,0,14,94,24,2,36)
+    for(const s of [-1,1]){
+     c(0x6a8a96,s*9,15,94,3.2,32,2)
+     b(0xb1c6bf,s*9.7,18,94,1.1,.7,23)
+     b(paint,s*13,15,105,7,5,9)
+    }
+   }else b(0x636768,0,15,93,24,2.3,29)
    for(let s of [-1,1]){
     b(metal,12.6*s,12,92,3,4,29,0,0,-s*.6)
     b(dark,14.8*s,2,88,1.6,5,26)
@@ -4791,6 +5113,21 @@ window.makeGunView=function(T,cam){
     b(0x90938b,s*19,15.1,54,8.3,.61,2.8)
     for(let i=0;i<5;i++)b(i===1?ochre:grey,s*(16+i*1.85),16.09,61,1.2,.6,5.8)
    }
+   // Locking socket, exposed fastener heads and wear on the rail lands.
+   const trim=[0xdea860,0x6eb5bd,0xbd8f5c][id]
+   for(let s of [-1,1]){
+    b(0x90938e,s*10.4,24.4,35,.51,.45,41)
+    b(trim,s*13,15.16,91,.9,.88,18)
+    b(night,s*13,15.2,86,1,.9,3.4)
+    c(0x969da2,s*6.5,16.3,78,2.72,1.2,1,cap)
+    c(dark,s*6.5,17,78,1.43,.6,1,cap)
+   }
+   for(let j=0;j<5;j++){
+    b(0x99a09f,-4,24.72,53-j*7,9.4,.23,.73)
+    b(0x24292b,5,24.76,53-j*7,2,.39,2.35)
+   }
+   b(blk,-19.8,5,-8,1.9,13,52)
+   b(0xabb1ad,-20.9,11,-9,.6,.72,50)
    // Worn charging handle, spring latch, side pins and serial marks.
    for(const s of [-1,1]){
     b(0xafb6ad,s*10.8,24.2,22,.5,.44,56)
@@ -4960,6 +5297,12 @@ window.makeGunView=function(T,cam){
      b(0x607e83,14*s,49,12,1.3,19,1.1)
     }
     b(blk,0,64,7,22,4,12)
+    for(const s of [-1,1]){
+     b(0x99a2a4,s*13,61,13.1,3.7,9,.57,0,0,s*.69)
+     b(0x2c3439,s*13,61,13.45,2.8,8.8,.42,0,0,s*.69)
+     b(0xf6b357,s*6,63.7,13.42,4.1,.83,.7)
+     b(0x80929a,s*16,31.65,16.5,2.6,.75,7)
+    }
     b(grey,0,66,7,18,.65,10)
     b(dark,0,35,14.51,31,6,1)
     skin(4);b(0xf3e9db,0,35,15.2,16,5.7,1);skin(0)
@@ -4993,6 +5336,12 @@ window.makeGunView=function(T,cam){
      b(i===12?grey:night,13*x,47+13*y,29,5.84,3.8,23,0,0,-a)
      b(i%4?0x6e8590:0xb4c2c4,13*x,47+13*y,40.45,5.74,2.6,1,0,0,-a)
      b(i%4?0x245662:0x66b6ba,11.2*x,47+11.2*y,35,4.64,.75,5,0,0,-a)
+    }
+    put(baffle,0x9eaead,0,47,41.08,14.8,14.8,1)
+    put(baffle,0x4ca7b0,0,47,41,11.9,11.9,1)
+    for(let i=0;i<12;i++){
+     const q=i*PI/6
+     b(i%3?0x4d6269:0xe6ddba,13*sin(q),47+13*cos(q),41.4,1,i%3?1.1:2.4,.54,0,0,-q)
     }
     c(blk,0,62,29,6,5,1);c(grey,0,65,29,6.7,1.5,1)
     c(blk,-15,47,29,6,5,0);c(0x7d9094,-18,47,29,6.5,2,0)
@@ -5161,11 +5510,31 @@ window.makeGunView=function(T,cam){
   // New attribute identity also invalidates the CPU renderer's sRGB cache.
   palette[style]=c;g.setAttribute('color',c);info.style=style
  }
- const models=[0,1,2].map(id=>[makeUpper(id),makeSupport(id),makeMag(id)])
+ function makeBolt(id){
+  return build(steel,(b,e,c,l,edge)=>{
+   b(0x727c83,-21.08,5,-17,1.45,9.8,29)
+   b(0xa9b1b2,-21.9,8.6,-17,.64,1.26,27)
+   for(let i=0;i<5;i++)b(0x31363b,-22.12,4,-28+i*2,.54,5,1,.28)
+   c(grey,-24,5,-10,4.1,8,0)
+   edge(blk,-29,5,-10,6,11,14)
+   for(let j=0;j<4;j++)b(j===1?[ochre,0x8ccecd,bronze][id]:grey,-30.5,10,-14+j*2.8,5,1,1.26)
+  })
+ }
+ const models=[0,1,2].map(id=>[makeUpper(id),makeSupport(id),makeMag(id),makeBolt(id)])
  const upper=new T.Mesh(models[0][0],steel),handsRig=new T.Mesh(models[0][1],cloth),mag=new T.Mesh(models[0][2],steel)
- grip.add(upper,handsRig,mag)
+ const bolt=new T.Mesh(models[0][3],steel)
+ grip.add(upper,handsRig,mag,bolt)
  const coating=steel.clone()
  coating.transparent=true;coating.depthWrite=false
+ coating.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+   'vec2 disk=vMapUv*vec2(4.15,5.6)-vec2(1.,1.05);',
+   'vec3 ray=normalize(vViewPosition);',
+   'float sheen=1.0-smoothstep(0.0,.31,abs(disk.y-.33*disk.x+1.53*ray.y-.36));',
+   'float film=1.0-smoothstep(.25,.82,length(disk-vec2(.21,.36)-ray.xy));',
+   'outgoingLight+=vec3(.038,.109,.183)*sheen+vec3(.054,.039,.115)*film;',
+   '#include <opaque_fragment>'].join('\n'))
+ }
  const glint=new T.Mesh(build(steel,(b,e,c)=>{
     c(0x262d32,0,48,-68.7,21.9,1.2,2,glassRim)
     c(0x313638,0,48,-68,18,1,2,glassRim)
@@ -5195,28 +5564,61 @@ window.makeGunView=function(T,cam){
   e(0xffdf78,0,0,-17,17,15,37)
   for(let j=0;j<8;j++){
    let q=j*PI/4,r=17+rnd()*21
-   l(j%2?0xff942d:0xffeb98,0,0,-5,r*cos(q),r*sin(q),-34-rnd()*32,3.4,1.6)
-   l(0xffda77,r*cos(q),r*sin(q),-41,1.35*r*cos(q),1.35*r*sin(q),-53,.7,.8)
+   l(j%2?0xff942d:0xffeb98,0,0,-5,.69*r*cos(q),.69*r*sin(q),-34-rnd()*32,1.9,.96)
+   l(0xffda77,r*cos(q),r*sin(q),-41,1.13*r*cos(q),1.13*r*sin(q),-53,.54,.49)
   }
  }),amber)
- const core=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xfff7c7}))
- core.position.z=-14;core.scale.set(12,10,36);fire.add(flame,core)
+ // A single small thermal bloom, reused and rotated with the muzzle.
+ // The fallback rasteriser draws just the solid flame and sparks above.
+ const plume=document.createElement('canvas');plume.width=plume.height=128
+ const ash=plume.getContext('2d')
+ ash.globalCompositeOperation='lighter'
+ function flare(x,y,w,h,a,k){
+   ash.save();ash.translate(x,y);ash.rotate(a);ash.scale(w,h)
+   let ramp=ash.createRadialGradient(0,0,0,0,0,1)
+   ramp.addColorStop(0,'#fffbd3');ramp.addColorStop(.27,'#ffd272d0')
+   ramp.addColorStop(.63,'#ff752650');ramp.addColorStop(1,'#a3310a00')
+   ash.globalAlpha=k;ash.fillStyle=ramp;ash.fillRect(-1,-1,2,2);ash.restore()
+ }
+ flare(64,64,63,63,0,.56)
+ for(let j=0;j<7;j++){
+   let q=2*PI*j/7+rnd()*.21
+   flare(64+14*cos(q),64+14*sin(q),26+17*rnd(),5+5*rnd(),q,.84)
+   for(let i=0;i<7;i++){
+     const a=q+.39*(rnd()-.5),r=14+31*rnd()
+     flare(64+r*cos(a),64+r*sin(a),4+11*rnd(),1.6+6*rnd(),q,.42)
+   }
+ }
+ flare(64,64,29,29,0,1)
+ const core=new T.Mesh(new T.PlaneGeometry(156,156),new T.MeshBasicMaterial({
+   map:new T.CanvasTexture(plume),transparent:true,depthWrite:false,blending:T.AdditiveBlending
+ }))
+ core.userData.gpuOnly=true;core.position.z=-7;fire.add(flame,core)
  const smooth=(x,a,b)=>{let f=min(1,max(0,(x-a)/(b-a)));return f*f*(3-2*f)}
  let eject=0,jolt=0,lean=0,brace=0,shock=0,spring=0,velocity=0,shotTime=1
  // Camera-relative pose. Contact phase advances by π for each planted foot.
  const wrist=new T.Vector3(),pivot=new T.Vector3()
- let dash=0,transfer=0,strafeLag=0
+ let dash=0,transfer=0,strafeLag=0,air=0,floatLag=0,fall=0,landTime=1,landing=0
  let clock=0,pace=0,speed=0,last=-1,ease=0,previous=0,jerk=0,kick=0
- function update(dt,visible,id,zoom,recoil,moveSpeed,reloadFrac=0,medFrac=0,strafe=0,crouch=false,hurt=0,sprint=0,stridePhase=null,styleId=0){
+ function update(dt,visible,id,zoom,recoil,moveSpeed,reloadFrac=0,medFrac=0,strafe=0,crouch=false,hurt=0,sprint=0,stridePhase=null,styleId=0,lift=0,vertical=0){
   root.visible=visible&&zoom<.75
   if(!root.visible){
-   dash=transfer=speed=lean=strafeLag=0
+   dash=transfer=speed=lean=strafeLag=air=floatLag=fall=landing=0
    spring=velocity=kick=jerk=jolt=ease=shock=0;previous=recoil;shotTime=1
    return
   }
   glint.visible=id===2&&zoom<.55
   if(glint.visible)coating.opacity=1-smooth(zoom,.24,.55)
   dt=min(.08,max(0,dt))
+  // Hands resist upward acceleration. On touchdown the stock dips with
+  // the shoulders and recovers through a small, weight-dependent rebound.
+  const flying=lift>.001||vertical>.08
+  if(!flying&&fall>0){landing=fall;landTime=0}
+  fall=flying?max(fall,min(1,-vertical/4.7)):0
+  air+=((flying?1:0)-air)*(1-exp(-dt*13))
+  floatLag+=(max(-1,min(1,vertical/5))-floatLag)*(1-exp(-dt*17))
+  landTime+=dt
+  const squash=landing*exp(-landTime*10)*sin(landTime*22)*1.77
   lean+=(max(-1,min(1,strafe))-lean)*(1-exp(-9*dt))
   brace+=((crouch?1:0)-brace)*(1-exp(-11*dt))
   shock+=(min(1,max(0,hurt/.26))-shock)*(1-exp(-22*dt))
@@ -5231,14 +5633,14 @@ window.makeGunView=function(T,cam){
   else pace=(pace+dt*min(12.4,5.2+1.26*moveSpeed)*min(1,2*speed))%(2*PI)
   const sty=max(0,min(6,styleId|0))
   tintFabric(models[id][0],sty);tintFabric(models[id][1],sty)
-  if(id!==last){upper.geometry=models[id][0];handsRig.geometry=models[id][1];mag.geometry=models[id][2];muzzle.position.z=barrel[id];ease=last<0?0:1;last=id;shotTime=1;velocity=spring=kick=0}
+  if(id!==last){upper.geometry=models[id][0];handsRig.geometry=models[id][1];mag.geometry=models[id][2];bolt.geometry=models[id][3];muzzle.position.z=barrel[id];ease=last<0?0:1;last=id;shotTime=1;velocity=spring=kick=0}
   ease=max(0,ease-dt*4)
-  let t=1-reloadFrac,swap=smooth(t,.01,.19)*(1-smooth(t,.8,1)),reach=smooth(t,.02,.23)*(1-smooth(t,.74,.95))
+  let t=1-reloadFrac,swap=smooth(t,.01,.19)*(1-smooth(t,.8,1)),reach=smooth(t,.02,.23)*(1-smooth(t,.724,.785))
   let draw=smooth(t,.24,.49)*(1-smooth(t,.5,.7)),tug=sin(PI*min(1,max(0,(t-.69)/.09)))
   let lower=sin(PI*medFrac),drag=max(ease,lower),narrow=min(1,cam.aspect/.462)
   // Bring the rear sight to the eye, matching each optic's angular
   // diameter as its full-screen sight takes over.
-  const sight=smooth(zoom,.012,.626),free=1-sight
+  const sight=smooth(zoom,.012,.557),free=1-sight
   const eyeTravel=(id===0?.141:id===1?.151:.069)*smooth(zoom,.24,.745)
   const steady=1-.79*sight
   const hold=free*(1-.21*brace)
@@ -5268,7 +5670,7 @@ window.makeGunView=function(T,cam){
   const requested=min(1,max(0,sprint))*(1-brace)*(1-swap)*(1-drag)*free
   const targetDash=requested*(1-smooth(recoil,.019,.25))*(1-smooth(kick,.024,.1))
   dash+=(targetDash-dash)*(1-exp(-(targetDash>dash?10:recoil>.025?45:19)*dt))
-  const run=dash*free*(1-swap)*(1-drag)
+  const run=dash*free*(1-.7*air)*(1-swap)*(1-drag)
   const weight=speed+.45*dash-transfer,sideLag=lean-strafeLag
   const impact=sin(shock*PI*.84),cant=lean*speed,breath=sin(clock*2.08)+.16*sin(clock*4.16-.81)
   // After heel strike, shoulder drops under the load then rebounds before
@@ -5276,18 +5678,21 @@ window.makeGunView=function(T,cam){
   const step=sin(pace-.32),counter=cos(pace-.64)
   const load=.5+.5*cos(pace*2-.94),dip=load*load-.375
   const rise=-cos(2*pace-1.16)-.48*dip+.12*sin(4*pace-1.6)
-  const motion=speed*hold*(1-.72*swap)*(1-.57*drag)*(1-min(.57,kick*2.5))
+  const motion=speed*hold*(1-air)*(1-.72*swap)*(1-.57*drag)*(1-min(.57,kick*2.5))
   const sway=(step*(.0093+.007*run)+.0017*sin(2*pace+.4))*motion
-  const rack=smooth(t,.73,.81)*(1-smooth(t,.84,.97)),seat=smooth(t,.75,.82)*(1-smooth(t,.82,.88))
+  const rack=smooth(t,.724,.785)*(1-smooth(t,.87,.976)),seat=smooth(t,.784,.842)*(1-smooth(t,.842,.899))
   const armSwing=(.011*counter+.009*step)*motion
   const support=(1-reach)*(1-rack)*free
-  const pitch=.089-.198*run-.027*weight-.16*drag-.13*swap+.046*impact
-  const yaw=.112+.468*run+.26*swap-.044*cant-.072*sideLag
-  const roll=-.073-.30*run-.61*swap-.12*impact+.051*brace+.058*seat
+  const mass=id===2?1.18:id===1?.82:1
+  const drift=(floatLag*.014+air*.005+squash*.018)*mass*(1-.6*swap)
+  const settle=shotTime<.4?sin(shotTime*omega*.91)*exp(-shotTime*omega*.49)*mass:0
+  const pitch=.089-.198*run-.027*weight-.16*drag-.13*swap+.046*impact-1.72*drift-.023*settle
+  const yaw=.112+.468*run+.26*swap-.044*cant-.072*sideLag+.031*air-.018*squash
+  const roll=-.073-.30*run-.61*swap-.12*impact+.051*brace+.058*seat-.084*air+.027*squash+.025*settle
   root.position.set(((.031+.004*swap+.007*run)*narrow+.001*cos(clock*1.2)+.006*cant-.017*sideLag-.004*impact)*free+sway,
-   (-.111-.065*drag+.047*swap-.007*tug+.003*brace-.019*run-.013*impact-.015*weight)*free
+   (-.111-.065*drag+.047*swap-.007*tug+.003*brace-.019*run-.013*impact-.015*weight-drift)*free
      +breath*.0022*hold+motion*rise*(.0053+.0042*run)-sight*(id===1?.047:id===2?.048:.049),
-   -.313-.027*free+eyeTravel+steady*(impulse*.009+spring*.041)-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free)
+   -.313-.027*free+eyeTravel+steady*(impulse*.009+spring*.041)-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free+.006*air*free)
   root.rotation.set(pitch*free+steady*(impulse*.036+spring*.123-kick*.031)+motion*(.014+.014*run)*rise+.005*breath*hold,
    yaw*narrow*free+jerk*steady+motion*(.013*counter+.015*step+.029*run*step),
    roll*free+(jolt-.016*impulse)*steady+motion*((.037+.038*run)*step+.012*counter)+hold*(.004*breath-.062*cant+.078*sideLag))
@@ -5296,15 +5701,24 @@ window.makeGunView=function(T,cam){
   const toss=draw*sin(PI*smooth(t,.24,.68))
   const withdraw=smooth(t,.25,.47),returning=smooth(t,.53,.695)
   const arc=sin(withdraw*PI)-.58*sin(returning*PI)
-  mag.position.set(-9*draw-13*toss-6*arc,-86*draw-15*toss+3.5*tug,-12*draw+17*toss+6*arc)
-  mag.rotation.set(.13*draw+.12*toss+.12*arc,draw*.25,-draw*.13-.13*toss-.086*arc)
+  const sweep=sin(PI*min(1,max(0,(t-.31)/.32)))
+  mag.position.set(-9*draw-14*toss-7*arc-14*sweep,-87*draw-24*toss+4.5*tug,-12*draw+17*toss+8*arc+11*sweep)
+  mag.rotation.set(.13*draw+.12*toss+.14*arc,draw*.25-.23*arc,-draw*.15-.15*toss-.086*arc)
   // Fingers follow the curved magazine, seat it, then return via the receiver.
-  const transit=sin(PI*reach)
+  const transit=sin(PI*reach),release=sin(PI*rack)
   const boltTravel=id===1?20:id===2?40:32
+  const cycle=shotTime/(id===1?.074:id===2?.18:.093)
+  const carrier=smooth(cycle,0,.29)*(1-smooth(cycle,.33,1))
+  bolt.position.z=max(carrier*(id===1?18:26),seat*boltTravel)
   // Pin the palm to the magazine, even while the wrist rolls. The old
   // origin-based rotation let the fingertips slide off curved magazines.
-  handsRig.position.set(-15*transit-16*rack,-27*transit+20*rack,(53+boltTravel*seat)*rack)
-  handsRig.rotation.set(-.14*transit+.031*seat,.12*transit-.021*spring,-.15*transit+.11*rack)
+  // Anchor the glove to the charging knob during the pull. The support
+  // hand travels back over the guard only once the bolt springs forward.
+  handsRig.position.set(-15*transit-18*release,-27*transit-11*release,4*transit)
+  handsRig.position.x-=6*rack
+  handsRig.position.y-=8*rack
+  handsRig.position.z+=(-1+bolt.position.z-hands[id])*rack
+  handsRig.rotation.set(-.14*transit+.031*seat+.19*rack,.12*transit-.021*spring,-.15*transit+.295*rack)
   handsRig.rotation.x+=support*(-.022-.064*run+.041*weight+.012*breath+.018*rise*motion)+mag.rotation.x
   handsRig.rotation.y+=support*(-.054*run+armSwing+.04*sideLag)+mag.rotation.y
   handsRig.rotation.z+=support*(.039+.119*run-.044*step*motion+.032*cant)+mag.rotation.z
@@ -5315,11 +5729,14 @@ window.makeGunView=function(T,cam){
    wrist.set(-16,-48,-26).applyQuaternion(mag.quaternion).add(mag.position)
    handsRig.position.addScaledVector(wrist,reach)
   }
-  fire.visible=shotTime<.057||recoil>.73
+  ignition.value=(1-smooth(shotTime,.003,.073))*mass
+  fire.visible=shotTime<.051
   if(fire.visible){
     fire.rotation.z=clock*37
-    fire.scale.setScalar((id===2?1.45:id===1?.94:1.27)*(.96+.21*sin(clock*57)))
-    amber.opacity=.88-.47*smooth(shotTime,.024,.067)
+    fire.scale.setScalar((id===2?1.15:id===1?.74:1.06)*(.96+.21*sin(clock*57)))
+    core.material.opacity=1-.81*smooth(shotTime,.014,.052)
+    amber.opacity=.51-.32*smooth(shotTime,.014,.051)
+    fire.scale.multiplyScalar(1-.46*smooth(shotTime,.009,.055))
   }
  }
  return {update,muzzle}
@@ -5493,7 +5910,7 @@ window.makeSoft=function(T,view,level=0){
 ;
 ;
 ;
-// Son Çember v11, collision boxes, starting positions and loot for eight maps.
+// Son Çember v12, collision boxes, starting positions and loot for eight maps.
 const battleTerrain=[{"blocks":[[-15.2,46.68,-6.8,49.32,5.64],[5.68,46.8,8.32,55.2,2.82],[7.8,39.68,16.2,42.32,5.64],[-22.32,35.8,-19.68,44.2,2.82],[-36.2,49.68,-27.8,52.32,2.82],[-59.32,38.8,-56.68,47.2,5.64],[42.8,57.68,51.2,60.32,2.82],[50.68,47.8,53.32,56.2,2.82],[62.68,54.8,65.32,63.2,5.64],[27.8,35.68,36.2,38.32,2.82],[21.68,48.8,24.32,57.2,2.82],[19.68,26.8,22.32,35.2,5.64],[-16.2,19.68,-7.8,22.32,2.82],[-27.2,25.68,-18.8,28.32,5.64],[4.8,19.68,13.2,22.32,2.82],[-30.32,4.8,-27.68,13.2,2.82],[27.8,11.68,36.2,14.32,5.64],[-54.32,21.8,-51.68,30.2,2.82],[56.8,24.68,65.2,27.32,5.64],[-62.32,0.8,-59.68,9.2,2.82],[-53.2,-10.32,-44.8,-7.68,2.82],[54.68,-12.2,57.32,-3.8,5.64],[42.68,-1.2,45.32,7.2,2.82],[12.68,-12.2,15.32,-3.8,2.82],[-15.2,-11.32,-6.8,-8.68,2.82],[-19.32,-32.2,-16.68,-23.8,5.64],[17.8,-24.32,26.2,-21.68,2.82],[-54.32,-33.2,-51.68,-24.8,2.82],[33.8,-40.32,42.2,-37.68,5.64],[-36.2,-44.32,-27.8,-41.68,2.82],[5.8,-45.32,14.2,-42.68,2.82],[-19.2,-58.32,-10.8,-55.68,5.64],[22.68,-64.2,25.32,-55.8,2.82],[38.8,-59.32,47.2,-56.68,2.82],[58.68,-59.2,61.32,-50.8,5.64],[-56.32,-61.2,-53.68,-52.8,5.64],[-40.2,-61.32,-31.8,-58.68,2.82],[-44.5,26,-27.5,38,7],[29,45,41,59,7],[-65,52.5,-47,65.5,8],[46,10,60,22,8],[-74,-21,-62,-3,9],[-44.5,-26.5,-27.5,-11.5,9],[27,-21.5,39,-10.5,7],[50.5,-42.5,67.5,-29.5,8],[-71.5,-45.5,-56.5,-34.5,9],[-8,-73,10,-63,8],[-6.37,54.605,-1.63,55.395,1.16],[15.63,62.605,20.37,63.395,1.16],[-21.37,63.605,-16.63,64.395,1.16],[-39.395,58.63,-38.605,63.37,1.16],[55.63,43.605,60.37,44.395,1.16],[-52.37,48.605,-47.63,49.395,1.16],[-6.395,32.63,-5.605,37.37,1.16],[1.63,30.605,6.37,31.395,1.16],[-5.37,12.605,-0.63,13.395,1.16],[4.605,5.63,5.395,10.37,1.16],[-13.395,-0.37,-12.605,4.37,1.16],[16.63,-0.395,21.37,0.395,1.16],[33.63,26.605,38.37,27.395,1.16],[-49.37,7.605,-44.63,8.395,1.16],[-72.37,21.605,-67.63,22.395,1.16],[-33.37,46.605,-28.63,47.395,1.16],[-20.37,13.605,-15.63,14.395,1.16],[62.63,4.605,67.37,5.395,1.16],[-2.37,-17.395,2.37,-16.605,1.16],[-18.37,-38.395,-13.63,-37.605,1.16],[8.605,-35.37,9.395,-30.63,1.16],[49.63,-22.395,54.37,-21.605,1.16],[37.63,-28.395,42.37,-27.605,1.16],[-4.395,-50.37,-3.605,-45.63,1.16],[40.63,-68.395,45.37,-67.605,1.16],[-45.37,-67.395,-40.63,-66.605,1.16],[-45.395,-44.37,-44.605,-39.63,1.16],[63.63,-67.395,68.37,-66.605,1.16],[-68.37,-65.395,-63.63,-64.605,1.16],[-1.37,69.605,3.37,70.395,1.16],[-11.95,31.75,-10.05,38.25,1.7],[10.05,31.75,11.95,38.25,1.7],[-12.95,-35.25,-11.05,-28.75,1.7],[11.05,-35.25,12.95,-28.75,1.7],[47.05,32.75,48.95,39.25,1.7],[67.05,32.75,68.95,39.25,1.7]],"loot":[[1.3,55],[-4,39],[10,48],[-13,52],[-24,37],[-41,54],[-56,36],[-67,1],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[47,-5],[12,14],[9,-16],[-12,-15],[-25,-22],[-60,-23],[66,-21],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[24,68],[-39,70]],"spawn":[[0,60],[0.3,34],[-47,45],[-12,67],[55,63],[51,33],[-65,23],[-20,5],[24,16],[-57,-23],[51,-14],[22,-48],[60,-66],[-66,-63],[-33,-52],[2,-28],[-9,-72],[3,10],[69,0]]},{"blocks":[[-5.19,38.8,-3.6,41.2,7.37],[3.6,38.8,5.19,41.2,7.37],[-42.69,-3.2,-41.1,-0.8,6.52],[-34.9,-3.2,-33.31,-0.8,6.52],[30.26,19.8,31.85,22.2,6.74],[38.15,19.8,39.74,22.2,6.74],[-11,8.5,-1,16.5,9.9],[4.7,10.2,8.3,13.8,19.7],[-48.8,17.2,-45.2,20.8,12.8],[57.2,-41.8,60.8,-38.2,14.2],[-15.5,45,-6.5,55,7.9],[6.5,42,15.5,54,6.6],[-22,28,-8,36,9.4],[9,25.5,19,36.5,8.7],[-38,50.5,-26,65.5,6],[-61.5,59.5,-46.5,70.5,9.6],[-72.5,40,-61.5,52,7.55],[-50,31,-40,49,7.6],[-66,17,-56,31,9.5],[-36.5,13,-23.5,27,7.2],[-74,-2.5,-60,6.5,7.7],[-55,-7.5,-47,3.5,6.55],[20.5,51,31.5,63,7.5],[38.5,49,51.5,59,9.3],[58,63,70,73,6.7],[57.5,32,68.5,48,8.2],[30.5,30,43.5,40,9.55],[46.5,15.5,57.5,26.5,7.2],[64,5.5,72,18.5,8.94],[17.5,1,30.5,11,8.65],[37.5,-3,48.5,5,6.7],[-19,-16,-9,-6,6.55],[7,-19.5,17,-6.5,8.2],[-35,-24,-25,-14,7.5],[-49.5,-39,-38.5,-23,8.3],[-60,-20.5,-48,-11.5,7.21],[-71.5,-43,-62.5,-29,8.6],[-58.5,-65,-49.5,-51,6.87],[-38,-53,-20,-43,9.8],[-20,-70.5,-8,-59.5,8.5],[-12.5,-36.5,0.5,-27.5,6.4],[1.5,-59.5,12.5,-44.5,8.18],[6.5,-73.5,15.5,-66.5,6.76],[15.5,-40,26.5,-28,9.5],[29,-24,39,-14,7.18],[52.5,-17.5,63.5,-8.5,7.2],[37,-44.5,49,-33.5,7.2],[60.5,-36,71.5,-26,7.8],[48.5,-67,65.5,-53,9.8],[26,-67.5,36,-56.5,8.6],[-5.88,52.605,-1.28,53.395,1.14],[1.45,46.605,6.05,47.395,1.14],[1.6,26.605,6.2,27.395,1.14],[-5.715,20.7,-4.925,25.3,1.14],[-18.395,51.7,-17.605,56.3,1.14],[-31.3,40.605,-26.7,41.395,1.14],[-42.3,10.605,-37.7,11.395,1.14],[-53.395,10.7,-52.605,15.3,1.14],[-62.3,35.605,-57.7,36.395,1.14],[-24.3,1.605,-19.7,2.395,1.14],[-3.395,-21.3,-2.605,-16.7,1.14],[6.605,23.7,7.395,28.3,1.14],[16.7,43.605,21.3,44.395,1.14],[-35.3,68.605,-30.7,69.395,1.14],[33.605,63.7,34.395,68.3,1.14],[25.605,21.7,26.395,26.3,1.14],[56.605,50.7,57.395,55.3,1.14],[37.605,7.7,38.395,12.3,1.14],[62.7,-3.395,67.3,-2.605,1.14],[18.7,-8.395,23.3,-7.605,1.14],[22.605,-25.3,23.395,-20.7,1.14],[40.7,-28.395,45.3,-27.605,1.14],[-16.3,-37.395,-11.7,-36.605,1.14],[-23.395,-33.3,-22.605,-28.7,1.14],[-50.3,-45.395,-45.7,-44.605,1.14],[7.7,-29.395,12.3,-28.605,1.14],[-6.3,-50.395,-1.7,-49.605,1.14],[-40.395,-64.3,-39.605,-59.7,1.14],[21.7,-49.395,26.3,-48.605,1.14],[60.7,-50.395,65.3,-49.605,1.14],[67.605,24.7,68.395,29.3,1.14],[34.605,-50.3,35.395,-45.7,1.14],[3.395,54.3,5.085,55.7,1.3],[-5.145,46.3,-3.455,47.7,1.3],[-6.165,31.3,-4.475,32.7,2.42],[3.155,30.3,4.845,31.7,2.47],[21.155,35.3,22.845,36.7,2.38],[-27.845,35.3,-26.155,36.7,1.3],[-56.845,43.3,-55.155,44.7,2.34],[-22.845,-14.7,-21.155,-13.3,2.42],[21.155,-3.7,22.845,-2.3,1.3],[-12.845,1.3,-11.155,2.7,1.3],[-13.845,60.3,-12.155,61.7,1.3],[51.155,-4.7,52.845,-3.3,2.35],[60.155,24.3,61.845,25.7,1.3],[-36.845,-21.7,-35.155,-20.3,1.3],[-25.845,-58.7,-24.155,-57.3,1.3],[65.155,-19.7,66.845,-18.3,2.31],[14.155,-24.7,15.845,-23.3,1.3],[-3.845,-60.7,-2.155,-59.3,1.3],[32.155,-30.7,33.845,-29.3,1.3],[-57.845,-36.7,-56.155,-35.3,1.3],[20.155,-52.7,21.845,-51.3,2.35],[52.155,34.3,53.845,35.7,2.35],[42.155,66.3,43.845,67.7,1.3],[-5.905,45.695,-5.295,46.305,8.9],[4.905,50.695,5.515,51.305,7.2],[5.695,31.695,6.305,32.305,7.6],[-8.305,25.695,-7.695,26.305,8.6],[14.695,15.695,15.305,16.305,7.5],[-24.305,10.695,-23.695,11.305,9.3],[-33.305,28.695,-32.695,29.305,8.6],[-59.305,44.695,-58.695,45.305,11],[36.695,44.695,37.305,45.305,10.5],[50.695,61.695,51.305,62.305,8.2],[60.695,11.695,61.305,12.305,8],[-8.305,-21.305,-7.695,-20.695,7.4],[11.695,-25.305,12.305,-24.695,11.4],[21.695,-46.305,22.305,-45.695,8.3],[0.695,-37.305,1.305,-36.695,9.1],[56.695,-28.305,57.305,-27.695,10.8],[-36.305,-38.305,-35.695,-37.695,10.6],[-55.305,-28.305,-54.695,-27.695,8.2],[-4.305,65.695,-3.695,66.305,7.7],[-29.305,-61.305,-28.695,-60.695,9.6]],"loot":[[1.1,55],[-2,36],[9,39],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[47,-5],[12,14],[4,-16],[-12,-19],[-23,-24],[-60,-23],[66,-21],[29,-37],[15,-59],[42,-51],[-48,-48],[-33,-69],[-6,-60],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-52,54],[-23,65],[56,62],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-68,-61],[-37,-55],[4,-20],[0,-73],[1,16],[66,-1]]},{"blocks":[[-14.5,40,-5.5,52,6.8],[7,36,17,46,7.4],[-22.5,22.5,-11.5,31.5,7.3],[11,13,19,25,6.4],[-33,56,-23,66,7.8],[-56,60.5,-42,69.5,7.6],[-71,45.5,-61,56.5,8.4],[-38,31.5,-30,44.5,6.2],[-66.5,20.5,-51.5,33.5,8.4],[-41.5,7,-30.5,17,7.7],[-60.5,-4,-51.5,8,6.3],[-74,-17,-64,-7,7.3],[-48,-18.5,-36,-9.5,7.3],[-27.5,-10,-18.5,0,6.25],[-20,-28.5,-8,-19.5,7.7],[-60,-39.5,-46,-30.5,8.3],[-73,-63,-63,-51,7.9],[-43,-63,-31,-49,6.7],[-20,-70,-6,-60,8.2],[-14.5,-46.5,-5.5,-37.5,6.9],[2.5,-23,13.5,-13,7.6],[9.5,-51.5,20.5,-38.5,7.7],[19.5,-71,32.5,-61,6.5],[31,-40.5,43,-29.5,8.4],[56.5,-63,65.5,-51,6.8],[56.5,-34.5,71.5,-21.5,8],[40.5,-11,51.5,-3,8],[28.5,4,39.5,18,7.6],[55,9.5,69,18.5,8.5],[44,28.5,54,41.5,7.4],[19,52,33,62,7.5],[47,55.5,65,66.5,8.5],[-6.25,55.555,-1.35,56.445,1.16],[1.55,48.555,6.45,49.445,1.16],[4.555,25.55,5.445,30.45,1.16],[-8.45,24.555,-3.55,25.445,1.16],[-32.45,21.555,-27.55,22.445,1.16],[-48.445,13.55,-47.555,18.45,1.16],[-71.45,15.555,-66.55,16.445,1.16],[-67.45,39.555,-62.55,40.445,1.16],[-33.45,52.555,-28.55,53.445,1.16],[-52.445,48.55,-51.555,53.45,1.16],[-46.45,32.555,-41.55,33.445,1.16],[-36.445,-4.45,-35.555,0.45,1.16],[-69.45,-28.445,-64.55,-27.555,1.16],[-53.45,-49.445,-48.55,-48.555,1.16],[-33.45,-33.445,-28.55,-32.555,1.16],[-27.445,-24.45,-26.555,-19.55,1.16],[-28.445,-67.45,-27.555,-62.55,1.16],[-26.45,-43.445,-21.55,-42.555,1.16],[-13.445,2.55,-12.555,7.45,1.16],[-1.45,-33.445,3.45,-32.555,1.16],[10.55,-59.445,15.45,-58.555,1.16],[25.55,-24.445,30.45,-23.555,1.16],[43.555,-56.45,44.445,-51.55,1.16],[49.55,-38.445,54.45,-37.555,1.16],[67.555,-7.45,68.445,-2.55,1.16],[21.55,-7.445,26.45,-6.555,1.16],[45.55,18.555,50.45,19.445,1.16],[67.555,25.55,68.445,30.45,1.16],[18.55,36.555,23.45,37.445,1.16],[40.555,54.55,41.445,59.45,1.16],[65.55,52.555,70.45,53.445,1.16],[11.555,50.55,12.445,55.45,1.16],[-5.115,36.19,-2.885,37.81,2.24],[2.885,37.19,5.115,38.81,1.28],[-15.115,62.19,-12.885,63.81,1.28],[-53.115,37.19,-50.885,38.81,2.2],[-22.115,40.19,-19.885,41.81,1.28],[-23.115,16.19,-20.885,17.81,2.08],[-69.115,5.19,-66.885,6.81,1.28],[-48.115,-0.81,-45.885,0.81,1.28],[-32.115,-45.81,-29.885,-44.19,2.1],[-7.115,-11.81,-4.885,-10.19,1.28],[-34.115,-23.81,-31.885,-22.19,2.2],[-0.115,-57.81,2.115,-56.19,1.28],[-64.115,-44.81,-61.885,-43.19,1.28],[30.885,33.19,33.115,34.81,2.1],[15.885,-3.81,18.115,-2.19,2.22],[40.885,7.19,43.115,8.81,1.28],[45.885,-24.81,48.115,-23.19,1.28],[40.885,-66.81,43.115,-65.19,1.28],[33.885,-16.81,36.115,-15.19,2.19],[5.885,66.19,8.115,67.81,1.28],[51.885,47.19,54.115,48.81,2.32],[62.885,43.19,65.115,44.81,1.28],[-6.8,7.2,3.6,16,5.2],[-25.7,31.3,-24.3,32.7,12.8],[28.3,31.3,29.7,32.7,12.8],[-31.64,-7.64,-30.36,-6.36,13],[26.36,-34.64,27.64,-33.36,13],[-49.64,22.36,-48.36,23.64,13],[44.36,65.36,45.64,66.64,13],[-13.64,33.36,-12.36,34.64,13],[11.36,5.36,12.64,6.64,13],[-59.64,-64.64,-58.36,-63.36,13],[-5.385,49.695,-4.775,50.305,10.8],[5.695,43.695,6.305,44.305,9.2],[-7.505,33.695,-6.895,34.305,10.1],[8.795,24.695,9.405,25.305,12.9],[-14.305,18.695,-13.695,19.305,11.8],[9.695,61.695,10.305,62.305,8.3],[-21.305,54.695,-20.695,55.305,9.5],[-21.305,50.695,-20.695,51.305,12],[-33.305,27.695,-32.695,28.305,11.5],[35.695,37.695,36.305,38.305,9],[35.695,33.695,36.305,34.305,12],[63.695,50.695,64.305,51.305,14],[66.695,47.695,67.305,48.305,12],[-61.305,60.695,-60.695,61.305,9],[-6.305,-19.305,-5.695,-18.695,12],[-5.305,-23.305,-4.695,-22.695,8.1],[21.695,-14.305,22.305,-13.695,10],[25.695,-16.305,26.305,-15.695,8],[42.695,-23.305,43.305,-22.695,13],[44.695,-28.305,45.305,-27.695,10.6],[68.695,-47.305,69.305,-46.695,9.4],[-56.305,-49.305,-55.695,-48.695,9],[-60.305,-57.305,-59.695,-56.695,14],[-44.305,-27.305,-43.695,-26.695,13],[-40.305,-24.305,-39.695,-23.695,11],[-69.305,9.695,-68.695,10.305,11.6],[46.695,5.695,47.305,6.305,8.4],[26.695,21.695,27.305,22.305,9],[-17.305,-46.305,-16.695,-45.695,8],[7.695,-67.305,8.305,-66.695,13],[-36.305,67.695,-35.695,68.305,12]],"loot":[[1.1,55],[-1,35],[5,35],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[43,-1],[9,11],[1,-19],[-13,-18],[-23,-24],[-60,-23],[65,-20],[29,-37],[13,-61],[42,-51],[-49,-47],[-33,-69],[-8,-58],[-6,-27],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-53,55],[-21,63],[50,68],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-72,-65],[-45,-63],[1,-23],[0,-73],[5,12],[66,-1]]},{"blocks":[[-4.915,38.545,-4.145,39.455,7],[4.145,38.545,4.915,39.455,7],[-4.915,-31.455,-4.145,-30.545,7],[4.145,-31.455,4.915,-30.545,7],[-17.5,-20,-6.5,-10,26],[-20,-36.5,-8,-25.5,11],[-19.5,-59,-6.5,-45,14],[-22.5,-74.5,-11.5,-65.5,23],[-34.5,-31.5,-25.5,-12.5,20],[-58.5,-20.5,-47.5,-7.5,29],[-59,-36.5,-47,-27.5,23],[-59.5,-61.5,-48.5,-48.5,11],[-74,-32,-68,-14,17],[-75.5,-59.5,-68.5,-46.5,17],[-17.5,10,-6.5,20,29],[-20,25.5,-8,36.5,11],[-19.5,45,-6.5,59,29],[-22.5,65.5,-11.5,74.5,14],[-34.5,12.5,-25.5,31.5,14],[-35.5,45,-24.5,55,29],[-59,27.5,-47,36.5,29],[-59.5,48.5,-48.5,61.5,23],[-74,14,-68,32,20],[-75.5,46.5,-68.5,59.5,20],[6.5,-20,17.5,-10,11],[8,-36.5,20,-25.5,26],[6.5,-59,19.5,-45,14],[11.5,-74.5,22.5,-65.5,20],[25.5,-31.5,34.5,-12.5,23],[24.5,-55,35.5,-45,11],[47,-36.5,59,-27.5,20],[48.5,-61.5,59.5,-48.5,20],[68,-32,74,-14,20],[68.5,-59.5,75.5,-46.5,17],[6.5,10,17.5,20,14],[8,25.5,20,36.5,29],[6.5,45,19.5,59,20],[11.5,65.5,22.5,74.5,26],[25.5,12.5,34.5,31.5,11],[47.5,7.5,58.5,20.5,23],[47,27.5,59,36.5,11],[48.5,48.5,59.5,61.5,29],[68,14,74,32,17],[68.5,46.5,75.5,59.5,26],[-6.35,50.91,-2.25,53.09,2.77],[2.25,43.91,6.35,46.09,2.77],[3.95,21.91,8.05,24.09,2.77],[-9.05,6.91,-4.95,9.09,2.77],[20.95,35.91,25.05,38.09,2.77],[-33.05,37.91,-28.95,40.09,2.77],[35.95,56.91,40.05,59.09,2.77],[-41.05,61.91,-36.95,64.09,2.77],[-47.05,17.91,-42.95,20.09,2.77],[54.95,2.91,59.05,5.09,2.77],[-55.05,-4.09,-50.95,-1.91,2.77],[26.95,-8.09,31.05,-5.91,2.77],[-25.05,-13.09,-20.95,-10.91,2.77],[12.95,-42.09,17.05,-39.91,2.77],[-5.05,-61.09,-0.95,-58.91,2.77],[-42.05,-26.09,-37.95,-23.91,2.77],[41.95,-60.09,46.05,-57.91,2.77],[63.95,-12.09,68.05,-9.91,2.77],[-66.05,-55.09,-61.95,-52.91,2.77],[23.95,-69.09,28.05,-66.91,2.77],[-54.05,70.91,-49.95,73.09,2.77],[2.095,55.34,5.545,56.66,1.82],[-3.3,45.34,-1.72,46.66,1.12],[-6.79,24.34,-5.21,25.66,1.12],[2.14,14.34,3.72,15.66,1.82],[6.875,3.34,10.325,4.66,1.12],[-15.79,-3.66,-14.21,-2.34,1.12],[21.21,5.34,22.79,6.66,1.82],[-24.79,15.34,-23.21,16.66,1.12],[-24.725,34.34,-21.275,35.66,1.12],[25.21,59.34,26.79,60.66,1.82],[-30.79,59.34,-29.21,60.66,1.12],[41.21,37.34,42.79,38.66,1.12],[57.275,40.34,60.725,41.66,1.82],[-63.79,35.34,-62.21,36.66,1.12],[-66.79,4.34,-65.21,5.66,1.12],[67.21,64.34,68.79,65.66,1.82],[15.275,61.34,18.725,62.66,1.12],[-4.79,68.34,-3.21,69.66,1.12],[48.21,68.34,49.79,69.66,1.82],[36.21,0.34,37.79,1.66,1.12],[2.275,-10.66,5.725,-9.34,1.12],[2.21,-22.66,3.79,-21.34,1.82],[-6.79,-24.66,-5.21,-23.34,1.12],[10.21,-40.66,11.79,-39.34,1.12],[-19.725,-63.66,-16.275,-62.34,1.82],[-38.79,-52.66,-37.21,-51.34,1.12],[-46.79,-64.66,-45.21,-63.34,1.12],[7.21,-69.66,8.79,-68.34,1.82],[48.275,-69.66,51.725,-68.34,1.12],[42.21,-31.66,43.79,-30.34,1.12],[60.21,-21.66,61.79,-20.34,1.82],[-43.79,-14.66,-42.21,-13.34,1.12],[-55.725,-41.66,-52.275,-40.34,1.12],[70.21,-37.66,71.79,-36.34,1.82],[-20.79,-39.66,-19.21,-38.34,1.12],[19.21,-17.66,20.79,-16.34,1.12]],"loot":[[1.1,55],[-2,36],[8,41],[-12,62],[-42,46],[-41,54],[-56,39],[-62,-4],[-46,10],[-33,4],[21,46],[38,24],[62,52],[65,20],[47,-5],[12,7],[4,-16],[-4,-19],[-22,-24],[-62,-23],[65,-21],[30,-37],[15,-61],[42,-51],[-45,-48],[-33,-69],[-6,-64],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-43,50],[-23,64],[55,65],[29,36],[-65,15],[-19,12],[37,-7],[-62,-27],[52,-23],[23,-54],[70,-66],[-69,-62],[-38,-55],[0,-17],[0,-73],[1,18],[66,-1]]},{"blocks":[[-17,40.5,-7,51.5,7],[-22.5,62,-9.5,70,7],[-36,36,-24,46,11],[-47.5,56.5,-36.5,65.5,7],[-68,45,-54,57,8],[-71.5,24.5,-62.5,35.5,7],[-52,11.5,-40,24.5,7],[-24.5,10,-15.5,20,7],[-40,-9.5,-26,-0.5,11],[-70.5,-9,-59.5,1,8],[-15.5,-26.5,-6.5,-13.5,7],[-49.5,-35.5,-38.5,-22.5,7],[-71.5,-58,-62.5,-44,7],[-36.5,-62,-23.5,-50,11],[-16.5,-70,-5.5,-60,7],[-13.5,-48.5,-4.5,-39.5,7],[7,43.5,17,54.5,7],[9.5,65,22.5,73,7],[24,33,36,43,11],[36.5,59.5,47.5,68.5,7],[54,48,68,60,8],[62.5,21.5,71.5,32.5,7],[40,8.5,52,21.5,7],[15.5,7,24.5,17,7],[26,-12.5,40,-3.5,11],[59.5,-12,70.5,-2,8],[6.5,-29.5,15.5,-16.5,7],[38.5,-38.5,49.5,-25.5,7],[62.5,-61,71.5,-47,7],[23.5,-65,36.5,-53,11],[5.5,-73,16.5,-63,7],[4.5,-51.5,13.5,-42.5,7],[-5.2,12.6,1.6,19.4,22],[-5.55,50.3,-2.45,51.7,1.23],[3.4,43.15,6,44.85,1.23],[-9,27.2,-3,28.8,1.23],[10,30,12,36,1.23],[-0.5,-12,4.5,-10,1.23],[-17,-6,-15,0,1.23],[11,0.5,13,5.5,1.23],[-2,-39,2,-37,1.23],[42.469,25.8655,44.219,27.6155,2.9],[40.4565,-54.8444,42.2065,-53.0944,1.62],[-17.0938,26.2991,-15.3438,28.0491,1.62],[-40.6711,-41.8534,-38.9211,-40.1034,1.62],[66.1404,11.1263,70.1404,12.6463,1.38],[48.5466,51.1207,50.2966,52.8707,1.62],[-50.8084,39.6692,-46.8084,41.1892,1.38],[70.6599,-66.2546,72.4099,-64.5046,1.62],[62.6326,-40.9914,66.6326,-39.4714,1.38],[42.3372,30.2758,44.0872,32.0258,1.62],[-74.3621,-73.9288,-70.3621,-72.4088,1.38],[-16.6481,-31.7638,-14.8981,-30.0138,2.9],[-13.6378,-53.938,-11.8878,-52.188,1.62],[72.8731,-16.748,74.6231,-14.998,1.62],[64.1272,66.9804,68.1272,68.5004,1.38],[-52.6101,-13.3235,-50.8601,-11.5735,1.62],[48.7233,26.4828,52.7233,28.0028,1.38],[-65.0873,-37.7928,-61.0873,-36.2728,1.38],[-71.9774,-66.1072,-70.2274,-64.3572,1.62],[41.3274,43.3265,45.3274,44.8465,1.38],[73.0685,11.245,74.8185,12.995,1.62],[51.0402,41.904,55.0402,43.424,1.38],[53.4066,2.1008,57.4066,3.6208,1.38],[-74.8671,57.4066,-73.1171,59.1566,2.9],[-74.5171,-16.3576,-70.5171,-14.8376,1.38],[-22.9004,-34.4548,-21.1504,-32.7048,1.62],[-52.9179,-42.5607,-48.9179,-41.0407,1.38],[0.1982,-19.4415,1.9482,-17.6915,1.62],[-65.7203,-20.0289,-61.7203,-18.5089,1.38],[-30.0715,61.1718,-28.3215,62.9218,1.62],[-25.5426,-41.9645,-23.7926,-40.2145,1.62],[-47.8302,71.131,-43.8302,72.651,1.38],[-3.2196,-74.2986,0.7804,-72.7786,1.38],[-48.4893,-54.2721,-44.4893,-52.7521,1.38],[17.1527,35.3394,18.9027,37.0894,1.62],[-69.9478,-31.4209,-65.9478,-29.9009,1.38],[15.6646,-0.5886,19.6646,0.9314,1.38],[68.5065,2.1794,70.2565,3.9294,1.62],[-59.1061,33.7077,-57.3561,35.4577,1.62],[33.6964,-43.1939,37.6964,-41.6739,1.38],[24.2632,-42.4421,26.0132,-40.6921,2.9],[-41.3591,-61.8281,-39.6091,-60.0781,1.62],[54.1924,72.2919,55.9424,74.0419,1.62],[51.4649,-71.4386,55.4649,-69.9186,1.38],[67.2184,72.4392,71.2184,73.9592,1.38],[-22.6528,-16.8587,-20.9028,-15.1087,1.62],[-56.5184,12.7417,-54.7684,14.4917,1.62],[52.9729,-34.7248,56.9729,-33.2048,1.38],[-56.6054,-5.1026,-52.6054,-3.5826,1.38],[43.225,3.6892,44.975,5.4392,1.62],[-41.1412,48.3716,-39.3912,50.1216,1.62],[28.8624,-0.126,30.6124,1.624,1.62],[7.0627,24.7445,11.0627,26.2645,1.38],[-73.1672,63.421,-71.4172,65.171,1.62],[-5.915,43.685,-5.285,44.315,0.24],[5.485,38.685,6.115,39.315,0.24],[-6.315,18.685,-5.685,19.315,0.24],[4.185,22.685,4.815,23.315,0.24],[-11.315,4.685,-10.685,5.315,0.24],[9.685,-6.315,10.315,-5.685,0.24],[40.7713,-75.6729,41.4013,-75.0429,0.24],[52.8181,64.5297,53.4481,65.1597,0.24],[-61.7935,74.1769,-61.1635,74.8069,0.24],[36.3471,-19.918,36.9771,-19.288,0.24],[-25.9193,72.8935,-25.2893,73.5235,0.24],[70.2415,-69.6388,70.8715,-69.0088,0.24],[74.3206,4.6818,74.9506,5.3118,0.24],[-55.5457,-62.7946,-54.9157,-62.1646,0.24],[-68.8294,70.7643,-68.1994,71.3943,0.24],[60.3393,-43.958,60.9693,-43.328,0.24],[24.573,55.9277,25.203,56.5577,0.24],[22.5044,76.5021,23.1344,77.1321,0.24],[28.5691,-18.0593,29.1991,-17.4293,0.24],[-50.4597,-70.7348,-49.8297,-70.1048,0.24],[-24.1753,55.4873,-23.5453,56.1173,0.24],[35.1201,-50.3807,35.7501,-49.7507,0.24],[-36.3927,14.312,-35.7627,14.942,0.24],[-20.7078,-10.922,-20.0778,-10.292,0.24],[-32.5336,-23.1007,-31.9036,-22.4707,0.24],[-59.2492,-63.1947,-58.6192,-62.5647,0.24],[-69.8939,-36.8382,-69.2639,-36.2082,0.24],[-29.8455,72.7071,-29.2155,73.3371,0.24],[-61.0914,18.3179,-60.4614,18.9479,0.24],[44.8313,-11.0422,45.4613,-10.4122,0.24],[-33.8357,-66.5339,-33.2057,-65.9039,0.24],[-75.4892,-8.3009,-74.8592,-7.6709,0.24],[57.5765,9.7552,58.2065,10.3852,0.24],[-39.684,77.1645,-39.054,77.7945,0.24],[-45.6657,7.1838,-45.0357,7.8138,0.24],[11.2466,-59.9514,11.8766,-59.3214,0.24],[-47.1612,-12.2651,-46.5312,-11.6351,0.24],[-77.0823,47.3045,-76.4523,47.9345,0.24],[-17.9074,-55.3535,-17.2774,-54.7235,0.24],[-24.3716,31.6752,-23.7416,32.3052,0.24],[77.4726,-59.3592,78.1026,-58.7292,0.24],[-9.0722,-74.2821,-8.4422,-73.6521,0.24],[72.1254,-74.1711,72.7554,-73.5411,0.24],[36.3793,52.0847,37.0093,52.7147,0.24],[-43.4847,2.0283,-42.8547,2.6583,0.24],[63.0104,-77.7329,63.6404,-77.1029,0.24],[40.6225,76.0218,41.2525,76.6518,0.24],[58.6456,39.0078,59.2756,39.6378,0.24],[-51.2598,54.0348,-50.6298,54.6648,0.24],[65.9554,-34.3398,66.5854,-33.7098,0.24],[29.862,27.8721,30.492,28.5021,0.24],[-57.3505,24.7753,-56.7205,25.4053,0.24],[74.0563,-70.1386,74.6863,-69.5086,0.24],[-43.5035,-1.7048,-42.8735,-1.0748,0.24],[-57.6221,-16.1194,-56.9921,-15.4894,0.24],[-17.1172,-35.0855,-16.4872,-34.4555,0.24],[-32.8896,-78.1658,-32.2596,-77.5358,0.24],[52.9895,-18.8577,53.6195,-18.2277,0.24]],"spawn":[[0,60],[0.25,34],[-50,57],[-25,66],[34,66],[22,34],[-66,22],[-22,8],[38,20],[-64,-23],[47,-16],[16,-47],[60,-58],[-70,-62],[-39,-55],[3,-28],[1,-71],[24,-6],[66,5]],"loot":[[1.2,55],[-1,39],[5,48],[-12,54],[-22,38],[-41,52],[-55,37],[-66,3],[-49,9],[-33,18],[22,43],[35,31],[61,46],[68,17],[47,-5],[12,14],[10,-14],[-13,-11],[-25,-22],[-60,-23],[66,-21],[26,-37],[14,-59],[41,-51],[-48,-48],[-33,-69],[-5,-58],[-4,-29],[25,69],[-39,70]]},{"blocks":[[-28.5,27,-9.5,51,10.855],[-72.5,44.5,-49.5,65.5,12.235],[-72,-22,-48,0,12.58],[-35,-52,-15,-28,11.2],[-68,-69,-50,-49,10.51],[9.5,31,28.5,55,10.855],[49.5,48.5,72.5,69.5,12.235],[48,-18,72,4,12.58],[15,-48,35,-24,11.2],[50,-65,68,-45,10.51],[1,-26,7,-20,24],[-71,18,-65,24,24],[-2.265,9.8,0.945,22.2,2.78],[32.395,-1.2,35.605,11.2,2.78],[-37.605,-12.2,-34.395,0.2,2.78],[-45.605,41.8,-42.395,54.2,2.78],[42.395,-48.2,45.605,-35.8,2.78],[-23.605,-72.2,-20.395,-59.8,2.78],[-23.5,-3.5,-16.5,3.5,7],[-23.5,6.5,-16.5,13.5,7],[-68.5,-35.5,-61.5,-28.5,9],[63.5,-37.5,70.5,-30.5,9],[22.5,-17.5,29.5,-10.5,6],[22.5,-6.5,29.5,0.5,6],[19.5,62.5,26.5,69.5,5],[-23.5,61.5,-16.5,68.5,6],[2.5,-63.5,9.5,-56.5,8],[-8.5,-63.5,-1.5,-56.5,8],[-7,49.125,-2.8,50.875,1.68],[2.6,41.125,6.8,42.875,1.68],[-7.8,29.125,-3.6,30.875,3.36],[4.7,24.125,8.9,25.875,3.36],[-16.1,19.125,-11.9,20.875,1.68],[10.9,11.125,15.1,12.875,1.68],[5.9,-11.875,10.1,-10.125,1.68],[-7.1,-16.875,-2.9,-15.125,3.36],[-9.1,-29.875,-4.9,-28.125,1.68],[1.9,-36.875,6.1,-35.125,3.36],[29.3179,16.0374,33.5179,17.7874,1.68],[-52.577,-30.2199,-48.377,-28.4699,1.68],[23.9687,-71.4654,28.1687,-69.7154,3.36],[15.2222,-73.4686,19.4222,-71.7186,3.36],[-33.7918,-63.6348,-29.5918,-61.8848,1.68],[65.5199,9.7776,70.1199,10.8276,1.21],[-11.8702,-8.9663,-7.6702,-7.2163,1.68],[-17.9276,54.9702,-13.7276,56.7202,1.68],[-7.4471,-72.0988,-2.8471,-71.0488,1.21],[-64.1007,36.9742,-59.9007,38.7242,3.36],[-26.7221,-19.4857,-22.5221,-17.7357,1.68],[58.6975,25.6327,62.8975,27.3827,1.68],[-45.1161,-45.148,-40.5161,-44.098,1.21],[58.7568,-25.5311,63.3568,-24.4811,1.21],[-38.8304,51.3078,-34.2304,52.3578,1.21],[47.6336,29.1812,51.8336,30.9312,1.68],[61.2771,16.1472,65.4771,17.8972,1.68],[39.2749,57.7851,43.8749,58.8351,1.21],[-32.5019,6.51,-28.3019,8.26,3.36],[48.7615,23.4004,52.9615,25.1504,1.68],[68.8998,-72.2896,73.4998,-71.2396,1.21],[-15.5122,-69.5007,-11.3122,-67.7507,1.68],[10.9422,2.9598,15.5422,4.0098,1.21],[-41.787,65.2869,-37.587,67.0369,3.36],[49.6122,42.3556,54.2122,43.4056,1.21],[-36.1383,41.3685,-31.9383,43.1185,3.36],[30.0289,58.7792,34.2289,60.5292,1.68],[-1.4721,-31.789,2.7279,-30.039,1.68],[39.3719,70.5372,43.9719,71.5872,1.21],[-67.846,4.6875,-63.646,6.4375,1.68],[10.9625,68.7916,15.1625,70.5416,1.68],[43.3244,-71.7903,47.5244,-70.0403,1.68],[-19.1467,-20.6474,-14.5467,-19.5974,1.21],[47.4726,-30.0751,51.6726,-28.3251,3.36],[-40.5633,33.4045,-35.9633,34.4545,1.21],[43.8107,17.3161,48.0107,19.0661,1.68],[-40.2331,16.8219,-36.0331,18.5719,3.36],[7.5483,16.699,11.7483,18.449,1.68],[25.8157,-64.6422,30.4157,-63.5922,1.21],[37.2929,-12.1629,41.4929,-10.4129,1.68],[59.1702,31.6817,63.3702,33.4317,1.68],[44.6963,35.7321,49.2963,36.7821,1.21],[67.7854,33.2507,71.9854,35.0007,1.68],[-44.9492,-33.8758,-40.3492,-32.8258,1.21],[-41.7469,5.032,-37.5469,6.782,3.36],[39.7212,-65.7612,43.9212,-64.0112,1.68],[41.2931,40.7025,45.4931,42.4525,1.68],[38.9032,4.4568,43.1032,6.2068,1.68],[-60.2452,8.3291,-56.0452,10.0791,1.68],[-51.6028,5.7022,-47.0028,6.7522,1.21],[-73.0312,28.6427,-68.8312,30.3927,1.68],[40.0503,25.9844,44.2503,27.7344,1.68],[-10.2385,72.1223,-6.0385,73.8723,1.68],[13.4237,-18.2311,17.6237,-16.4811,1.68],[-58.2577,24.4899,-53.6577,25.5399,1.21],[-9.58,-53.28,-9.02,-52.72,14],[-40.58,-53.28,-40.02,-52.72,14],[-71.58,-53.28,-71.02,-52.72,14],[-9.58,52.72,-9.02,53.28,14],[9.02,-53.28,9.58,-52.72,14],[40.02,-53.28,40.58,-52.72,14],[71.02,-53.28,71.58,-52.72,14],[40.02,52.72,40.58,53.28,14]],"spawn":[[0,60],[0.25,34],[-47,57],[-23,71],[37,67],[22,29],[-63,22],[-26,9],[38,20],[-64,-24],[46,-16],[17,-50],[70,-57],[-70,-62],[-36,-54],[3,-28],[0,-73],[20,-6],[67,6]],"loot":[[1.2,55],[-1,39],[7,47],[-12,53],[-31,38],[-40,54],[-56,36],[-66,2],[-48,12],[-33,18],[31,43],[34,33],[61,46],[68,17],[46,-5],[13,15],[9,-16],[-12,-15],[-25,-22],[-60,-24],[66,-21],[37,-38],[12,-60],[41,-51],[-48,-48],[-33,-69],[-11,-60],[-3,-28],[23,72],[-39,70]]},{"blocks":[[-28.5,17.5,-11.5,34.5,7],[11.5,17.5,28.5,34.5,8],[-27.5,-27,-12.5,-5,6],[10,-25.5,26,-10.5,6],[-56,-3.5,-42,13.5,5],[-59.5,42,-42.5,56,5],[18,52.5,30,69.5,5],[-33,53.5,-19,68.5,5],[56,31,70,49,6],[56,-14.5,70,0.5,5],[53,-58,69,-42,6],[-69.5,-57.5,-54.5,-38.5,6],[9,-67,29,-51,8],[-29,-69,-15,-57,6],[-48,-40.5,-36,-27.5,5],[-10.5,15.5,-7.5,18.5,26],[-7.5,-25.5,-4.5,-22.5,19],[3.5,-52.5,6.5,-49.5,27],[-8.1,24.4,-6.78,27.6,6.85],[6.78,24.4,8.1,27.6,6.85],[-8.1,-18.6,-6.78,-15.4,6.1],[6.78,-18.6,8.1,-15.4,6.1],[44.14,-73,47.86,-59,4.18],[44.14,-57,47.86,-43,4.18],[44.14,-41,47.86,-27,4.18],[44.14,-6,47.86,8,4.18],[44.14,11,47.86,25,4.18],[44.14,34,47.86,48,4.18],[44.14,50,47.86,64,4.18],[-1.86,-56,1.86,-42,4.18],[-1.86,-73,1.86,-59,4.18],[-6.35,41.5,-3.11,48.5,2.72],[3.395,33.5,7.445,41.5,3.4],[4.785,53.5,7.215,60.5,2.04],[-6.62,5.5,-3.38,12.5,2.72],[4.785,-8,7.215,-2,2.04],[-15.62,36.5,-12.38,43.5,2.72],[11.38,45.5,14.62,52.5,2.72],[-40.215,25.5,-37.785,32.5,2.04],[31.785,-14.5,34.215,-7.5,2.04],[35.785,47.5,38.215,54.5,2.04],[-37.62,-15.5,-34.38,-8.5,2.72],[-67.62,12.5,-64.38,19.5,2.72],[61.38,10.5,64.62,17.5,2.72],[-8.215,-37.5,-5.785,-30.5,2.04],[-43.215,-64.5,-40.785,-57.5,2.04],[66.8,-74.5,69.2,-67.5,1.12],[-63.2,-21.5,-60.8,-14.5,2.52],[-48.2,18.5,-45.8,25.5,2.52],[29.5,-0.2,36.5,2.2,2.9],[-29.2,-45.5,-26.8,-38.5,2.52],[-69.5,25.8,-62.5,28.2,2.9],[-68.5,-2.2,-61.5,0.2,1.42],[-57.2,24.5,-54.8,31.5,2.52],[68.8,54.5,71.2,61.5,2.52],[-69.2,54.5,-66.8,61.5,1.12],[35.8,-29.5,38.2,-22.5,1.12],[-72.2,38.5,-69.8,45.5,2.52],[68.5,-33.2,75.5,-30.8,2.9],[12.5,-0.2,19.5,2.2,2.9],[20.5,42.8,27.5,45.2,2.9],[19.8,-41.5,22.2,-34.5,1.12],[58.8,63.5,61.2,70.5,2.52],[-10.2,-68.5,-7.8,-61.5,2.52],[-16.2,-51.5,-13.8,-44.5,1.12],[36.5,68.8,43.5,71.2,1.42],[-71.5,-70.2,-64.5,-67.8,2.9],[56.5,22.8,63.5,25.2,2.9],[6.5,-35.2,13.5,-32.8,2.9],[27.8,-38.5,30.2,-31.5,1.12],[-36.2,7.5,-33.8,14.5,1.12],[69.8,7.5,72.2,14.5,1.12],[55.5,-33.2,62.5,-30.8,1.42],[-41.2,61.5,-38.8,68.5,1.12],[55.5,55.8,62.5,58.2,1.42],[-22.2,1.5,-19.8,8.5,2.52],[-55.5,-19.2,-48.5,-16.8,2.9],[-7.12,37.61,-6.34,38.39,18],[7.41,45.61,8.19,46.39,16],[-7.84,52.61,-7.06,53.39,17],[8.41,34.61,9.19,35.39,23],[-7.39,3.61,-6.61,4.39,17],[6.61,11.61,7.39,12.39,15],[-6.39,-8.39,-5.61,-7.61,22],[5.61,-24.39,6.39,-23.61,17],[19.2508,-48.2215,20.0308,-47.4415,10.9344],[15.215,73.2834,15.995,74.0634,13.9976],[19.4523,38.8546,20.2323,39.6346,19.1973],[51.4329,-62.1616,52.2129,-61.3816,11.7465],[-57.8715,58.7977,-57.0915,59.5777,13.0125],[-38.1421,-0.7125,-37.3621,0.0675,14.071],[32.8028,20.443,33.5828,21.223,19.6985],[-21.5301,48.61,-20.7501,49.39,20.0282],[-73.558,-34.7636,-72.778,-33.9836,9.7059],[-48.2696,37.6623,-47.4896,38.4423,10.9278],[51.2031,-25.8812,51.9831,-25.1012,13.0728],[-16.6511,-0.7352,-15.8711,0.0448,20.4852],[-73.8915,59.3024,-73.1115,60.0824,20.6617],[-39.9764,71.2894,-39.1964,72.0694,22.1298],[-68.9878,-24.4438,-68.2078,-23.6638,13.8612],[-33.0026,-19.5735,-32.2226,-18.7935,9.7087],[15.0205,-45.5367,15.8005,-44.7567,22.4788],[-22.9851,44.3538,-22.2051,45.1338,21.573],[72.3003,-43.7464,73.0803,-42.9664,16.869],[59.5659,-21.3969,60.3459,-20.6169,19.5136],[-44.1353,73.1415,-43.3553,73.9215,15.3858],[-55.4334,-64.9774,-54.6534,-64.1974,18.8084],[-74.0189,18.4222,-73.2389,19.2022,13.7635],[52.5922,70.714,53.3722,71.494,15.4801],[-15.2161,-33.3185,-14.4361,-32.5385,22.5393],[68.2651,-63.4803,69.0451,-62.7003,15.2634],[-32.9453,43.4538,-32.1653,44.2338,9.6965],[-46.1785,-68.4746,-45.3985,-67.6946,20.9256],[-72.6494,-64.6657,-71.8694,-63.8857,17.7306],[-59.2241,-25.3227,-58.4441,-24.5427,21.2913],[-39.2464,40.5014,-38.4664,41.2814,12.4902],[73.7624,-71.2741,74.5424,-70.4941,11.4565],[56.0402,-27.8904,56.8202,-27.1104,11.3757],[74.3644,-3.9187,75.1444,-3.1387,10.6221],[-41.1869,-24.3577,-40.4069,-23.5777,22.9877],[-35.6288,-59.0811,-34.8488,-58.3011,14.0126],[31.1666,-27.8314,31.9466,-27.0514,19.9607],[22.6544,7.4647,23.4344,8.2447,17.3307],[-71.2372,-29.3527,-70.4572,-28.5727,13.5486],[-33.2619,-28.0496,-32.4819,-27.2696,13.6728],[28.5597,-42.9528,29.3397,-42.1728,15.7259],[-60.9224,-68.9703,-60.1424,-68.1903,13.3531],[-27.7243,42.3717,-26.9443,43.1517,20.3363],[-38.0751,-73.7095,-37.2951,-72.9295,13.1513],[31.6742,-47.3855,32.4542,-46.6055,20.3148],[-49.6175,33.0187,-48.8375,33.7987,20.7222],[-42.9516,16.7582,-42.1716,17.5382,21.6148],[-22.7934,-35.0146,-22.0134,-34.2346,22.0079],[53.0527,11.4764,53.8327,12.2564,10.3404],[-47.0795,-60.4881,-46.2995,-59.7081,18.9261],[-27.3103,-49.8846,-26.5303,-49.1046,20.0632],[-57.5169,18.07,-56.7369,18.85,21.3069],[-45.9831,65.8523,-45.2031,66.6323,19.2013],[11.4928,63.1667,12.2728,63.9467,20.3711],[39.5121,-15.9155,40.2921,-15.1355,21.9018],[33.6545,-64.8721,34.4345,-64.0921,15.8926],[-19.8047,-53.0178,-19.0247,-52.2378,19.1885],[-16.2453,68.8597,-15.4653,69.6397,18.7584],[74.163,61.5679,74.943,62.3479,18.4171],[-33.0058,-74.4853,-32.2258,-73.7053,14.1881],[33.1145,9.9362,33.8945,10.7162,16.187],[-56.1454,-31.1387,-55.3654,-30.3587,11.9605],[-59.9238,65.2601,-59.1438,66.0401,14.28],[-8.6132,-57.4056,-7.8332,-56.6256,10.2915],[-75.3232,-3.1027,-74.5432,-2.3227,16.6582]],"spawn":[[0,60],[0.25,34],[-47,58],[-23,71],[37,67],[21,37],[-66,22],[-24,10],[38,20],[-64,-24],[47,-16],[16,-48],[64,-60],[-70,-62],[-36,-54],[3,-28],[1,-75],[25,-6],[66,5]],"loot":[[1.2,55],[-1,39],[9,48],[-13,52],[-24,37],[-40,53],[-56,36],[-66,2],[-49,16],[-33,18],[23,41],[34,33],[61,51],[68,17],[50,-5],[12,14],[8,-13],[-10,-14],[-30,-22],[-59,-22],[66,-21],[26,-37],[7,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[23,72],[-37,71]]},{"blocks":[[-9.93,-7.93,-7.07,-5.07,7],[-9.93,9.07,-7.07,11.93,7],[7.07,-7.93,9.93,-5.07,7],[7.07,9.07,9.93,11.93,7],[-25,30.5,-13,43.5,11.68],[14.5,18.5,27.5,29.5,7.87],[28,57,46,67,4.06],[-47.5,40.5,-36.5,53.5,7.87],[49,35,65,45,11.68],[56,3,68,15,7.87],[-66,10,-54,26,7.87],[-45,-0.5,-35,12.5,4.06],[-26.5,-28,-15.5,-18,7.87],[9.5,-42.5,20.5,-29.5,11.68],[-57,-31.5,-41,-20.5,7.87],[33,-48.5,47,-37.5,4.06],[-25.5,-63,-12.5,-51,7.87],[46,-69,62,-57,7.87],[-74.5,55,-63.5,65,4.06],[24.2,35.2,29.8,40.8,15],[-60.8,-48.8,-55.2,-43.2,15],[66.2,-24.8,71.8,-19.2,15],[-10.605,41.22,-7.395,50.78,3.09],[8.395,40.22,11.605,49.78,3.09],[69.395,60.22,72.605,69.78,3.09],[-69.605,-15.78,-66.395,-6.22,3.09],[30.395,-27.78,33.605,-18.22,3.09],[-11.605,-44.78,-8.395,-35.22,3.09],[-12.95,21.94,-5.05,26.06,3.35],[5.05,28.94,12.95,33.06,3.35],[17.05,6.94,24.95,11.06,3.35],[-27.95,5.94,-20.05,10.06,3.35],[28.05,44.94,35.95,49.06,3.35],[-44.95,21.94,-37.05,26.06,3.35],[39.05,1.94,46.95,6.06,3.35],[56.05,-10.06,63.95,-5.94,3.35],[-46.95,-41.06,-39.05,-36.94,3.35],[14.05,-19.06,21.95,-14.94,3.35],[-21.95,-42.06,-14.05,-37.94,3.35],[2.05,-58.06,9.95,-53.94,3.35],[-6.95,-66.06,0.95,-61.94,3.35],[-65.95,32.94,-58.05,37.06,3.35],[-16.6,6.4,-11.4,11.6,11],[-16.6,-1.6,-11.4,3.6,9],[10.4,-13.6,15.6,-8.4,8],[39.4,28.4,44.6,33.6,7],[-39.6,-11.6,-34.4,-6.4,13],[-47.6,-11.6,-42.4,-6.4,9],[56.4,-36.6,61.6,-31.4,12],[53.4,63.4,58.6,68.6,7],[-69.6,0.4,-64.4,5.6,8],[8.315,25.65,9.685,28.35,5.14],[-10.185,-31.35,-8.815,-28.65,5.14],[-42.185,54.65,-40.815,57.35,5.14],[-19.185,54.65,-17.815,57.35,5.14],[30.815,-11.35,32.185,-8.65,5.14],[-6.985,52.44,-1.735,53.56,1.15],[1.875,47.44,7.125,48.56,1.15],[-5.66,34.875,-4.54,40.125,1.15],[2.425,21.44,7.675,22.56,1.15],[-7.725,16.44,-2.475,17.56,1.15],[5.14,-6.125,6.26,-0.875,1.15],[-9.025,-14.56,-3.775,-13.44,1.15],[-0.255,-20.56,4.995,-19.44,1.15],[-4.56,-29.625,-3.44,-24.375,1.15],[-21.625,50.44,-16.375,51.56,1.15],[49.7153,18.7446,50.8353,23.9946,2.26],[-71.5676,-64.1278,-66.3176,-63.0078,1.16],[28.2978,-72.7733,33.5478,-71.6533,2.26],[-57.1811,43.9128,-56.0611,49.1628,1.16],[-28.4617,0.6687,-23.2117,1.7887,1.16],[69.4889,-13.6407,70.6089,-8.3907,2.26],[4.8929,-67.5725,10.1429,-66.4525,2.26],[34.347,2.9606,35.467,8.2106,1.16],[64.4901,55.1606,65.6101,60.4106,2.26],[-69.1511,-39.2783,-68.0311,-34.0283,1.16],[42.226,-6.5319,47.476,-5.4119,1.16],[-12.1104,55.9623,-10.9904,61.2123,1.16],[68.4541,-43.9132,73.7041,-42.7932,1.16],[40.9088,37.3178,42.0288,42.5678,2.26],[70.5293,-5.0513,75.7793,-3.9313,2.26],[72.6761,46.1042,73.7961,51.3542,1.16],[68.9162,-67.3875,74.1662,-66.2675,1.16],[-21.7977,-12.1161,-16.5477,-10.9961,2.26],[-31.2997,-70.9201,-26.0497,-69.8001,2.26],[72.1236,21.4479,73.2436,26.6979,1.16],[46.3452,-11.8775,51.5952,-10.7575,1.16],[51.0922,-49.9579,56.3422,-48.8379,1.16],[25.2585,-15.7941,26.3785,-10.5441,1.16],[-9.2246,64.6167,-3.9746,65.7367,1.16],[-11.3137,70.5971,-10.1937,75.8471,2.26],[-54.4957,65.3097,-49.2457,66.4297,1.16],[14.5765,-60.4693,15.6965,-55.2193,2.26],[65.8474,-48.455,71.0974,-47.335,1.16],[45.47,-21.2368,50.72,-20.1168,2.26],[48.4791,-31.7834,49.5991,-26.5334,1.16],[30.3972,-68.2974,35.6472,-67.1774,1.16],[70.9306,-37.4577,72.0506,-32.2077,2.26],[-71.0081,-69.5901,-65.7581,-68.4701,1.16],[31.1751,70.2271,36.4251,71.3471,2.26],[-36.4501,-50.8415,-31.2001,-49.7215,1.16],[20.4438,60.6413,21.5638,65.8913,2.26],[22.9114,-51.0029,28.1614,-49.8829,1.16],[33.7182,18.8822,34.8382,24.1322,1.16],[18.4097,-5.1485,23.6597,-4.0285,2.26],[-71.9188,43.7648,-70.7988,49.0148,2.26],[37.3958,-58.6898,38.5158,-53.4398,1.16],[-50.01,28.4696,-48.89,33.7196,1.16]],"spawn":[[0,60],[0.25,34],[-48,56],[-22,67],[38,69],[22,34],[-68,23],[-23,12],[38,20],[-64,-23],[47,-16],[16,-47],[64,-56],[-69,-61],[-36,-54],[3,-28],[0,-73],[25,-7],[70,6]],"loot":[[1.2,55],[-1,39],[9,52],[-13,52],[-27,36],[-39,56],[-56,36],[-66,-2],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[48,-3],[12,14],[9,-16],[-12,-15],[-29,-22],[-60,-23],[64,-20],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-1,-29],[24,68],[-39,70]]}];
 ;
 // Shared by the match server, local team simulator and personal results.
@@ -5515,6 +5932,21 @@ function matchBoard(g){
 
 // Shared online and offline Son Çember simulation. Coordinates in metres, timers in seconds.
 // Only the immutable collision layout and a derived navigation cache are shared.
+// Both prediction and authoritative simulation use the same ballistic arc.
+// Wall collision stays horizontal. A jump never teleports a player through cover.
+function jump12(u){
+ if(u.lift||u.jumpLock>0||u.med>0||!u.hp)return false
+ u.duck=false;u.lift=.001;u.vertical=5.22;u.jumpLock=.91
+ return true
+}
+function airStep12(u,dt){
+ if(u.jumpLock>0)u.jumpLock=Math.max(0,u.jumpLock-dt)
+ if(!u.lift)return false
+ u.lift+=(u.vertical-7.8*dt)*dt
+ u.vertical-=15.6*dt
+ if(u.lift<=0){u.lift=u.vertical=0;return true}
+ return false
+}
 function seedGame(map,n,now,team=false,flag=false,legacyTeam=false){return battleSim.seed(map,n,now,team,flag,legacyTeam)}
 function advanceGame(game,inputs,now){return battleSim.advance(game,inputs,now)}
 const battleSim=(()=>{
@@ -5536,7 +5968,7 @@ const battleSim=(()=>{
     if(team)Object.assign(g,{scores:[0,0],winner:-1,limit:flag?90:25,duration:240,next:114})
     for(let i=0;i<count;i++){
       const [x,z]=arena.spawn[i], human=i<n, gun=human?0:floor(rand(g)*3)
-      const u={x,z,yaw:i===0?0:i===1?atan2(-x,z-60):atan2(-x,z),pitch:-.019,duck:false,speed:0,
+      const u={x,z,yaw:i===0?0:i===1?atan2(-x,z-60):atan2(-x,z),pitch:-.019,duck:false,lift:0,vertical:0,jumpLock:0,speed:0,
         hp:100,armor:human?25:10,gun,ammo:caps[gun],reserve:human?120:500,meds:human?2:0,
         spare:null,reload:0,med:0,frags:0,rank:0,killer:-1,shots:0,hits:0,heads:0,range:0,
         seq:-1,hitter:-1,fireSeq:0,impact:[x,1.3,z],cd:human?0:3+2*rand(g)}
@@ -5684,7 +6116,7 @@ const battleSim=(()=>{
     }
     const ai=i>=g.n||u.gone
     if(ai)u.gun=[0,1,0,2][((i>>1)+u.life)%4]
-    Object.assign(u,{x,z,yaw:atan2(-x,z)||0,pitch:-.019,duck:false,speed:0,hp:100,armor:ai?10:25,
+    Object.assign(u,{x,z,yaw:atan2(-x,z)||0,pitch:-.019,duck:false,lift:0,vertical:0,jumpLock:0,speed:0,hp:100,armor:ai?10:25,
       ammo:caps[u.gun],reserve:ai?500:4*caps[u.gun],meds:ai?0:2,reload:0,med:0,cd:ai?.65:0,
       hitter:-1,killer:-1,shield:1.6,protectedUntil:g.t+1.6,respawn:0,until:0,life:u.life+1,wait:0,tap:false,bank:0,motion:0})
     if(ai){
@@ -5746,7 +6178,7 @@ const battleSim=(()=>{
       return
     }
     if(!g.team)v.rank=g.remaining
-    v.killer=by;g.remaining--;v.speed=0;v.med=v.reload=0
+    v.lift=v.vertical=v.jumpLock=0;v.killer=by;g.remaining--;v.speed=0;v.med=v.reload=0
     if(by>=0){
       const shooter=g.u[by]
       shooter.frags++;shooter.reserve+=20
@@ -5760,7 +6192,7 @@ const battleSim=(()=>{
       g.done=true
     }
   }
-  const chest=u=>u.duck?.89:1.32
+  const chest=u=>(u.duck?.89:1.32)+(u.lift||0)
   function resetGun(u){u.reload=0;u.cd=u.wait=.32;u.tap=false}
   function swap(u){
     if(!u.spare||u.med||u.wait>0)return
@@ -5792,6 +6224,7 @@ const battleSim=(()=>{
   function action(g,a,u,act){
     if(!act||!Number.isSafeInteger(act.id)||act.id<=u.act)return
     u.act=act.id
+    if(act.kind==='jump')jump12(u)
     if(act.kind==='reload')refill(u)
     if(act.kind==='heal'&&u.meds&&u.hp<100&&!u.med&&!u.reload){u.med=2.2;u.tap=false}
     if(act.kind==='swap')swap(u)
@@ -5807,7 +6240,7 @@ const battleSim=(()=>{
     const w=u.gun
     u.shots++;u.fireSeq++;u.ammo--;u.cd+=delay[w];u.tap=false
     const spread=[.006,.014,.002][w]*(1+min(1,u.speed*.18))*(u.duck?.72:1)*(ads?.26:1)
-    const angle=u.yaw+(rand(g)*2-1)*spread,h0=1.605-(u.duck?.465:0)
+    const angle=u.yaw+(rand(g)*2-1)*spread,h0=1.605+(u.lift||0)-(u.duck?.465:0)
     const dx=sin(angle),dz=-cos(angle),dy=tan(u.pitch+(rand(g)*2-1)*spread)
     let range=dy<0?min(120,-h0/dy):120
     range*=wall(a,u.x,u.z,h0,u.x+dx*range,u.z+dz*range,h0+dy*range)
@@ -5817,7 +6250,7 @@ const battleSim=(()=>{
       if(i===j||!v.hp||g.team&&(v.side===u.side||v.shield>0))continue
       const x=v.x-u.x,z=v.z-u.z,d=x*dx+z*dz
       if(d<=.04||d>range)continue
-      const h=h0+dy*d+(v.duck?.42:0),off=abs(x*dz-z*dx)
+      const h=h0+dy*d-(v.lift||0)+(v.duck?.42:0),off=abs(x*dz-z*dx)
       const tolerance=min(.33,.012*d)
       if(h<0||h>1.82+tolerance*.36||off>(h>1.52?.19:.32)+tolerance)continue
       if(wall(a,u.x,u.z,chest(u),v.x,v.z,chest(v))<1)continue
@@ -5825,7 +6258,7 @@ const battleSim=(()=>{
     }
     if(hit>=0){
       const v=g.u[hit];u.hits++;if(head)u.heads++
-      u.impact=[v.x,(head?1.65:1.22)-(v.duck?.42:0),v.z]
+      u.impact=[v.x,(v.lift||0)+(head?1.65:1.22)-(v.duck?.42:0),v.z]
       wound(g,hit,damage[w]*(head?1.9:1),i)
     }else u.impact=[u.x+dx*range,h0+dy*range,u.z+dz*range]
     if(!u.ammo)refill(u)
@@ -5847,14 +6280,14 @@ const battleSim=(()=>{
       u.seq=c.seq
       u.at=max(u.at,at)
     }
-    if(now-u.at>12000){u.gone=true;wound(g,i,1000,-1);return}
+    if(now-u.at>23000){u.gone=true;wound(g,i,1000,-1);return}
     const active=c&&u.seq===c.seq&&now-u.at<=800&&abs(c.x)<=100&&abs(c.z)<=100
     if(!active){u.tap=false;u.speed=0;return}
     const ads=!!c.ads&&!u.med&&!u.reload
     if(fresh){
       u.yaw=finite(c.yaw)?c.yaw%(2*PI):u.yaw
       u.pitch=finite(c.pitch)?clip(c.pitch,-.55,.41):u.pitch
-      u.duck=!!c.duck
+      u.duck=!u.lift&&!!c.duck
       if(Number.isSafeInteger(c.trigger)&&c.trigger>u.trigger){
         u.trigger=c.trigger;u.tap=!u.med&&!u.reload&&!u.wait
       }
@@ -6011,7 +6444,7 @@ const battleSim=(()=>{
   function teamInput(g,u,i,c,now){
     const fresh=c&&Number.isSafeInteger(c.seq)&&c.seq>u.seq
     if(fresh)u.at=max(u.at,finite(c.at)?min(now,c.at):now)
-    if(c?.quit||now-u.at>12000){
+    if(c?.quit||now-u.at>23000){
       // A replacement bot cannot earn extra points on the departed player's row.
       u.exitStats=scoreRow(g,u,i)
       u.gone=true;u.ai=teamBrain(g,u,i);u.tap=false;u.med=0
@@ -6059,6 +6492,7 @@ const battleSim=(()=>{
           wound(g,i,dt*(g.t>153?24:3+phase*.65),-1)
           if(!u.hp)continue
         }
+        if(u.jumpLock||u.lift)airStep12(u,dt)
         u.cd=u.cd>0?u.cd-dt:0
         if(u.reload>0&&(u.reload=max(0,u.reload-dt))===0){
           const count=min(caps[u.gun]-u.ammo,u.reserve)
@@ -6097,6 +6531,7 @@ walk:'M11 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 14l2-5 5-1 3 4 4 1M13 8l-2 6 4 3 2 5M1
 go:'M5 5l7 7-7 7m8-14 7 7-7 7',reload:'M20 10a8 8 0 1 0-1 7m1-13v6h-6',plus:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
 aim:'M12 1v6m0 10v6M1 12h6m10 0h6M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 12h.01',
 fire:'M12 4a8 8 0 1 0 .01 0M6 18l4-4m8-8-4 4M18 18l-4-4M6 6l4 4M12 12h.01',
+jump:'M11 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 11l5-3 5 2 4-6m-9 4-2 6 6-1 2 4m-8-3-3 5-4-2M3 22h17',
 duck:'M14 5a2 2 0 1 1 4 0 2 2 0 1 1-4 0M13 9l-5 5 8 1 2 6m-5-12 3 3 5-2M8 14l2 5-7 1',
 person:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21v-2a8 6 0 0 1 16 0v2z',enemy:'M3 13v-3a9 8 0 0 1 18 0v3l-4 3v5H7v-5zM7 10l3 2H7zm10 0-3 2h3zm-7 11v-3m4 3v-3'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
@@ -6393,7 +6828,7 @@ function profileKey(){
  return save.cemberId
 }
 async function api(path,body){
- let controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),path==='tick'?3500:8000)
+ let controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),path==='tick'?3500:path==='lobby'?4450:path==='join'?5300:8000)
  try{
   let r=await fetch(arenaURL+'/'+path,{method:'POST',body:JSON.stringify(body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,keepalive:path==='leave'})
   let data=await r.json()
@@ -6403,6 +6838,26 @@ async function api(path,body){
   if(e.status)throw e
   throw Error('Maç sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene.')
  }finally{clearTimeout(alarm)}
+}
+// Retrying a join reuses the same per-attempt UUID and the initial tick keeps
+// seq=0, so a delayed response cannot duplicate a seat or consume another action.
+function ticket12(){
+ if(crypto.randomUUID)return crypto.randomUUID()
+ const b=crypto.getRandomValues(new Uint8Array(16));b[6]=64|(b[6]&15);b[8]=128|(b[8]&63)
+ return Array.from(b,(v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')
+}
+const temporary12=e=>!e.status||e.status>=500||e.status===408||e.status===429
+async function connect12(path,body,valid,notify){
+ const limit=performance.now()+(path==='tick'?13500:15500)
+ for(let n=0;;n++){
+  try{return await api(path,body)}
+  catch(e){
+   if(!valid()||!temporary12(e)||performance.now()>=limit)throw e
+   notify?.()
+   await nap(min(1750,320*2**n)+random()*90)
+   if(!valid())throw e
+  }
+ }
 }
 const sessionData=o=>({room:o.room,token:o.token})
 function stopOnline(leave=false){
@@ -6435,10 +6890,14 @@ async function beginOnline(r){
  menuMusic.leave();state='connecting';$('cover').hidden=$('hud').hidden=true
  panel('Maç hazırlanıyor','<p>Harita ve oyuncular eşitleniyor…</p>',[],mapNames[r.map])
  try{
-  if(current!==r.map||!atlas||$('play').disabled||$('play').onclick!==start)select(r.map)
-  let until=performance.now()+8500
-  while($('play').disabled&&performance.now()<until)await nap(45)
-  if($('play').disabled||$('play').onclick!==start)throw Error('Harita yüklenemedi. Tekrar dene.')
+  for(let n=0;n<2;n++){
+   if(current!==r.map||!$('play').disabled&&(!atlas||$('play').onclick!==start))select(r.map)
+   const until=performance.now()+5300
+   while($('play').disabled&&performance.now()<until)await nap(45)
+   if(!$('play').disabled&&$('play').onclick===start)break
+   if(n)throw Error('Harita yüklenemedi. Tekrar dene.')
+   await nap(150)
+  }
   await nap(24)
   if(!scene)init();else changeLevel()
   let slot=r.slot,[x,z]=slot?map.spawnPoints[slot-1]:[0,60]
@@ -6449,7 +6908,9 @@ async function beginOnline(r){
    input={seq:0,x:spawn.x,z:spawn.z,yaw:spawn.yaw,pitch:spawn.pitch,life:spawn.life}
   }
   input.gear=gearCode()
-  let initial=await api('tick',{...sessionData(r),input})
+  let initial=await connect12('tick',{...sessionData(r),input},()=>state==='connecting',()=>{
+   panel('Maç hazırlanıyor','<p>Bağlantı yenileniyor…</p>',[],mapNames[r.map])
+  })
   if(initial.slot!==slot||!initial.game?.u?.[slot])throw Error('Maç başlatılamadı.')
   net={...sessionData(r),hasView:false,slot,team:!!r.team,busy:0,names:r.nicks,seq:0,trigger:0,action:0,acts:[],history:new Map(),rev:-1,last:performance.now(),ping:0,retry:0,frame:0}
   start()
@@ -6495,7 +6956,7 @@ function netFire(){
  if(p.cd>0||reload>0||med>0||swapLeft||p.dead||!p.ammo)return
  p.cd+=guns[p.gun].delay;flash=.077;kick()
  const h=(target&&save.assist)?target:null
- if(h)tracer(p,h.x,h.duck?.9:1.25,h.z)
+ if(h)tracer(p,h.x,(h.lift||0)+(h.duck?.9:1.25),h.z)
  else{
   cam.getWorldDirection(dir)
   let x=cam.position.x,y=cam.position.y,z=cam.position.z
@@ -6516,11 +6977,11 @@ function makeInput(o){
   const dx=a.x+dir.x*t-p.x,dz=a.z+dir.z*t-p.z
   if(dx*dx+dz*dz>.04){
    ax=yaw+wrap(atan2(dx,-dz)-yaw)
-   ay=clamp(atan2(a.y+dir.y*t-(crouch?1.14:1.605),hypot(dx,dz)),-.55,.41)
+   ay=clamp(atan2(a.y+dir.y*t-(p.lift||0)-(crouch?1.14:1.605),hypot(dx,dz)),-.55,.41)
   }
   if(save.assist&&target&&!target.dead&&!sightDepth){
    const tx=target.x-p.x,tz=target.z-p.z
-   const da=wrap(atan2(tx,-tz)-ax),db=atan2((target.duck?.83:1.26)-(crouch?1.14:1.605),hypot(tx,tz))-ay
+   const da=wrap(atan2(tx,-tz)-ax),db=atan2((target.lift||0)+(target.duck?.83:1.26)-(p.lift||0)-(crouch?1.14:1.605),hypot(tx,tz))-ay
    if(abs(da)<.095&&abs(db)<.11){ax+=da*.86;ay+=db*.7}
   }
  }
@@ -6542,8 +7003,8 @@ async function pump(o){
   receiveGame(o,update,false)
  }catch(e){
   if(o!==net||started<o.last||state==='finish')return
-  if(e.status===410||e.status===403||performance.now()-o.last>10500)return lostOnline(o)
-  o.retry++;o.priority=false;display('onlineStatus','YENİDEN BAĞLANIYOR…')
+  if(e.status===410||e.status===403||performance.now()-o.last>21000)return lostOnline(o)
+  if(!o.retry)clearInput();o.retry++;o.priority=false;display('onlineStatus','YENİDEN BAĞLANIYOR…')
  }finally{
   o.busy--
   scheduleTick(o)
@@ -6578,7 +7039,7 @@ function resetView(o,me){
  o.hasView=false;sightDepth=0;yaw=p.yaw=me.yaw;pitch=me.pitch;clearInput()
  ads=crouch=false;zoom=stance=sway=flash=med=reload=camKick=sideKick=hit=damage=swapLeft=0
  near=target=null;footPhase=.48*PI;o.acts.length=0;o.history.clear()
- $('aim').classList.remove('on');$('duck').classList.remove('on');$('pick').hidden=true
+ $('aim').classList.remove('on');setDuck12(false);$('jump').classList.remove('on');$('pick').hidden=true
 }
 function teamClock(o,g,me){
  o.flag=g.flag||null
@@ -6624,6 +7085,17 @@ function receiveGame(o,r,first){
   if(j){
    const style=v.style>=0?v.style:(i%6+1)
    if(u.style!==style){u.style=style;u.model.setStyle(style)}
+  }
+  if(reset||!v.hp)u.lift=u.vertical=u.jumpLock=0
+  if(!o.local&&j){
+   const air=g.air?.[i]
+   v.lift=air?air[0]:0;v.vertical=air?air[1]:0
+  }
+  if(!j&&state==='pause'&&!o.local){
+   const air=g.air?.[i]
+   u.lift=air?.[0]||0;u.vertical=air?.[1]||0
+   if(!air)u.jumpLock=0
+   $('jump').classList.toggle('on',!!air)
   }
   if(v.gone)u.nick=''
   u.shield=v.shield||0
@@ -6704,6 +7176,11 @@ function remotePose(u,dt){
  const x=v.x+predict*u.vx,z=v.z+predict*u.vz
  const cover=predict&&blocked(x,z)
  u.x=mix(u.x,cover?v.x:x,k);u.z=mix(u.z,cover?v.z:z,k)
+ if(u.lift||v.lift){
+  const up=v.lift?max(0,v.lift+predict*((v.vertical||0)-7.8*predict)):0
+  u.lift=mix(u.lift||0,up,k);u.vertical=up?v.vertical-15.6*predict:0
+  if(!up&&u.lift<.012)u.lift=0
+ }
  u.yaw+=wrap(v.yaw-u.yaw)*k
 }
 
@@ -6941,12 +7418,13 @@ function changeLevel(){
  loaded=current;slow=0;quality=1;resize()
 }
 function setView(){
+ $('hud').classList.toggle('shoulder12',!fp)
  $('perspective').innerHTML='<span>'+(fp?'1. ŞAHIS':'3. ŞAHIS')+'</span>'+icon('eye')
  $('perspective').setAttribute('aria-label',fp?'Omuz kamerasına geç':'Birinci şahıs görünümüne geç')
 }
 function flip(){
  if(state!=='play')return
- fp=!fp;save.fp=fp;persist();setView()
+ fp=!fp;save.fp=fp;persist();setView();layout()
  note(fp?'BİRİNCİ ŞAHIS':'OMUZ KAMERASI',1)
 }
 function refreshSlots(){
@@ -7179,7 +7657,7 @@ function claim(){
  sfx.pickup();near=null;$('pick').hidden=true
 }
 // Fractional centres keep each touch target reachable across screen sizes.
-const controls={pad:'Hareket ve koşu',fire:'Ateş',aim:'Nişan',duck:'Çömel',heal:'İlk yardım',swap:'Silah değiştir',belt:'Şarjör ve can',pick:'Ganimet al',perspective:'Kamera'}
+const controls={pad:'Hareket ve koşu',fire:'Ateş',aim:'Nişan',duck:'Çömel',jump:'Zıpla',heal:'İlk yardım',swap:'Silah değiştir',belt:'Şarjör ve can',pick:'Ganimet al',perspective:'Kamera'}
 const ids=Object.keys(controls),editor=$('editor')
 let selected='fire',draft=null,holding=null,fromPause=false,wasHidden,toastTimer
 function edges(){
@@ -7220,6 +7698,7 @@ function layout(){
  let hidePick=$('pick').hidden,hideSwap=$('swap').hidden
  $('pick').hidden=$('swap').hidden=false
  let base=defaults()
+ if(!config.jump)config.jump={...base.jump,flip:!!config.aim?.flip}
  for(let id of ids){
   let d=config[id]
   if(d?.auto){d.x=d.flip?1-base[id].x:base[id].x;d.y=base[id].y}
@@ -7273,6 +7752,7 @@ function edit(){
  if(!fromPause){const weapon=guns[primaryId()];display('ammo',weapon.cap+' / '+(weapon.cap*4));display('meds',2);display('weapon',weapon.n);$('hp').style.width='96%';$('armor').style.width='75%'}
  draft=defaults()
  for(let id of ids){let d=save.controls?.[id];if(d&&[d.x,d.y,d.a,d.s].every(Number.isFinite))draft[id]={...d}}
+ if(!save.controls?.jump&&draft.aim.flip)draft.jump.flip=true
  layout();choose('fire')
 }
 function closeEditor(commit){
@@ -7520,7 +8000,7 @@ function playerMotion(dt){
  const walking=m<=.6?m*3.38:2.028+(m-.60)*6.055
  const velocity=sprinting?cap:cap===4.45?walking:m*cap
  const scale=n>.055?velocity/n:0
- const k=1-exp(-dt*(n<.055?33:velocity<hypot(moveSide,moveAlong)?19:sprinting?10.5:15))
+ const k=1-exp(-dt*(p.lift?5.25:n<.055?33:velocity<hypot(moveSide,moveAlong)?19:sprinting?10.5:15))
  moveSide=mix(moveSide,x*scale,k);moveAlong=mix(moveAlong,z*scale,k)
  if(m===0&&abs(moveSide)+abs(moveAlong)<.07)moveSide=moveAlong=0
  if(!allowed){
@@ -7535,7 +8015,7 @@ function playerMotion(dt){
  sprintMix=mix(sprintMix,pace,1-exp(-dt*(sprinting?13:24)))
  if(sprintMix<.001)sprintMix=0
  if(was!==sprinting)urgent()
- if(p.speed>.22){
+ if(!p.lift&&p.speed>.22){
   const step=PI*dt*p.speed/strideFor(p.speed)
   const nextPhase=footPhase+step
   if(floor(nextPhase/PI)!==floor(footPhase/PI)&&p.speed>.55)sfx.step(p.speed,crouch,zoom,save.foot??1)
@@ -7576,7 +8056,7 @@ function init(){
  for(let i=0;i<16;i++){
   let model=makeSoldier(T,i%6,!i),shadow=new T.Mesh(shade,sh)
   shadow.rotation.x=-PI/2;shadow.scale.set(.64,.75,1);shadow.position.y=.021;model.root.add(shadow);scene.add(model.root)
-  units.push({model,id:i})
+  units.push({model,shadow,id:i})
  }
  let webbing=new T.BoxGeometry(.064,.475,.543),clip=new T.BoxGeometry(.084,.088,.038),strap=new T.MeshLambertMaterial({color:0x141b1b}),brass=new T.MeshLambertMaterial({color:0xd6ad6e})
  let box=new T.BoxGeometry(.78,.38,.48),lid=new T.BoxGeometry(.81,.096,.51),m=new T.MeshLambertMaterial({color:0x313b36})
@@ -7646,13 +8126,13 @@ function start(){
  for(let u of units){
   let i=u.id,[x,z]=i?sp[i-1]:[0,60]
   Object.assign(u,{frags:0,shots:0,hits:0,heads:0,range:0,damageDealt:0,rank:0,gone:false});u.model.setTeam(-1);u.style=i?1+i%6:styleId();u.model.setStyle(u.style)
-  Object.assign(u,{x,z,friend:false,duck:false,nick:lineup?.[i]||'',netPose:null,shield:0,life:0,strafe:0,forward:1,brain:null,yaw:i?atan2(-x,z):0,hp:100,armor:i?10:25,dead:false,speed:0,gun:i?floor(random()*3):0,ammo:30,reserve:120,recoil:0,hurt:0,cd:i?2.4+random()*3:0,think:i*.037,enemy:null,roam:0,side:1,burst:0,seen:0,died:0,alert:0,tx:x,tz:z,nextStep:0})
+  Object.assign(u,{x,z,friend:false,duck:false,lift:0,vertical:0,jumpLock:0,nick:lineup?.[i]||'',netPose:null,shield:0,life:0,strafe:0,forward:1,brain:null,yaw:i?atan2(-x,z):0,hp:100,armor:i?10:25,dead:false,speed:0,gun:i?floor(random()*3):0,ammo:30,reserve:120,recoil:0,hurt:0,cd:i?2.4+random()*3:0,think:i*.037,enemy:null,roam:0,side:1,burst:0,seen:0,died:0,alert:0,tx:x,tz:z,nextStep:0})
   if(!i){u.gun=primaryId();u.ammo=guns[u.gun].cap;u.reserve=4*u.ammo}
   u.model.root.position.set(x,0,z);u.model.root.rotation.y=-u.yaw;u.model.root.visible=true;u.model.update(.2,0,0,0,u.gun,false,false,false)
  }
  items.forEach((l,i)=>{l.type=i%6;l.active=true;l.top.material.color.set(colors[l.type])})
  p=units[0];time=gameClock=frags=zoom=phase=hit=damage=med=reload=yaw=flash=lock=0;pitch=-.032;rad=114;next=20;ads=crouch=shrinking=false;remaining=16;meds=2;near=target=null;traces.length=0
- $('pick').hidden=true;$('duck').classList.remove('on');$('aim').classList.remove('on');footPhase=.48*PI;note(mapNames[current]+'  •  Koşmak için daireyi yukarı uzat',3.2)
+ $('pick').hidden=true;setDuck12(false);$('jump').classList.remove('on');$('aim').classList.remove('on');footPhase=.48*PI;note(mapNames[current]+'  •  Koşmak için daireyi yukarı uzat',3.2)
  if(!net&&teamPick)startLocalTeam()
  resume()
 }
@@ -7693,7 +8173,7 @@ function wall(x,z,y,X,Z,Y,pad=0){
  }
  return best
 }
-const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z),height=u=>u===p&&crouch?.98:1.32
+const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z),height=u=>(u.lift||0)+((u===p?crouch:u.duck)?.89:1.32)
 function clear(a,b){return wall(a.x,a.z,height(a),b.x,b.z,height(b))>=1}
 function movementPose(u,dx,dz){
  const d=hypot(dx,dz)
@@ -7717,7 +8197,7 @@ function hurt(u,value,by){
  if(u===p){damage=.52;shotFrom=by?atan2(by.x-p.x,p.z-by.z):null}
  else if(by){u.enemy=by;u.think=.48;u.alert=time+2}
  if(!u.hp){
-  u.dead=true;u.died=time;u.rank=remaining--;if(by){by.frags++;by.range=max(by.range,Math.round(distance(by,u)))}
+  u.lift=u.vertical=u.jumpLock=0;u.dead=true;u.died=time;u.rank=remaining--;if(by){by.frags++;by.range=max(by.range,Math.round(distance(by,u)))}
   if(by===p){frags++;note(u.nick+' ELENDİ   +1',1.3);p.reserve+=20}
   if(u===p||remaining===1){
    rank=p.dead?remaining+1:1;state='finish';endAt=gameClock+1.05
@@ -7892,8 +8372,10 @@ function bot(u,dt){
 }
 
 function camera(){
- let dist=fp?0:2.63-zoom*1.31+sprintMix*.22,side=fp?0:.425-zoom*.04,dy=(fp?1.605:1.92)-.465*stance-zoom*(fp?.035:.235)
- if(!soft)dy+=(-cos(footPhase*2-.52)*.013+.0035*sin(footPhase))*min(1,p.speed*.26)*(1-.82*zoom)+.003*sin(time*2.35)-.038*sprintMix
+ let dist=fp?0:2.83-zoom*1.52+sprintMix*.22
+ const shoulder=clamp(W/H*.42,.165,.342)
+ let side=fp?0:mix(shoulder,.37,zoom),dy=(p.lift||0)*(fp?1:.81+.19*zoom)+(fp?1.605:1.94)-.465*stance-zoom*(fp?.035:.235)
+ if(!soft&&!p.lift)dy+=(-cos(footPhase*2-.52)*.013+.0035*sin(footPhase))*min(1,p.speed*.26)*(1-.82*zoom)+.003*sin(time*2.35)-.038*sprintMix
  let dx=-sin(yaw)*dist+cos(yaw)*side,dz=cos(yaw)*dist+sin(yaw)*side
  let y=dy-sin(pitch)*dist
  let k=max(0,wall(p.x,p.z,dy,p.x+dx,p.z+dz,y,.17)-.016)
@@ -7916,15 +8398,15 @@ function findTarget(){
   if(shoulder){
    const a=cam.position,dx=u.x-a.x,dz=u.z-a.z
    const t=(dx*dir.x+dz*dir.z)/max(.01,dir.x*dir.x+dir.z*dir.z)
-   const y=a.y+t*dir.y+(u.duck?.42:0)
+   const y=a.y+t*dir.y+(u.duck?.42:0)-(u.lift||0)
    if(t>0&&(!sightDepth||t<sightDepth)&&y>=0&&y<=1.86&&
       abs(dx*dir.z-dz*dir.x)<.38&&clear(p,u)&&
       wall(a.x,a.z,a.y,a.x+t*dir.x,a.z+t*dir.z,a.y+t*dir.y)>=1)sightDepth=t
   }
-  let v=project.set(u.x,net&&u.duck?.86:1.19,u.z).project(cam)
+  let v=project.set(u.x,(u.lift||0)+(net&&u.duck?.86:1.19),u.z).project(cam)
   if(v.z>1||v.z<0)continue
   let off=hypot(v.x*W/H,v.y),gate=(save.assist?.078:.006)+min(.25,.72/d)
-  if(off<gate&&off<best&&clear(p,u)&&wall(cam.position.x,cam.position.z,cam.position.y,u.x,u.z,1.19)>=1){best=off;target=u}
+  if(off<gate&&off<best&&clear(p,u)&&wall(cam.position.x,cam.position.z,cam.position.y,u.x,u.z,height(u))>=1){best=off;target=u}
  }
 }
 function shoot(){
@@ -7941,13 +8423,13 @@ function shoot(){
  let victim=null,head=false
  for(let u of units){
   if(u===p||u.dead||u.friend||u.shield>0)continue
-  let t=((u.x-a.x)*dir.x+(u.z-a.z)*dir.z)/(dir.x**2+dir.z**2),h=a.y+dir.y*t
+  let t=((u.x-a.x)*dir.x+(u.z-a.z)*dir.z)/(dir.x**2+dir.z**2),h=a.y+dir.y*t-(u.lift||0)
   if(t>.05&&t<120*k&&h>0&&h<1.81&&hypot(u.x-a.x-t*dir.x,u.z-a.z-t*dir.z)<(h>1.52?.19:.32)&&clear(p,u)){
    victim=u;head=h>1.52;k=t/120
   }
  }
  if(!victim&&save.assist&&target&&!target.dead&&random()>min(.45,spread*distance(p,target)*.45))victim=target
- if(victim){X=victim.x;Y=head?1.65:1.22;Z=victim.z}
+ if(victim){X=victim.x;Y=(victim.lift||0)+(head?1.65:1.22);Z=victim.z}
  let block=wall(p.x,p.z,height(p),X,Z,Y)
  tracer(p,mix(p.x,X,block),mix(height(p),Y,block),mix(p.z,Z,block))
  if(victim&&block>=1){
@@ -8004,12 +8486,17 @@ function tick(dt){
  if(!net&&med>0&&(med=max(0,med-dt))===0){p.hp=min(100,p.hp+65);meds--;sfx.pickup()}
  gyro.tick(dt)
  if(!p.dead){
+ if(airStep12(p,dt)){
+  $('jump').classList.remove('on')
+  sfx.step(4.2,false,.3,save.foot??1)
+  if(!soft)camKick-=.009
+ }
  playerMotion(dt)
  zoom+=((ads?1:0)-zoom)*(1-exp(-dt*(ads?[17,21,12.4][p.gun]:20)))
  camera();findTarget()
  if((fireDown||keys.has('Space'))&&target&&save.assist&&!sightDepth){
   let u=target,a=cam.position,dx=u.x-a.x,dz=u.z-a.z,k=1-exp(-dt*6)
-  let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2((net&&u.duck?.87:1.28)-a.y,hypot(dx,dz))-pitch
+  let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2((u.lift||0)+(net&&u.duck?.87:1.28)-a.y,hypot(dx,dz))-pitch
   if(abs(yAdjust)>.004)yaw+=yAdjust*k
   if(abs(pAdjust)>.009)pitch+=pAdjust*k
   camera()
@@ -8023,7 +8510,7 @@ function tick(dt){
   const ox=u.x,oz=u.z
   if(net)remotePose(u,dt);else bot(u,dt)
   movementPose(u,u.x-ox,u.z-oz)
-  if(u.speed>1.6&&time>(u.nextStep||0)){
+  if(!u.lift&&u.speed>1.6&&time>(u.nextStep||0)){
    u.nextStep=time+1.34/u.speed
    let d=distance(p,u)
    if(d<16)sfx.enemyStep(d,sin(atan2(u.x-p.x,p.z-u.z)-yaw),!clear(p,u))
@@ -8267,7 +8754,7 @@ function overlay(dt){
  }
  for(let u of units){
  if(u===p||u.dead||!u.model.root.visible||distance(u,p)>42||!clear(p,u))continue
- let b=point(u.x,2.08,u.z)
+ let b=point(u.x,(u.lift||0)+(u.duck?1.69:2.08),u.z)
  if(b){
   let [x,y]=b
   if(u.friend){
@@ -8334,7 +8821,7 @@ function draw(dt){
  ambientLight.intensity=baseLight+max(0,flash)*[2.7,2.5,2.7,7,2.7,3.65,3.12,3.45][current]
  map.update(dt,p.x,p.z)
  paintObjective10(net?.flag)
- optic.update(dt,fp&&!p.dead,p.gun,zoom,p.recoil,p.speed,reload/guns[p.gun].load,med/2.2,sway,crouch,p.hurt,sprintMix,footPhase,p.style)
+ optic.update(dt,fp&&!p.dead,p.gun,zoom,p.recoil,p.speed,reload/guns[p.gun].load,med/2.2,sway,crouch,p.hurt,sprintMix,footPhase,p.style,p.lift||0,p.vertical||0)
  for(let u of units){
   let model=u.model,d=distance(p,u),hero=u===p
   if(!hero)model.root.visible=(!u.dead||time-u.died<2.5)&&d<86&&((u.x-p.x)*sin(yaw)-(u.z-p.z)*cos(yaw)>-4)
@@ -8343,10 +8830,12 @@ function draw(dt){
    let f=dx*sin(yaw)-dz*cos(yaw)+3.7
    if(abs(dx*cos(yaw)+dz*sin(yaw))>1.5+f*W/H*.66)model.root.visible=false
   }
+  model.root.position.y=u.lift||0
+  u.shadow.position.y=.021-model.root.position.y
   if(!model.root.visible)continue
-  model.root.position.set(u.x,0,u.z);model.root.rotation.y=-u.yaw
+  model.root.position.set(u.x,u.lift||0,u.z);model.root.rotation.y=-u.yaw
   if(!hero)model.setLOD(d>(soft?17:quality<.85?20:30))
-  model.update(dt,u.speed,hero?pitch:net?u.netPose?.pitch||0:0,u.recoil,u.gun,u.dead,hero?crouch:!!net&&!!u.duck,hero?!!reload:net?!!u.netPose?.reload:time<(u.brain?.reload||0),u.hurt,u.strafe,u.forward,hero?zoom:0,hero?sprintMix:clamp((u.speed-5.3)/2.7,0,1),hero?footPhase:null)
+  model.update(dt,u.speed,hero?pitch:net?u.netPose?.pitch||0:0,u.recoil,u.gun,u.dead,hero?crouch:!!net&&!!u.duck,hero?!!reload:net?!!u.netPose?.reload:time<(u.brain?.reload||0),u.hurt,u.strafe,u.forward,hero?zoom:0,hero?sprintMix:clamp((u.speed-5.3)/2.7,0,1),hero?footPhase:null,u.lift||0,u.vertical||0)
  }
  let a=H*.69*61/cam.fov,w=a*sky.width/sky.height
  $('stage').style.backgroundSize=w+'px '+a+'px'
@@ -8404,7 +8893,22 @@ aimBtn.onpointerup=aimBtn.onpointercancel=aimBtn.onlostpointercapture=e=>{
 }
 // Keyboard and assistive activations have no pointer sequence.
 aimBtn.onclick=e=>{if(e.detail===0)aim()}
-function duck(){if(state!=='play'||p.dead)return;crouch=!crouch;urgent();$('duck').classList.toggle('on',crouch)}
+function setDuck12(value){
+ crouch=value
+ $('duck').classList.toggle('on',value)
+ $('duck').setAttribute('aria-pressed',String(value))
+}
+function duck(){
+ if(state!=='play'||p.dead||p.lift)return
+ setDuck12(!crouch);urgent()
+}
+function leap12(){
+ if(state!=='play'||p.dead||med||net&&(net.acts.length>=4||net.acts.some(a=>a.kind==='jump'||a.kind==='heal')))return
+ if(!jump12(p))return
+ setDuck12(false);$('jump').classList.add('on')
+ if(net)sendAction('jump')
+}
+$('jump').onclick=leap12
 $('duck').onclick=duck;$('reload').onclick=loadGun;$('heal').onclick=heal;$('pick').onclick=collect
 function centerStick(){
  stickX=stickY=0;stickId=null;stopRun()
@@ -8481,11 +8985,20 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Escape'){if(draft)closeEditor(false);else if(state==='play')pause();else if(state==='pause')resume();return}
  if(state!=='play')return
  keys.add(e.code);if(e.code==='Space'){tap=true;e.preventDefault()}
- ;({KeyV:flip,KeyX:swapGun,KeyH:heal,KeyC:duck,KeyE:collect,KeyR:loadGun,KeyQ:aim})[e.code]?.()
+ ;({KeyV:flip,KeyX:swapGun,KeyH:heal,KeyC:duck,KeyJ:leap12,KeyE:collect,KeyR:loadGun,KeyQ:aim})[e.code]?.()
 })
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyW'&&stickId==null)stopRun();if(e.code==='Space')urgent()})
 window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
+function reconnect12(){
+ const o=net
+ if(o&&!o.local&&!document.hidden&&['play','pause'].includes(state)){
+  o.sent=-500;o.priority=true;o.retry=0
+  scheduleTick(o)
+ }
+}
+window.addEventListener('online',reconnect12)
+document.addEventListener('visibilitychange',reconnect12)
 window.addEventListener('pagehide',e=>{if(!e.persisted&&net)stopOnline(true)})
 window.addEventListener('contextmenu',e=>e.preventDefault())
 // The countdown is cosmetic. Only an active room response can start a match.
@@ -8513,7 +9026,7 @@ const showNetworkLobby=(()=>{
   navigator.serviceWorker.register('./cember-sw.js',{scope:'./son-cember.html',updateViaCache:'none'}).then(async reg=>{
    // An earlier active worker may answer ready before the new cache is complete.
    const verify=async()=>{
-    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:11.0',ignoreVary:true})){
+    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:12.0',ignoreVary:true})){
      display('offHint','✓ 8 HARİTA HAZIR');$('offHint').classList.add('ready')
     }else display('offHint',reg.installing?'İNDİRİLİYOR…':'ÖNBELLEK HAZIR DEĞİL')
    }
@@ -8529,6 +9042,17 @@ const showNetworkLobby=(()=>{
  const msg=(s='')=>{display('onMessage',s);if(s)$('onMessage').scrollIntoView({block:'nearest'})}
  const valid=/^[A-HJ-NP-Z2-9]{6}$/
  let run=0,poll,clock,room,endAt,locked=false,roster='',fail=0
+ // This tab can recover a waiting seat after a refresh. Only the short-lived
+ // random ticket stays in sessionStorage. Never include it in a share URL.
+ const seatKey='cember.wait.12',launch=$('launch12')
+ let starting=false,lastOK=0,inFlight=false
+ function seat(command){
+  try{
+   if(command===null)sessionStorage.removeItem(seatKey)
+   else if(command)sessionStorage.setItem(seatKey,JSON.stringify(command))
+   else return JSON.parse(sessionStorage.getItem(seatKey))
+  }catch{}
+ }
  function page(id,m=current){
   for(let name of ['onForm','onWait','onScores'])$(name).hidden=name!==id
   display('onTitle',id==='onScores'?'SIRALAMA':mapNames[m])
@@ -8541,12 +9065,14 @@ const showNetworkLobby=(()=>{
   for(let id of ['onNick','onCode','onQuick','onJoin','onCreate','onBoard'])$(id).disabled=flag
  }
  function stop(){
-  run++;clearInterval(clock);clearTimeout(poll);room=null;roster='';fail=0;busy(false)
+  run++;clearInterval(clock);clearTimeout(poll);room=null;roster='';fail=0;inFlight=starting=false;busy(false)
  }
  function open(invite=''){
   stop();home();state='lobby'
   $('cover').inert=true;box.hidden=false;page('onForm')
   nick.value=save.nick||nick.value||'Kartal'+(1000+floor(random()*9000))
+  const prev=seat()
+  if(!invite&&prev?.expires>Date.now()&&valid.test(prev.code))invite=prev.code
   code.value=valid.test(invite)?invite:''
   if(code.value)msg('Davet kodun hazır. Adını kontrol edip Kodla Katıl’a dokun.')
  }
@@ -8556,12 +9082,12 @@ const showNetworkLobby=(()=>{
  function credentials(s){return {room:s.room,token:s.token}}
  function drop(s){if(s?.token)api('leave',credentials(s)).catch(()=>{})}
  function close(){
-  drop(room);hide();home()
+  seat(null);drop(room);hide();home()
  }
  function renderClock(){
-  const ms=clamp(endAt-performance.now(),0,30000)
-  display('onClock','00:'+String(ceil(ms/1000)).padStart(2,'0'))
-  $('onBar').firstElementChild.style.transform='scaleX('+ms/30000+')'
+  const total=room?.code?90000:30000,ms=clamp(endAt-performance.now(),0,total),secs=ceil(ms/1000)
+  display('onClock',String(floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0'))
+  $('onBar').firstElementChild.style.transform='scaleX('+ms/total+')'
   display('onSearch',!ms?'MAÇ HAZIRLANIYOR':room?.code?'ÖZEL ODA':'OYUNCULAR BEKLENİYOR')
  }
  function addText(el,tag,text,style=''){
@@ -8589,6 +9115,7 @@ const showNetworkLobby=(()=>{
    stop();sfx.stop();page('onForm');msg('Oda kapandı. Yeniden maç arayabilirsin.');return
   }
   if(s.status==='active'){
+   seat(null)
    chooseMode(!!s.team,false,!!s.flag)
    hide();const next=run
    try{await beginOnline(s)}
@@ -8596,6 +9123,7 @@ const showNetworkLobby=(()=>{
    return
   }
   if(!room){
+   if(current!==s.map||!$('play').disabled&&$('play').onclick!==start)select(s.map)
    page('onWait',s.map)
    $('onPrivate').hidden=!s.code
    display('onPass',s.code||'')
@@ -8603,20 +9131,33 @@ const showNetworkLobby=(()=>{
    clock=setInterval(renderClock,225)
   }
   if(fail)msg()
-  fail=0;room=s;endAt=performance.now()+s.wait;renderClock();renderTeam(s)
-  poll=setTimeout(()=>refresh(id),clamp(s.wait+45,280,1650+random()*400))
+  launch.hidden=!s.host||!s.code;launch.disabled=starting
+  lastOK=performance.now();fail=0;room=s;endAt=performance.now()+s.wait;renderClock();renderTeam(s)
+  poll=setTimeout(()=>refresh(id),starting?280:clamp(s.wait+45,280,1650+random()*400))
  }
  async function refresh(id){
-  if(id!==run||!room)return
+  if(id!==run||!room||inFlight)return
+  inFlight=true;clearTimeout(poll)
   try{
-   const s=await api('lobby',credentials(room))
-   if(id===run)check({...room,...s},id)
+   const s=await api('lobby',{...credentials(room),launch:starting})
+   if(id===run){inFlight=false;check({...room,...s},id)}
   }catch(e){
    if(id!==run)return
-   if(++fail>=3){drop(room);stop();sfx.stop();page('onForm');msg(e.message||'Bağlantı kesildi. Tekrar dene.');return}
-   msg('Bağlantı yenileniyor…');poll=setTimeout(()=>refresh(id),1000)
+   inFlight=false
+   if(!temporary12(e)||performance.now()-lastOK>(room.code?60000:20000)){
+    drop(room);seat(null);stop();sfx.stop();page('onForm');msg(e.message||'Bağlantı kesildi. Tekrar dene.');return
+   }
+   msg('Bağlantı yenileniyor…');poll=setTimeout(()=>refresh(id),min(2100,350*++fail)+random()*110)
   }
  }
+ launch.onclick=()=>{
+  if(!room?.host||!room.code||starting)return
+  starting=launch.disabled=true;refresh(run)
+ }
+ function wake(){if(room&&!document.hidden)refresh(run)}
+ window.addEventListener('online',wake)
+ document.addEventListener('visibilitychange',wake)
+ window.addEventListener('pagehide',e=>{if(!e.persisted&&room&&!seat())drop(room)})
  async function join(mode){
   if(locked||room)return
   let name=nick.value.trim().normalize('NFC').replace(/ +/g,' ')
@@ -8629,17 +9170,24 @@ const showNetworkLobby=(()=>{
   nick.value=name;nick.blur();code.blur()
   save.nick=name;persist();sfx.unlock(true);busy(true);msg('Lobiye bağlanılıyor…')
   try{
-   let s=await api('join',{profile:profileKey(),nick:name,map:current,mode,team:teamPick,flag:flagPick,version:11,code:pass})
+   let profile=profileKey()
+   const intent=JSON.stringify([profile,mode,pass||current,pass?'':teamPick,pass?'':flagPick])
+   let prev=seat(),ticket=prev&&(prev.intent===intent||mode==='code'&&prev.code===pass)&&prev.expires>Date.now()?prev.ticket:ticket12()
+   seat({intent,ticket,expires:Date.now()+(mode==='quick'?22000:90000)})
+   let s=await connect12('join',{profile,nick:name,map:current,mode,team:teamPick,flag:flagPick,version:12,code:pass,ticket},()=>id===run,()=>msg('Bağlantı yenileniyor…'))
    if(run!==id){drop(s);return}
+   msg()
+   if(s.code)seat({intent,ticket,expires:Date.now()+90000,code:s.code})
+   else seat({intent,ticket,expires:Date.now()+30000})
    if(s.team&&!s.flag&&s.capacity!==10){drop(s);stop();msg('5v5 için oyunu ve davet bağlantısını güncelle.');return}
    if(mode!=='code'&&(teamPick!==!!s.team||flagPick!==!!s.flag)){drop(s);stop();msg('Seçtiğin mod için sayfayı yenile ve tekrar dene.');return}
    await check(s,id)
-  }catch(e){if(id===run){stop();sfx.stop();page('onForm');msg(e.message||'Lobiye ulaşılamadı. Tekrar dene.')}}
+  }catch(e){if(id===run){if(!temporary12(e))seat(null);stop();sfx.stop();page('onForm');msg(e.message||'Lobiye ulaşılamadı. Tekrar dene.')}}
  }
  async function share(){
   if(!room?.code)return
   const link=new URL(location.href),id=run
-  link.searchParams.set('v','11');link.hash='oda='+room.code
+  link.searchParams.set('v','12');link.hash='oda='+room.code
   const text='Son Çember • '+(room.flag?'Bayrak Tut 4v4 • ':room.team?'Takım Ölüm Maçı 5v5 • ':'Tekli • ')+mapNames[room.map]+'\nOda kodu '+room.code
   if(navigator.share)try{await navigator.share({title:'Son Çember',text,url:link.href});return}
   catch(e){if(e.name==='AbortError'||id!==run)return}
