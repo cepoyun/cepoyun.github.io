@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.1
 
 Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
@@ -13,7 +13,7 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 05 · Buz Limanı | Tersane, yük vinci ve silo |
 | 06 · Safran | Meydan, çarşı ve kemer |
 
-Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** ile ekipmanını incele. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar.
+Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** ile ekipmanını incele. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
 
 Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
 

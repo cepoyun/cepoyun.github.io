@@ -34,7 +34,7 @@ function graphics(){
 function init(){
  graphics();
  actors=Array.from({length:11},(_,i)=>makeSoldier(world,i%3,i%9));
- friends=Array.from({length:3},(_,i)=>makeSoldier(world,4,[3,5,7][i]));ghost=makeSoldier(world,3);
+ friends=[4,3,5,7].map(id=>makeSoldier(world,4,id));ghost=makeSoldier(world,3);
  fx=makeEffects(world);ready=true
 }
 function loadRegion(){

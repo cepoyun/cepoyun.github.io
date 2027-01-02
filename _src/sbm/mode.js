@@ -66,6 +66,7 @@ function resetModes(){
  for(const z of zones){let pt=z.id===2?map.exit:map.goals[z.id];Object.assign(z,pt);z.root.position.set(pt.x,0,pt.z);z.done=false;z.progress=0;z.root.visible=m.ops&&z.id!==2}
  flag.root.visible=m.team;storm.root.visible=m.solo;
  if(m.team){
+ m.lineup=teamLineup(prefs.operator);
  placeFlag();for(let i=0;i<3;i++)spawnTeam(true,i,true);for(let i=0;i<4;i++)spawnTeam(false,i,true);
  message('TURKUAZ TAKIM  •  60 PUANA ULAŞ',2.4)
  }else if(m.ops){

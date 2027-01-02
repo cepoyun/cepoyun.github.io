@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=060">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=061">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  const expected=web.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=060"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=061"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -222,6 +222,9 @@ scenario(['soldiers','weapon','evac','effects','sound','ui','control','engine','
  assert.equal(new Set(personnel.map(a=>a[0])).size,9);
  for(let i=0;i<personnel.length;i++){
   prefs.operator=i;dress();updateCamera(0);assert.equal(hero.person,i);
+  const {blue,red}=teamLineup(i);
+  assert.equal(blue.length,3);assert.equal(red.length,4);
+  assert.equal(new Set([i,...blue.map(a=>a.person),...red.map(a=>a.person)]).size,8);
   const parts=new Set();
   hero.root.traverse(o=>{if(o.isSkinnedMesh)parts.add(o.geometry)});
   assert.ok(parts.size>=2);
@@ -280,7 +283,11 @@ scenario(['arena','soldiers','weapon','evac','effects','sound','ui','control','e
   let fireTime=false,wasHit=false,sawEcho=false,sawFog=false,respawned=false;
   const flags=new Set(),originals=new Set(bots);
   for(let frame=0;frame<=60*361&&state==='play';frame++){
-   if(team)flags.add(m.index);
+   if(team){
+    flags.add(m.index);
+    assert.equal(new Set([hero.person,...bots.map(b=>b.actor.person)]).size,8);
+    for(const b of bots)assert.equal(b.actor,(b.ally?m.lineup.blue:m.lineup.red)[b.slot])
+   }
    if(frame===220&&!m.dead)press('echo');
    if(frame===410&&team&&!m.dead)press('smoke');
    sawEcho||=!!echo;sawFog||=!!smoke&&smoke.r>3;

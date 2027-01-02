@@ -1,1 +1,1 @@
-{"name":"strikebound-mobile","version":"0.6.0","private":true,"scripts":{"build":"node build.cjs","test":"node test.cjs"},"dependencies":{"three":"0.160.0","@fontsource/barlow":"6.0.3","@fontsource/barlow-condensed":"6.0.3","esbuild":"0.28.2"}}
+{"name":"strikebound-mobile","version":"0.6.1","private":true,"scripts":{"build":"node build.cjs","test":"node test.cjs"},"dependencies":{"three":"0.160.0","@fontsource/barlow":"6.0.3","@fontsource/barlow-condensed":"6.0.3","esbuild":"0.28.2"}}

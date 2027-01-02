@@ -146,8 +146,28 @@ function weaponTick(dt){
  if(!p.swap&&!p.reload&&p.shootIn<=0&&(firing||tapFire||auto))shoot();
  tapFire=false
 }
+// Choose the seven other operators once. A respawn reuses the same slot.
+function teamLineup(playerId){
+ const used=new Set([playerId]);
+ function pick(pool,n){
+  const chosen=[];
+  for(const a of pool){
+   if(used.has(a.person))continue;
+   used.add(a.person);chosen.push(a);
+   if(chosen.length===n)break
+  }
+  return chosen
+ }
+ return {blue:pick(friends,3),red:pick(actors,4)}
+}
 function spawn(i,ally=false,alert=false,slot=-1){
- const actor=(ally?friends:actors).find(x=>!bots.some(b=>b.actor===x));if(!actor)return null;
+ let actor;
+ if(m.team)actor=(ally?m.lineup.blue:m.lineup.red)[slot];
+ else{
+  const free=actors.filter(x=>!bots.some(b=>b.actor===x));
+  actor=free.find(x=>x.person!==prefs.operator&&!bots.some(b=>b.actor.person===x.person))||free.find(x=>x.person!==prefs.operator)||free[0]
+ }
+ if(!actor)return null;
  const home=snap(map.spawns[i]),b={...home,actor,site:i,slot,ally,home,yaw:bearing(home,p),pitch:0,hp:100,hit:0,fire:0,crouch:0,seen:false,alert,alertTill:0,hitByPlayer:-9,shield:0,detect:0,next:rand(.5,1.75),lastShot:-9,ammo:rand(13,22)|0,reload:0,walk:0,strafe:0,turn:rand(0,tau),burst:4,anim:0,down:0};
  bots.push(b);actor.root.visible=true;actor.root.position.set(b.x,0,b.z);actor.root.rotation.y=pi-b.yaw;actor.update(0,{time:m.time});return b
 }
