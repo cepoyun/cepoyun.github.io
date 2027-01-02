@@ -31,10 +31,16 @@ function graphics(){
  viewScene=new T.Scene();viewCam=new T.PerspectiveCamera(63,W/H,.009,12);resize(true);
  arms=makeWeapons(viewScene,viewCam);
 }
-function init(){
- graphics();
+// Don't bake every offline costume and its detail textures when the first
+// match is online. Build this pool once, on the first offline game.
+function offlineCast(){
+ if(ghost)return;
  actors=Array.from({length:11},(_,i)=>makeSoldier(world,i%3,i%9));
- friends=[4,3,5,7].map(id=>makeSoldier(world,4,id));ghost=makeSoldier(world,3);
+ friends=[4,3,5,7].map(id=>makeSoldier(world,4,id));ghost=makeSoldier(world,3)
+}
+function init(){
+ graphics();actors=[];friends=[];
+ if(!match)offlineCast();
  fx=makeEffects(world);ready=true
 }
 function loadRegion(){
@@ -46,7 +52,15 @@ function loadRegion(){
  region=prefs.region
  }
  map.setDusk(prefs.dusk);map.shadowQuality(prefs.quality);
- for(const a of [...actors,...friends,ghost])a.setRegion(region,prefs.dusk);
+ if(!m.online){
+  offlineCast();
+  for(const a of [...actors,...friends,ghost]){
+   if(!a.root.parent)world.add(a.root);
+   a.setRegion(region,prefs.dusk)
+  }
+ }else if(ghost){
+  for(const a of [...actors,...friends,ghost])a.root.removeFromParent()
+ }
  dress();renderer.shadowMap.needsUpdate=true
 }
 function playerAt(pt){
@@ -60,7 +74,7 @@ function newGame(){
  red:0,blue:0,held:0,index:0,rotation:35,dead:0,pointOwner:0,largeMap:false,deathCount:0,assists:0,duels:0};
  if(match)Object.assign(m,{team:true,ops:false,solo:false,online:true,left:roundLength});
  loadRegion();p=playerAt(map.start);p.shield=4;arms.setWeapon(p.gun);
- echo=null;smoke=null;ghost.root.visible=false;bots=[];for(let a of [...actors,...friends])a.root.visible=false;
+ echo=null;smoke=null;if(ghost)ghost.root.visible=false;bots=[];for(let a of [...actors,...friends])a.root.visible=false;
  if(m.online)onlineSetup();else resetModes();
  evac.update(0,false);fx.reset();resetInput();show('play',true);lastFrame=0;
  updateCamera(0);draw()
@@ -234,7 +248,7 @@ function updateCamera(dt){
   p.armsDelay=armsDt;return
  }
  p.armsDelay=0;
- arms.update(armsDt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
+ arms.update(armsDt,{sun:map?.lightDir,view:camera.quaternion,time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
  vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
 }
 function tick(dt){

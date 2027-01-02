@@ -97,8 +97,7 @@ function shoot(){
  p.ammo[id]--;m.shots++;p.lastShot=m.time;p.shootIn=g.delay+Math.min(0,p.shootIn);p.shield=0;
  arms.flash();S.shot(id);
  if(m.third&&prefs.quality&&!renderer.cpu){
-  const breech=hero.muzzle.parent.localToWorld(new V(-.034,.022,.253));
-  fx.expel(breech,p.yaw,id)
+  fx.discharge(hero.muzzle,p.yaw,id)
  }
  const count=pump?9:1,spread=g.spread*(pump?mix(1,.73,p.aim):mix(1,.095,p.aim)*(1+p.speed*.09+p.kick*.8));
  let scored=false;
@@ -211,7 +210,7 @@ function botShoot(b,t){
  const from=new V(b.x+.43*Math.sin(b.yaw),1.38-b.crouch*.39,b.z-.43*Math.cos(b.yaw));
  b.actor.muzzle.getWorldPosition(from);
  if(b.seen&&q<11&&prefs.quality&&!renderer.cpu)
-  fx.expel(b.actor.muzzle.parent.localToWorld(new V(-.034,.022,.253)),b.yaw,b.site%2);
+  fx.discharge(b.actor.muzzle,b.yaw,b.site%2);
  const end=new V(t.x,targetHeight(t),t.z);
  if(miss){end.x+=rand(-1.4,1.4);end.y+=rand(-.86,1.05);end.z+=rand(-1,1)}
  if(miss){

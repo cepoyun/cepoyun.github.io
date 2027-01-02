@@ -51,6 +51,24 @@ function makeEffects(world){
  let next=0,trace=0,mark=0,dustSlot=0;
  // Nearby third-person casings reuse the same instanced pass as chips.
  // Their motion never consumes simulation RNG or adds audio voices.
+ // Stagger the moving bolt and ejection. Sample the current socket at
+ // release, so the casing stays with the action while the shooter turns.
+ const actions=Array.from({length:12},()=>({ttl:0,mount:null}));
+ let bolt=0;
+ function discharge(muzzle,yaw,type){
+  const slot=actions[bolt++%actions.length];
+  slot.ttl=type===3?.25:type===2?.034:type===1?.014:.023;
+  slot.mount=muzzle.parent;slot.yaw=yaw;slot.type=type;
+  const a=puffs[dustSlot++%puffs.length];
+  muzzle.getWorldPosition(a.p);muzzle.getWorldDirection(a.v);
+  a.p.addScaledVector(a.v,.053);
+  a.v.multiplyScalar(type===3?2.9:2.1);
+  a.v.y+=.29;a.v.x+=rnd()*.22-.11;
+  a.strength=type===3?.32:type===1?.15:.215;a.spin=rnd()*6.28;
+  a.t=a.max=type===3?.36:.23+rnd()*.05;
+  a.c.setHex(world.userData.climate===2?0xa2b6cf:0xcac5b8);
+  a.bore=true
+ }
  const groundTint=[0xbeb7a2,0xcc956c,0x7baaca,0xbaa486,0xe1eff7,0xe4cda6,0xb89c74,0xedcc97];
  function expel(origin,yaw,type){
   const a=debris[next++%debris.length],sn=Math.sin(yaw),cs=Math.cos(yaw);
@@ -63,7 +81,7 @@ function makeEffects(world){
  function scuff(x,y,z,vx,vz,energy){
   const region=world.userData.climate;
   if(region===2||!energy)return;
-  const a=puffs[dustSlot++%puffs.length];
+  const a=puffs[dustSlot++%puffs.length];a.bore=false;
   a.p.set(x,y+.055,z);a.v.set(-vx*.072,.24*energy,-vz*.072);
   a.t=a.max=.23+energy*.18;a.spin=rnd()*6.28;a.strength=.27*energy;
   a.c.setHex(groundTint[region]||0xbeb7a2)
@@ -89,7 +107,7 @@ function makeEffects(world){
    const s=.049+rnd()*.02;
    tangent.copy(dir).addScaledVector(n,-dir.dot(n));
    // A compact plume expands away from the contact plane before it settles.
-   const a=puffs[dustSlot++%puffs.length];a.p.copy(to).addScaledVector(n,.066);
+   const a=puffs[dustSlot++%puffs.length];a.bore=false;a.p.copy(to).addScaledVector(n,.066);
    a.v.copy(n).multiplyScalar(.66+rnd()*.65).addScaledVector(tangent,1.2);a.v.y+=.42;
    a.strength=.59;a.t=a.max=.26+rnd()*.31;a.spin=rnd()*6.28;
    a.c.setHex(groundTint[world.userData.climate]||0xbeb7a2);
@@ -240,13 +258,18 @@ function makeEffects(world){
  pulse.rotation.x=-Math.PI/2;root.add(pulse);let time=0;
  function scan(pos){pulse.position.copy(pos);pulse.position.y-=.24;time=.93;pulse.visible=true}
  function update(dt){
+  for(const q of actions)if(q.mount&&(q.ttl-=dt)<=0){
+   const offset=q.type===3?.198:q.type===1?.242:.253;
+   expel(q.mount.localToWorld(tangent.set(-.034,.022,offset)),q.yaw,q.type);
+   q.mount=null
+  }
   let count=0;
   for(const a of puffs){
    if(a.t<=0)continue;
    a.t=Math.max(0,a.t-dt);const f=a.t/a.max;
    if(!a.t)continue;
    a.p.addScaledVector(a.v,dt);a.v.multiplyScalar(Math.exp(-dt*5));a.p.y+=.16*dt;
-   const size=.075+.91*(1-f*f);
+   const size=a.bore?.052+.31*(1-f*f):.075+.91*(1-f*f);
    tmp.position.copy(a.p);tmp.scale.set(size,size,a.strength*f*f);
    tmp.rotation.set(0,0,a.spin+f*.86);tmp.updateMatrix();
    dust.setMatrixAt(count,tmp.matrix);dust.setColorAt(count++,a.c)
@@ -258,11 +281,12 @@ function makeEffects(world){
  }
  function reset(){
   for(const a of debris)a.t=0;for(const a of traces)a.t=0;
+  for(const q of actions)q.mount=null;bolt=0;
   for(const a of puffs)a.t=0;dustSlot=dust.count=0;
   time=next=mark=trace=spark.count=streak.count=marks.count=0;pulse.visible=false;fog(null)
  }
  function dispose(){
   root.removeFromParent();texture.dispose();hole.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh)o.geometry.dispose();o.material?.dispose()})
  }
- reset();return {reset,update,scan,shot,expel,scuff,fog,dispose}
+ reset();return {reset,update,scan,shot,expel,discharge,scuff,fog,dispose}
 }

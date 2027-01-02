@@ -16,7 +16,7 @@ function onlineLeave(grace=0){
  if(match){
   clearInterval(match.timer);
   Object.assign(prefs,match.prev);
-  for(const r of match.seats)if(r.avatar)r.avatar.actor.root.visible=false;
+  for(const r of match.seats)if(r.avatar){r.avatar.actor.root.visible=false;r.avatar.actor.root.removeFromParent()}
   match=null
  }
  net?.close(grace)
@@ -49,6 +49,7 @@ function onlineSetup(){
    // Reuse prebuilt meshes and skeletons. Only duplicate selections require another rig.
    let actor=[...actors,...friends,...onlineModels].find(a=>a.person===r.operator&&!bots.some(b=>b.actor===a));
    if(!actor){actor=makeSoldier(world,r.operator%3,r.operator,0);onlineModels.push(actor)}
+   if(!actor.root.parent)world.add(actor.root);
    actor.setRegion(region,prefs.dusk);
    r.avatar={id:r.id,actor,name:r.name,ally:r.team===m.myTeam,seen:false};bots.push(r.avatar)
   }
@@ -224,16 +225,31 @@ function showNetworkShot(e){
  const own=r===match.me,b=own?p:r.avatar,hit=e.targets.length>0;
  if(!own){
   b.fire=1;b.lastShot=m.time;
+  if(b.seen&&prefs.quality&&!renderer.cpu&&dist(p,b)<12)fx.discharge(b.actor.muzzle,b.yaw,e.gun);
   S.shot(e.gun,.48/(1+.072*dist(p,b)),Math.sin(bearing(p,b)-p.yaw));
+  const side=Math.sin(bearing(p,b)-p.yaw);
   if(e.targets.includes(match.me.id)){
-   p.hurt=1;p.lastHurt=m.time;p.hitSide=-Math.sin(bearing(p,b)-p.yaw);m.damage.push({yaw:bearing(p,b),t:m.time});S.cue('hurt')
+   p.shock=clamp(p.shock+side*.025,-.045,.045);
+   p.hurt=1;p.lastHurt=m.time;p.hitSide=-side;m.damage.push({yaw:bearing(p,b),t:m.time});S.cue('hurt')
   }
  }else if(hit){
   p.hit=1;if(e.head)p.head=1;S.cue(e.head?'head':'hit');
   if(e.kill){p.kill=1;notice(e.head?'KAFADAN ELEME':'ELEME',1);S.cue('kill')}
  }
  const from=own?m.third?hero.muzzle.getWorldPosition(new V()):new V(p.x,p.eye-.13,p.z):b.actor.muzzle.getWorldPosition(new V());
- fx.shot(from,new V(...e.end),hit,own&&!m.third)
+ const end=new V(...e.end);
+ // Only trigger a near-pass cue for an actual enemy tracer crossing the
+ // local head volume, never a projected extension behind cover.
+ if(!own&&!b.ally&&!m.dead&&!e.targets.includes(match.me.id)&&m.time>(m.passAt||0)){
+  const dx=end.x-from.x,dy=end.y-from.y,dz=end.z-from.z;
+  const x=p.x-from.x,y=p.eye-from.y,z=p.z-from.z;
+  const t=(x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz+.0001);
+  if(t>0&&t<1&&Math.hypot(x-dx*t,y-dy*t,z-dz*t)<.94){
+   const pan=clamp(((dx*t-x)*Math.cos(p.yaw)+(dz*t-z)*Math.sin(p.yaw))*1.3,-1,1);
+   S.pass(pan);m.passAt=m.time+.22;p.shock+=pan*.006
+  }
+ }
+ fx.shot(from,end,hit,own&&!m.third)
 }
 function onlineTick(dt){
  if(!match)return;

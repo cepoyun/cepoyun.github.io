@@ -122,9 +122,10 @@ function updateShoulder(dt,roll){
  if(!prefs.third||m.dead||p.aim>.62){p.boom=p.shoulderSide=undefined;return}
  const narrow=W/H<1.15,stable=prefs.stabilize?.2:1;
  // Ease the shoulder towards the centre before it hits a side wall.
- const follow=stable*(.044*p.lean+.043*p.sprint-.022*p.sx);
- const offset=(narrow?clamp(W/H-.055,.425,.60):.716)+follow;
- const room=wall(p.x,p.eye,p.z,cy,0,sy,offset+.16);
+ const sign=prefs.shoulderLeft?-1:1,close=prefs.framing===0,wide=prefs.framing===2;
+ const follow=sign*stable*(.044*p.lean+.043*p.sprint-.022*p.sx);
+ const offset=(narrow?clamp(W/H-.055,.425,.60):.716)*(wide?1.34:close?.84:1)+follow;
+ const room=wall(p.x,p.eye,p.z,cy*sign,0,sy*sign,offset+.16);
  const target=clamp(room-.16,.32,offset);
  p.shoulderSide=!dt||p.shoulderSide===undefined?target:smooth(p.shoulderSide,target,target<p.shoulderSide?24:10,dt);
  // Close stance in combat, broader framing as the runner accelerates. Keep
@@ -132,22 +133,26 @@ function updateShoulder(dt,roll){
  const pressure=p.aim>.02||firing||m.time-p.lastShot<.64;
  p.shoulderSet=dt?smooth(p.shoulderSet||0,pressure?1:0,pressure?14:6,dt):+pressure;
  const stance=p.shoulderSet,push=p.kick*stable*(.026+.40*guns[p.gun].kick);
- const back=(narrow?2.32:2.035)+(narrow?.31:.44)*p.run+(narrow?.40:.61)*p.sprint+push-.105*stance;
+ // Wide keeps the entire stride in view. Match the lens to the screen
+ // aspect, keeping both shoulder choices on the same central sight ray.
+ const base=wide?(narrow?3.83:4.88):close?(narrow?1.92:1.61):narrow?2.32:2.035;
+ const back=base+((narrow?.31:.44)*p.run+(narrow?.40:.61)*p.sprint)*(wide?.54:1)+push-(wide?.27:.105)*stance;
  // Counteract a portion of vertical eye bounce in TPS without shifting hits.
  const damp=stable*(p.weight*.009*Math.sin(p.bob*2-.86)+.43*p.air);
- const side=p.shoulderSide,up=(narrow?.365:.303)+.12*p.duck+.075*p.vaultWeight-(narrow?.055:.102)*p.sprint-damp;
+ const side=p.shoulderSide*sign,up=(narrow?.365:.303)+.12*p.duck+.075*p.vaultWeight-(narrow?.055:.102)*p.sprint-damp;
  const x=-back*dx+cy*side,y=up-back*dy,z=-back*dz+sy*side;
  let safe=1;
  for(let r=-1;r<=1;r++){
   safe=Math.min(safe,wall(p.x+cy*.135*r,p.eye+(r?-.1:.09),p.z+sy*.135*r,x,y,z,1))
  }
+ if(y<0)safe=Math.min(safe,(p.eye-.125)/-y);
  if(x)safe=Math.min(safe,(Math.sign(x)*36.77-p.x)/x);
  if(z)safe=Math.min(safe,(Math.sign(z)*36.77-p.z)/z);
  safe=clamp(safe-.073);
  p.boom=!dt||p.boom===undefined?safe:Math.min(safe,smooth(p.boom,safe,13,dt));
  const pull=clamp(p.aim/.62),clearance=clamp((focus-.58)/.68);
  const ratio=p.boom*(1-pull*pull*(3-2*pull))*clearance;
- if(ratio<.015||p.boom<.30||focus<.78)return;
+ if(ratio<.015||p.boom*base<.59||focus<.78)return;
  for(const b of bots){
   if(b.hp<=0||b.ally)continue;
   const u=b.x-p.x,v=b.z-p.z,t=(u*sy-v*cy)/Math.max(.01,cp),eye=p.eye+dy*t-(b.y||0);
@@ -159,7 +164,7 @@ function updateShoulder(dt,roll){
  camera.fov+=ratio*((narrow?2.25:.9)+1.55*p.run-1.35*stance);
  // Switch hands before the lens can clip the helmet. Continue the lens
  // travel to the sight even after hiding the third-person mesh.
- if(ratio<.39)return;
+ if(ratio*base<.79)return;
  m.third=hero.root.visible=true;hero.root.position.set(p.x,p.y,p.z);hero.root.rotation.y=pi-yaw;
  const pace=clamp(p.speed/Math.max(.01,Math.hypot(p.vx,p.vz)));
  hero.update(dt,{time:m.time,player:true,pin:true,hitSide:p.hitSide,gun:p.gun,gait:p.gait,sprint:p.sprint,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,

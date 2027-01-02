@@ -1,16 +1,18 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.11.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.12.0
 
 ## Çevrim içi takım maçı
 
-Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.11.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.12.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
 - Özel odalar PeerJS üzerinden eşleşir. Aynı tarayıcıdaki sekmeler destekleniyorsa BroadcastChannel kullanır ve katılımcının ekranında **Aynı tarayıcı** yazar. Ayrı cihazlarda **WebRTC** görünür. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bağlantı kurulurken mevcut PeerJS aktarıcıları için UDP ile birlikte TCP de denenir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
 
 Lobide **ms** değeri oyuncu ile kurucu arasındaki gidiş dönüş süresini gösterir. Maç ekranında katılımcı kendi gecikmesini, kurucu ise aktif ağ bağlantıları arasındaki en yüksek değeri görür. Aynı tarayıcıdaki bağlantılar **Yerel** olarak işaretlenir ve ölçüme katılmaz.
+
+Sürüm 0.12.0 ile her iki uç desteklediğinde sık gönderilen konum ve maç durumu mesajları daha küçük bir ikili biçim kullanır. Konum güncellemesi 18 bayttır. Sekiz kişilik maç durumu paketinin boyutu 164–300 bayt arasında değişir. Bunlar ağ protokollerinin ek yükünü içermez. Her güncelleme bağımsızdır. Ağ yavaşsa bekleyen hareketler birikmez. Atış, yeniden katılım ve sonuç mesajlarının biçimi korunur. Önceki 0.11.0 istemcileriyle bağlantıda eski JSON biçimi kullanılır.
 
 ### Kısa bağlantı kesintileri
 
@@ -47,7 +49,11 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 07 · Çam Sırtı | Kereste sahası, bıçkıhane ve gözetleme kulesi |
 | 08 · Güneş Santrali | Alıcı kule, güneş panelleri ve trafo |
 
+**Ayarlar → Kamera → Omuz üstü** seçiliyken **TPS mesafesi** ve **TPS omzu** seçeneklerini kullanabilirsin. Yakın görünümde sırt ekipmanları daha belirgindir. Geniş görünümde koşarken ayaklarını da takip edebilirsin. Duvarlar ve dar geçitler kamerayı geçici olarak yaklaştırır. Omuz değiştirirken nişan noktası aynı kalır.
+
 Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Sırt** düğmesiyle çantayı ve ekipmanı görebilirsin. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. **Atış** seçeneği seçili silahla durma, nişana kalkma, ateş ve yeniden doldurma hareketlerini tekrarlayan sessiz bir ön izlemedir. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
+
+Operatörün göğüs ve bel kayışları, kask kaplaması, kılıfı ve yük cepleri gövdeye göre şekillenir. Ani geri dönüşte basan ayak yeni adıma geçene kadar yükü taşır. Kovan çıkışının zamanı silahın mekanizmasına bağlıdır. Dengeli ve Yüksek modlarında yakın atışlarda kovan ve namlu dumanı mevcut parçacık havuzlarından çizilir.
 
 Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
 
@@ -78,7 +84,7 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 - arena.js sekiz ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
 - music.js, watch-1.mp3 ve watch-2.mp3 ile menü müziğini yönetir.
 - footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
-- transport.js, room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
+- transport.js, packets.js, room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
 - soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
 - ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.
@@ -88,9 +94,9 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 
 test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, yön değiştirirken ayakların yere basmasını, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 24 maç simülasyonunu, çevrim içi puanlamayı ve yapay sensör verisi ile jiroskop davranışını sınar. Gerçek cihaz performansını ölçmez.
 
-### Üç ayrı tarayıcıyla bağlantı testi
+### Üç ve sekiz ayrı tarayıcıyla bağlantı testleri
 
-Derlemeden sonra isteğe bağlı olarak aşağıdaki testi çalıştırabilirsin. Her komutta ilk profil odayı kurar. Sırasıyla Galaxy S24, iPhone 15 ve Pixel 8 kurucu olur.
+Derlemeden sonra isteğe bağlı olarak aşağıdaki testi çalıştırabilirsin. İlk üç çalıştırmada ilk profil odayı kurar. Sırasıyla Galaxy S24, iPhone 15 ve Pixel 8 kurucu olur.
 
 ```sh
 python -m pip install playwright==1.62.0
@@ -99,6 +105,10 @@ npm install --prefix tests --no-save --package-lock=false peer@1.0.2
 python tests/phones.py
 REVERSE=1 python tests/phones.py
 PIXEL_HOST=1 python tests/phones.py
+FULL_ROOM=1 python tests/phones.py
 ```
 
-Test, birbirinden bağımsız üç Chromium işlemi ve yerel PeerServer ile STUN hizmetleri kullanır. Sekmeler arası kanal kullanılmadığını, davetle katılımı, WebRTC mesajlarını, gecikme göstergesini, hareketi, ateşi, şarjör değiştirmeyi, bağlantı yenilendikten sonra skorun korunmasını ve maç sonunu denetler. Bu testte WebGL kapalıdır. Gerçek telefon, Safari, mobil ağ veya grafik performansı testi yerine geçmez.
+Test, birbirinden bağımsız Chromium işlemleri ve yerel PeerServer ile STUN hizmetleri kullanır. Sekmeler arası kanal kullanılmadığını, davetle katılımı, WebRTC mesajlarını, gecikme göstergesini, hareketi, ateşi, şarjör değiştirmeyi, bağlantı yenilendikten sonra skorun korunmasını ve maç sonunu denetler. Bu testte WebGL kapalıdır. Gerçek telefon, Safari, mobil ağ veya grafik performansı testi yerine geçmez.
+
+
+FULL_ROOM seçeneği sekiz ayrı işlemi aynı cihazda çalıştırır. Bu sınama normal üç kişilik testten daha fazla bellek ve işlemci kullanır. Süreyi hızlandırmadan üç dakikalık maçı tamamlar ve sekiz sonuç ekranının sırasını, elemeleri, ölümleri, asistleri ve puanları karşılaştırır. Yükleme bitince gereksiz bağlantı yenileme olmadığını doğrular. Sonra bir veri kanalını kasıtlı olarak kapatır ve tekrar katılımı sınar.

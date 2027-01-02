@@ -17,7 +17,7 @@ function openRoom(inviteCode){
     <button class="glass btn" id="roomJoin">ODAYA KATIL</button></div>
   </div>
   <div id="roomStatus" role="status"></div>
-  <div class="roomNote">Her iki cihazda da v0.11.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
+  <div class="roomNote">Her iki cihazda da v0.12.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
  const name=$('roomNickname'),code=$('roomCode');
  name.value=roomName(prefs.nickname)||personnel[op][0];
  if(typeof inviteCode==='string'&&/^\d{8}$/.test(inviteCode))code.value=inviteCode;
@@ -186,12 +186,19 @@ function connectRoom(host,code,me,collisions=0){
   if(pending>512*1024)return drop(c);
   // Don't queue stale motion behind a slow radio. Reliable events (fire,
   // respawn state on the next sync, and final scores) are never coalesced.
-  if(transient&&pending>12288)return;
+  // Keep a few updates in flight but never build up a seconds-long
+  // backlog. A freshly delivered snapshot contains every seat.
+  if(transient&&pending>Math.max(2048,4*(data.byteLength||data.length)))return;
   try{c.send(data)}catch{drop(c)}
  }
  function frame(obj){
-  const raw=JSON.stringify({type:'game',obj});
-  for(const [c,l] of links)if(l.id>=0&&l.active)write(c,raw,obj.k==='move'||obj.k==='sync')
+  const motion=obj.k==='move'||obj.k==='sync';
+  let packet,raw;
+  for(const [c,l] of links)if(l.id>=0&&l.active){
+   // Encode at most once per format regardless of how many players joined.
+   const data=motion&&l.packed?(packet??=packMotion(obj)):(raw??=JSON.stringify({type:'game',obj}));
+   write(c,data,motion)
+  }
  }
  function sync(start){
   if(closed||started)return;
@@ -205,7 +212,7 @@ function connectRoom(host,code,me,collisions=0){
   started=start;
   for(const [c,l] of links)if(l.profile){
    if(start)tickets.set(l.ticket,l.id);
-   write(c,JSON.stringify({type:'roster',players,id:l.id,metrics:1,region:room.region,dusk:room.dusk,start}));
+   write(c,JSON.stringify({type:'roster',players,id:l.id,metrics:1,packed:+l.packed,region:room.region,dusk:room.dusk,start}));
    if(room.players!==players)return
   }
   if(start){onlineBegin();return}
@@ -225,12 +232,12 @@ function connectRoom(host,code,me,collisions=0){
   }
   for(const [prev,l] of links)if(l.ticket===msg.ticket)discard(prev);
   if(!started&&room.players.length>=8&&Array.from(links.values()).filter(l=>l.profile).length>=7)return reject(c,'full');
-  clearTimeout(link.timeout);link.ticket=msg.ticket;link.active=true;link.metrics=msg.metrics===1;
+  clearTimeout(link.timeout);link.ticket=msg.ticket;link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;
   link.profile={name:msg.name,operator:msg.operator};
   if(!started){sync(false);probe(c,link,performance.now());return}
   link.id=seat;
   match.seats[seat].lastPacket=performance.now();
-  write(c,JSON.stringify({type:'resume',id:seat,metrics:1,data:match.started?onlineSnapshot('sync'):null}))
+  write(c,JSON.stringify({type:'resume',id:seat,metrics:1,packed:+link.packed,data:match.started?onlineSnapshot('sync'):null}))
  }
  function reject(c,why){
   write(c,JSON.stringify({type:'denied',why}));setTimeout(()=>discard(c),350)
@@ -238,7 +245,14 @@ function connectRoom(host,code,me,collisions=0){
  function receive(c,raw){
   const link=links.get(c);
   if(!link||closed||!c.open)return;
-  if(typeof raw!=='string'||raw.length>(started?32768:2048))return drop(c);
+  if(typeof raw!=='string'){
+   if(!started||!link.active||!link.packed)return drop(c);
+   const obj=unpackMotion(raw,host,room.players.length);
+   if(!obj)return drop(c);
+   link.received=performance.now();
+   return onlineReceive(link.id,obj)
+  }
+  if(raw.length>(started?32768:2048))return drop(c);
   let msg;try{msg=JSON.parse(raw)}catch{return drop(c)}
   if(!msg||typeof msg!=='object'||Array.isArray(msg))return drop(c);
   link.received=performance.now();
@@ -264,7 +278,7 @@ function connectRoom(host,code,me,collisions=0){
   if(!host&&msg.type==='denied')return fail(msg.why==='full'?'Oda dolu.':'Maç başladı. Bir sonraki maçı bekle.');
   if(started){
    if(!host&&recovering&&msg.type==='resume'&&msg.id===room.id&&match){
-    link.active=true;link.metrics=msg.metrics===1;recovering=false;wire.connected();clearTimeout(link.timeout);
+    link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;recovering=false;wire.connected();clearTimeout(link.timeout);
     if(msg.data&&match.loaded){
      readSnapshot(msg.data);
      // Snap to the host's confirmed position, not a speculative movement.
@@ -283,7 +297,7 @@ function connectRoom(host,code,me,collisions=0){
      !Number.isInteger(region)||region<0||region>=maps.length||
      !players.every((p,i)=>validProfile(p)&&p.id===i&&p.team===i%2)||
      players[id].name!==me.name||players[id].operator!==me.operator)return drop(c);
-  wire.connected();clearTimeout(link.timeout);welcomed=link.active=true;link.metrics=msg.metrics===1;recovering=false;
+  wire.connected();clearTimeout(link.timeout);welcomed=link.active=true;link.metrics=msg.metrics===1;link.packed=msg.packed===1;recovering=false;
   Object.assign(room,{players:players.map(({name,operator,id,team})=>({name,operator,id,team})),id,region,dusk,route:c.local?'Aynı tarayıcı':'WebRTC'});
   if(start){started=true;onlineBegin()}else {showRoom(room,code);if(link.sent==null)probe(c,link,performance.now())}
  }
@@ -315,7 +329,7 @@ function connectRoom(host,code,me,collisions=0){
    link.open=true;expire(5500);
    if(!host){
     status('Bağlantı kuruldu. Takım bilgileri bekleniyor…');
-    write(c,JSON.stringify({type:'join',...me,ticket,metrics:1}))
+    write(c,JSON.stringify({type:'join',...me,ticket,metrics:1,packed:1}))
    }
   }
   c.on('data',raw=>receive(c,raw));
@@ -333,11 +347,14 @@ function connectRoom(host,code,me,collisions=0){
     else write(c,'{"type":"pulse"}')
    }else if(host&&match?.started)probe(c,l,now);
    else if(!host&&match?.started&&!recovering){
+    // Building the level can block the main thread for several seconds.
+    // A lobby pong predates both the scene and the first in-game probe.
+    // Only time the return path once this client has actually played.
+    if(!l.inGame){l.inGame=true;l.pong=now;l.sent=null}
     // A one-way outage can leave an apparently open channel still receiving
     // snapshots. Probe the return path before the host releases our seat.
     if(now-l.received>4400||l.pong&&now-l.pong>6900)repair();
     else {
-     l.pong ||= now;
      if(l.metrics&&!c.local)probe(c,l,now);
      else write(c,'{"type":"probe"}')
     }

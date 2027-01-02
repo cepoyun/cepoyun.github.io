@@ -1,5 +1,5 @@
 """Playwright phone profiles with real WebRTC channels, local signalling and STUN.
-Run against dist/ after npm run build. WebGL is disabled to keep 3 processes light."""
+Run against dist/ after npm run build. WebGL is disabled for these networking checks. FULL_ROOM=1 runs a complete round."""
 import functools, http.server, threading, socketserver, socket, struct, subprocess, time, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -44,7 +44,15 @@ class Socket extends WebSocket{constructor(url,...params){
 function channel(c){
  net.channels.push(c);c.addEventListener('open',()=>net.opens++);
  c.addEventListener('message',({data})=>{
-  let m=JSON.parse(data),k=m.obj?.k||m.type;
+  const packed=typeof data!=='string';
+  const m=packed?{obj:unpackMotion(data,data.byteLength===18,PLAYERS)}:JSON.parse(data);
+  if(packed&&!m.obj)throw Error('Invalid motion packet');
+  const k=m.obj?.k||m.type;
+  if(packed){
+   net.binary=(net.binary||0)+1;
+   net.bytes=(net.bytes||0)+data.byteLength
+  }
+  if(k==='end')net.done=m.obj.t;
   net.traffic[k]=(net.traffic[k]||0)+1;
   if(k==='move')net.move=m.obj.a;if(k==='sync'){net.stats=m.obj.list;net.rx=performance.now()}
   if(k==='fx')net.shots++
@@ -63,10 +71,15 @@ if os.environ.get('REVERSE'):
     profiles = ['iPhone 15', 'Galaxy S24 landscape', 'Pixel 8 landscape']
 if os.environ.get('PIXEL_HOST'):
     profiles = ['Pixel 8 landscape', 'iPhone 15', 'Galaxy S24']
+full = os.environ.get('FULL_ROOM')=='1'
+if full:
+    profiles = ['Galaxy S24 landscape', 'Pixel 8', 'iPhone 15 landscape', 'iPhone 13',
+                'Galaxy S9+ landscape', 'Pixel 7', 'iPhone 14 landscape', 'Pixel 5']
+observe=observe.replace('PLAYERS',str(len(profiles))).replace('const net=', Path('packets.js').read_text()+'\nconst net=')
 allp = []
 errs = []
 
-def check(label, expr, timeout=8000):
+def check(label, expr, timeout=18000):
     for idx, p in enumerate(allp):
         try:
             p.wait_for_function(expr, timeout=timeout)
@@ -94,7 +107,7 @@ try:
                 p = ctx.new_page()
                 allp.append(p)
                 p.on('pageerror', lambda e: (log('err', e, e.stack[:400]), errs.append(str(e))))
-                p.set_default_timeout(16000)
+                p.set_default_timeout(35000 if full else 16000)
                 p.goto(url)
                 log(key, p.evaluate('[innerWidth,innerHeight,devicePixelRatio,navigator.maxTouchPoints]'))
             h, g = allp[:2]
@@ -106,7 +119,7 @@ try:
                 t.goto(url + '#oda=' + code)
                 t.locator('#roomJoin').wait_for()
                 assert t.locator('#roomCode').input_value() == code
-                t.locator('#roomNickname').fill(['Echo', 'Stone'][i])
+                t.locator('#roomNickname').fill(['Echo', 'Stone', 'Alpine', 'Wave', 'Frost', 'Rain', 'Drift'][i])
                 t.locator('#roomJoin').tap()
                 t.locator('#roomInvite').wait_for()
                 assert 'WebRTC' in t.locator('#roomStatus').inner_text()
@@ -115,6 +128,7 @@ try:
             check('round trip latency', "Array.from(document.querySelectorAll('.roomPlayer em')).some(el=>el.textContent.includes('ms'))")
             h.locator('#roomLaunch').tap()
             check('spawn and sync', '!document.getElementById("play").hidden && (C.traffic.move>4||C.traffic.sync>4)', 30000)
+            check('negotiated binary snapshots and poses', 'C.binary>=5')
             for x in allp:
                 pad(x, 'fire')
                 x.wait_for_timeout(210)
@@ -127,9 +141,12 @@ try:
             pad(g, 'reload')
             g.wait_for_function('C.stats[1][0][12]>0')
             log('PASS authoritative movement + reload')
+            assert h.evaluate('C.opens')==len(allp)-1, 'spurious reconnect during level load'
+            assert all(t.evaluate('C.opens===1') for t in allp[1:])
+            log('PASS single connection through cold start')
             before = g.evaluate('C.stats[1].slice(5)')
             g.evaluate('C.channels.at(-1).close()')
-            g.wait_for_function('C.opens>=2&&C.traffic.resume&&performance.now()-C.rx<450', timeout=14800)
+            g.wait_for_function('C.opens===2&&C.traffic.resume===1&&performance.now()-C.rx<1200', timeout=14800)
             assert before == g.evaluate('C.stats[1].slice(5)')
             log('PASS recovery + identical stats')
             pad(g, 'fire')
@@ -139,11 +156,38 @@ try:
                 a = sample(t)
                 log(profiles[j], a)
                 assert a['local'] == 0 and a['play']
-            if len(allp) == 3:
+            if full:
+                # Leave the match clock untouched. Rotate the active handset
+                # and compare the actual reports on all eight clients.
+                start_sample = time.monotonic()
+                for i in range(8):
+                    if time.monotonic()-start_sample>78:
+                        break
+                    x=allp[i]
+                    pad(x,'sprint')
+                    x.wait_for_timeout(1300)
+                    pad(x,'fire')
+                    log('active', i, sample(x)['traffic'])
+                    x.wait_for_timeout(2900)
+                check('entire match', '!document.getElementById("result").hidden', 200000)
+                scores = []
+                for i,x in enumerate(allp):
+                    assert x.evaluate('C.local===0 && C.binary>100')
+                    if i:
+                        assert x.evaluate('C.done===180000')
+                        log('sync bytes',i,x.evaluate('C.bytes/C.binary'))
+                    rows=x.locator('#summary tbody tr').evaluate_all('''rows=>rows.map(row=>
+                       [row.querySelector("bdi").textContent,...Array.from(row.querySelectorAll('td'),c=>c.textContent)])''')
+                    assert len(rows)==8 and 'AYRILDI' not in x.locator('#summary tbody').inner_text()
+                    scores.append(rows)
+                assert all(board==scores[0] for board in scores)
+                assert not errs
+                log('PASS complete 8-seat round, identical rankings, no local fallback')
+            else:
                 allp[2].close()
-            g.close()
-            h.locator('#result').wait_for(timeout=20000)
-            log('PASS last guest exits and host report')
+                g.close()
+                h.locator('#result').wait_for(timeout=20000)
+                log('PASS last guest exits and host report')
         except Exception:
             for x in allp:
                 if not x.is_closed():

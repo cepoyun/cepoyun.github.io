@@ -54,7 +54,7 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0110">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0120">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  for(const track of ['watch-1.mp3','watch-2.mp3']){
@@ -65,7 +65,7 @@ function checkBuild(){
  }
  assert.doesNotMatch(embedded,/watch-[12]\.mp3/);
  const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0110"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0120"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -170,11 +170,12 @@ function checkMaps(){
   assert.equal(world.children.length,0);assert.equal(world.userData.arenaBlocks,undefined);
   assert.equal(world.fog,null);assert.equal(world.background,null)
  }
+ const mount=new THREE.Group(),barrel=new THREE.Object3D();mount.add(barrel);
  const fx=makeEffects(world),from=new THREE.Vector3(0,1,0),to=new THREE.Vector3(1,0,1);
  for(let i=0;i<2400;i++){
   fx.shot(from,to,i%2===1,i%3===1);
   if(i%30===0)fx.scan(from);
-  if(i%5===0)fx.expel(from,i/40,i%4);
+  if(i%5===0){mount.rotation.y=i/40;fx.discharge(barrel,i/40,i%4)}
   if(i%10===0)fx.scuff(1,0,1,3.3,1,.7);
   fx.fog(i%600===0?null:{x:0,y:.1,z:10,r:4.2,start:1,t:1+(i%600)/60});
   fx.update(1/60)
@@ -194,7 +195,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
- if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','transport','room','report','online');
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','packets','transport','room','report','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -282,6 +283,19 @@ scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control
    p.aim=p.pitch=p.yaw=0;p.duck=0
   }
  }
+ for(const side of [false,true]){
+  prefs.shoulderLeft=side;
+  let previous=0;
+  for(const choice of [0,1,2]){
+   prefs.framing=choice;updateCamera(0);
+   assert.ok(m.third&&camera.position.z>previous&&Math.sign(camera.position.x)===(side?-1:1));
+   assert.ok(new V(0,p.eye,-54).project(camera).setZ(0).length()<.00001);
+   previous=camera.position.z;
+   p.pitch=1.19;updateCamera(0);assert.ok(camera.position.y>=.12);p.pitch=0
+  }
+ }
+ prefs.framing=1;prefs.shoulderLeft=false;updateCamera(0);
+ console.log('PASS both camera shoulders and three distances, floor clearance and reticle alignment');
  // The lens crosses into ADS without reversing or walking off the shot ray.
  p.yaw=p.pitch=p.aim=0;
  let z=Infinity;
@@ -545,6 +559,36 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   assert.equal(btn.echo.hidden,true);assert.equal(btn.smoke.hidden,true);
   assert.equal(new Set(match.seats.map(r=>r.pose[1]+' '+r.pose[3])).size,size);
  }
+ // Motion packets are independent. Vary population, life, angle, signs,
+ // equipment and optional fields, then corrupt packet lengths and role.
+ for(let count=2;count<=8;count++){
+  const list=[];
+  for(let i=0;i<count;i++){
+   const a=[i,36.487-i*10,i*.317,-36.453+i*10,3.14-i*.79,-1.32+i*.12,
+      .71,i%4,.302,.997,.45,i%2,.09,.737];
+   const bytes=packMotion({k:'move',a});
+   assert.equal(bytes.byteLength,18);assert.equal(unpackMotion(bytes,false,count),undefined);
+   const dec=unpackMotion(bytes,true,count);
+   assert.ok(legalPose(dec.a)&&dec.a.every((v,j)=>Math.abs(a[j]-v)<.002));
+   list.push([a,i?46.51:100,i&1?130.63:0,i&2?131.29:0,i%2,i,i,i,i,i*400,i*21,i*333.33])
+  }
+  const msg={k:'sync',t:86045,list};
+  const data=packMotion(msg);
+  const result=unpackMotion(data,false,count);
+  assert.equal(result.t,msg.t);
+  assert.ok(data.byteLength<JSON.stringify({type:'game',obj:msg}).length*.55);
+  result.list.forEach((q,i)=>{
+   assert.ok(legalPose(q[0]));
+   assert.ok(q.slice(1).every((v,j)=>Math.abs(v-list[i][j+1])<.00001))
+  });
+  for(let i=0;i<data.byteLength;i++)assert.equal(unpackMotion(data.slice(0,i),false,count),undefined);
+  assert.equal(unpackMotion(data,true,count),undefined);
+  assert.equal(unpackMotion(data,false,count-1),undefined);
+  assert.equal(unpackMotion(new Uint8Array(data.byteLength),false,count),undefined);
+  new Uint8Array(data)[23]=255;
+  assert.equal(unpackMotion(data,false,count),undefined)
+ }
+ console.log('PASS 2–8 seat binary pose and snapshot round trips, truncated frames, flags, direction and byte budget');
  roomTest(true,8);
  const [a,b,c]=match.seats;
  onlineReceive(1,{k:'end',kills:15});onlineReceive(1,{k:'fire',a:[0,NaN],spread:0});
