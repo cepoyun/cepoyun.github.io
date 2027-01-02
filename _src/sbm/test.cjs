@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=090">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=091">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  const expected=web.replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=090"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=091"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -502,6 +502,10 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
  assert.equal(personalScore({kills:2,assists:1,heads:1,damage:119,held:3.8,count:1}),442);
  assert.equal(roomName('<b>Ali</b>'),'');assert.equal(roomName('  Yağız  3 '),'Yağız 3');
  assert.equal($('joinRoom').onclick,openRoom);
+ const defaults={iceServers:[{urls:'stun:one'},{urls:['turn:two:3478','turn:three:3478?transport=tcp']}]};
+ const ice=roomTransport(defaults).config.iceServers;
+ assert.equal(ice[0].urls,'stun:one');assert.equal(ice[1].urls.length,3);
+ assert.equal(ice[1].urls[2],'turn:two:3478?transport=tcp');assert.equal(defaults.iceServers[1].urls.length,2);
  const events=[];
  function roomTest(host,size){
   state='home';prefs.region=5;prefs.game=2;

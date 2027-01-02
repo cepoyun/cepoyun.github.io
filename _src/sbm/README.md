@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.1
 
 ## Çevrim içi takım maçı
 
@@ -8,7 +8,7 @@ Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
-- Özel odalar PeerJS üzerinden eşleşir. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
+- Özel odalar PeerJS üzerinden eşleşir. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bağlantı kurulurken mevcut PeerJS aktarıcıları için UDP ile birlikte TCP de denenir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
 
 ## Maç raporu
 

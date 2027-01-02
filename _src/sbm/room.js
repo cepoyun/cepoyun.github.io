@@ -74,12 +74,23 @@ function showRoom(room,code){
  roomNotice(room.host?(room.players.length<2?'Kodu paylaş. Başlamak için bir oyuncu daha gerekli.':'Takımlar hazır. Maçı başlatabilir veya oyuncu bekleyebilirsin.'):'Kurucunun maçı başlatması bekleniyor.')
 }
 
+// Keep PeerJS's existing ICE services. Include TCP relay candidates on
+// networks where UDP is restricted, without changing global library settings.
+function roomTransport(defaults){
+ if(!defaults?.iceServers)return {};
+ const iceServers=defaults.iceServers.map(s=>{
+  const urls=[].concat(s.urls);
+  const extra=urls.filter(u=>/^turn:[^?]+$/.test(u)).map(u=>u+'?transport=tcp');
+  return extra.length?{...s,urls:[...urls,...extra]}:s
+ });
+ return {config:{...defaults,iceServers}}
+}
 function connectRoom(host,code,me){
  const PeerClass=typeof Peer==='function'?Peer:globalThis.Peer;
  if(!PeerClass||!globalThis.RTCPeerConnection)return roomNotice('Bu tarayıcıda WebRTC kullanılamıyor.');
  if(host)code=String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000);
  const address='sbm-090-'+code,links=new Map();
- let peer,started=false,ready=false;
+ let peer,started=false,ready=false,checking=false;
  const room=net={
   host,id:host?0:-1,region:prefs.region,dusk:!!prefs.dusk,players:[],
   close(grace=0){
@@ -96,7 +107,10 @@ function connectRoom(host,code,me){
   send(obj){if(!host&&started)frame(obj)},
   broadcast(obj){if(host&&started)frame(obj)}
  };
- const deadline=setTimeout(()=>fail('Bağlantı zaman aşımına uğradı. Oda dolu veya maç başlamış olabilir. Ağı ve kodu kontrol et.'),18000);
+ const deadline=setTimeout(()=>fail(checking?
+  'Oda bulundu ancak oyuncular arasında bağlantı kurulamadı. Wi-Fi veya mobil veriyle tekrar dene.':
+  ready?'Odaya ulaşılamadı. Kodu kontrol et ve kurucunun lobide olduğundan emin ol.':
+  'Oda hizmetine ulaşılamadı. İnternet bağlantını kontrol et.'),26000);
  function fail(text){
   if(net!==room||started)return;
   room.close();openRoom();if(!host)$('roomCode').value=code;roomNotice(text)
@@ -173,20 +187,33 @@ function connectRoom(host,code,me){
     [...links.keys()].some(x=>x.peer===c.peer)||(!host&&c.peer!==address)){c.close();return}
   const link={id:host?-1:0};
   links.set(c,link);
-  if(host)link.timeout=setTimeout(()=>drop(c),15000);
-  c.on('open',()=>{if(!host&&links.has(c))write(c,JSON.stringify({type:'join',...me}))});
+  if(host)link.timeout=setTimeout(()=>drop(c),29000);
+  c.on('iceStateChanged',phase=>{
+   if(!host&&net===room&&!started&&!checking&&phase==='checking'){
+    checking=true;roomNotice('Oda bulundu. Oyuncular arasında bağlantı kuruluyor…')
+   }
+  });
+  c.on('open',()=>{
+   if(!host&&links.has(c)){
+    roomNotice('Bağlantı kuruldu. Takım bilgileri bekleniyor…');
+    write(c,JSON.stringify({type:'join',...me}))
+   }
+  });
   c.on('data',raw=>receive(c,raw));
   c.on('close',()=>drop(c));c.on('error',()=>drop(c))
  }
  roomNotice(host?'Oda kuruluyor…':'Odaya bağlanılıyor…');
  for(const id of ['roomHost','roomJoin','roomNickname','roomCode'])$(id).disabled=true;
  try{
-  peer=new PeerClass(host?address:undefined);
+  // Avoid a separate HTTP round-trip to allocate guest IDs.
+  const guestId=host?null:'sbm-g-'+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('-');
+  const defaults=typeof peerOptions!=='undefined'?peerOptions.defaultConfig:globalThis.peerjs?.util?.defaultConfig;
+  peer=new PeerClass(host?address:guestId,roomTransport(defaults));
   peer.on('open',()=>{
    if(net!==room||ready)return;
    ready=true;
    if(host){clearTimeout(deadline);sync(false)}
-   else attach(peer.connect(address,{label:'sbm-090',reliable:true,serialization:'raw'}))
+   else {roomNotice('Davet kodu kontrol ediliyor…');attach(peer.connect(address,{label:'sbm-090',reliable:true,serialization:'raw'}))}
   });
   peer.on('connection',c=>host?attach(c):c.close());
   peer.on('call',call=>call.close());
