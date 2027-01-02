@@ -42,7 +42,10 @@ function layout(){
  const j=pos.joy,R=23*U*prefs.controls/100,gap=j.r+R+21*U;
  let sxRun=j.x,syRun=j.y-gap;
  if(changes.sprint?.x===undefined){
-  for(const a of [0,.72,-.72,1.29,-1.29,1.85,-1.85,2.52,-2.52,Math.PI]){
+  // Leave the pack visible on tall screens. Explicit layouts take priority.
+  const angles=[0,.72,-.72,1.29,-1.29,1.85,-1.85,2.52,-2.52,Math.PI];
+  if(portrait&&!changes.joy)angles.unshift(-.53);
+  for(const a of angles){
    const x=j.x+Math.sin(a)*gap*(prefs.left?-1:1),y=j.y-Math.cos(a)*gap;
    if(x<R+sx+3||x>W-R-sx-3||y<top+R+3||y>H-bottom-R-3||(x<144*U+R&&y<126*U+R))continue;
    if(Object.keys(pos).some(k=>k!=='sprint'&&Math.hypot(x-pos[k].x,y-pos[k].y)<R+pos[k].r+3*U))continue;

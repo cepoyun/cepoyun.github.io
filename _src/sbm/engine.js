@@ -227,7 +227,14 @@ function updateCamera(dt){
  camera.rotation.set(p.pitch+p.lift+fall*.16-feel*(p.vaultWeight*.078-p.air*.118),-p.yaw-p.recoilSide,roll+fall*.23,'YXZ');
  camera.fov=mix((W/H<1.16?78:62)+(p.run*2.35+p.sprint*2.1)*(prefs.stabilize?.36:1)+p.duck*3,guns[p.gun].zoom*(W/H<1.16?1.27:1),p.aim);
  updateShoulder(dt,roll);camera.updateProjectionMatrix();camera.updateMatrixWorld();
- arms.update(dt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
+ // The first-person rig is hidden behind the shoulder view. Integrate its
+ // idle springs at a lower cadence, always flushing for transitions and fire.
+ const armsDt=(p.armsDelay||0)+dt;
+ if(m.third&&dt&&armsDt<.043&&!p.reload&&!p.swap&&p.kick<.01&&p.aim<.01){
+  p.armsDelay=armsDt;return
+ }
+ p.armsDelay=0;
+ arms.update(armsDt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
  vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
 }
 function tick(dt){
@@ -246,7 +253,7 @@ function tick(dt){
  modeTick(dt);fx.update(dt)
 }
 function draw(){
- map.weather.value=m.time;renderer.info.reset();renderer.clear();renderer.render(world,camera);
+ map.weather.value=m.time;renderer.info.reset();shoulderShade();renderer.clear();renderer.render(world,camera);
  if(!m.third&&!m.dead&&!(p.gun===2&&p.aim>.93)){renderer.clearDepth();renderer.render(viewScene,viewCam)}
  drawHUD()
 }
@@ -256,9 +263,10 @@ function frame(now){
  const dt=Math.min(.1,elapsed*.001),steps=Math.ceil(dt*60-.00001);
  for(let i=0;i<steps;i++){tick(dt/steps);if(state!=='play')return}
  updateCamera(dt);draw();
- if(++m.frames>26){
- m.avg=m.avg*.96+Math.min(70,elapsed)*.04;
- if(m.time>m.qualityAt+1.8){
+ if(++m.frames>10){
+ m.avg=smooth(m.avg,Math.min(72,elapsed),2.45,dt);
+ const congested=m.avg>34;
+ if(m.time>m.qualityAt+(congested?.85:1.8)){
  // Use the frame-time trend, never a single slow frame from a weapon change.
  const next=renderer.cpu?clamp(dyn+(m.avg>42?-.11:m.avg<26?.035:0),.66,1):clamp(dyn+(m.avg>31?-.12:m.avg>21.6?-.07:m.avg<17.25?.035:0),prefs.quality===2?.8:.66,1);
  if(next!==dyn){dyn=next;resize()}m.qualityAt=m.time

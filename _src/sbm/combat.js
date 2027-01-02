@@ -132,15 +132,20 @@ function shoot(){
  if(m.solo){p.hp=Math.min(100,p.hp+12);p.reserve[id]=Math.min(g.cap*4,p.reserve[id]+g.cap)}
  }
  }
- const impulse=g.kick*mix(1,.71,p.aim);
+ // A planted shoulder contains the climb. A jump or the last running
+ // stride leaves a larger recovery arc. Keep shot timing and damage intact.
+ const support=p.ground?1+.115*p.run+.095*p.sprint-.06*p.duck:1.22;
+ const impulse=g.kick*mix(1,.71,p.aim)*support;
  p.kick=1;p.lift+=impulse;p.recoilSide+=rand(-.38,.38)*impulse;
  if(!p.ammo[id])p.needReload=m.time+Math.min(.45,g.delay+.1)
 }
 function weaponTick(dt){
- p.kick*=Math.exp(-dt*12);p.lift*=Math.exp(-dt*8.1);p.recoilSide*=Math.exp(-dt*10);
+ p.kick*=Math.exp(-dt*12);const settle=p.gun===1?10.9:p.gun===2?6.4:p.gun===3?6.9:8.35;
+ p.lift*=Math.exp(-dt*settle);p.recoilSide*=Math.exp(-dt*(2+settle));
  for(const k of ['hit','head','hurt','kill'])p[k]=Math.max(0,p[k]-dt*(k==='kill'?2.6:k==='hurt'?2.15:4.1));
  if(m.damage.length&&m.time-m.damage[0].t>1.1)m.damage.shift();
- p.aim=smooth(p.aim,ads&&!p.vault&&!p.slide&&!p.reload&&!p.swap?1:0,15,dt);
+ const sightRate=p.gun===1?18.1:p.gun===2?10.9:p.gun===3?13.4:15;
+ p.aim=smooth(p.aim,ads&&!p.vault&&!p.slide&&!p.reload&&!p.swap?1:0,ads?sightRate:17.5,dt);
  p.shootIn=p.shootIn>0?p.shootIn-dt:0;
  if(p.swap){
  p.swap=Math.max(0,p.swap-dt);if(p.swap<.22&&p.gun!==p.pending){p.gun=p.pending;arms.setWeapon(p.gun);p.needReload=0}

@@ -27,7 +27,11 @@
 .roomTeams>div+div{border-color:var(--hot)}
 #drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
 .roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
-.roomPlayer>div{min-width:0}
+.roomPlayer>div{min-width:0;flex:1}
+.roomPlayer em{color:var(--cold);font:700 1.03rem BC;padding-right:.6rem;white-space:nowrap}
+.roomPlayer em:empty{display:none}
+.roomPlayer em.fair{color:var(--hot)}
+.roomPlayer em.poor{color:#ff9173}
 .roomPlayer .idPhoto{width:3.6rem}
 .roomPlayer b,.roomPlayer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.3rem}
 .roomPlayer b{font:600 1.22rem Barlow;unicode-bidi:plaintext}

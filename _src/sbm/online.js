@@ -35,7 +35,7 @@ function onlineSpawn(r){
   if(r.life)message('YENİDEN DOĞDUN  •  2 SN KORUMA',1.45)
  }else{
   const b=r.avatar;
-  Object.assign(b,{x:a[1],y:a[2],z:a[3],yaw:a[4],hp:100,down:0,fire:0,hit:0,anim:0,dx:0,dz:0,phase:a[9],slope:a[5],slide:a[6],boost:0,lastShot:-9,crouch:0});
+  Object.assign(b,{x:a[1],y:a[2],z:a[3],yaw:a[4],hp:100,down:0,fire:0,hit:0,anim:0,dx:0,dz:0,phase:a[9],slope:a[5],slide:a[6],boost:0,mag:0,weapon:a[7],swap:0,view:a,span:0,period:.065,lastPose:m.time,lastShot:-9,crouch:0});
   b.actor.root.position.set(b.x,b.y,b.z);b.actor.root.rotation.y=pi-b.yaw;
   b.actor.update(0,{time:m.time,gun:a[7]});b.actor.root.visible=!r.left
  }
@@ -248,7 +248,18 @@ function onlineTick(dt){
    if(rig.root.visible)rig.update(dt,{time:m.time,death:clamp(b.down/.89)});
    continue
   }
-  const dx=a[1]-b.x,dz=a[3]-b.z,f=1-Math.exp(-22*dt);
+  // Blend to the newest pose over one measured packet interval. Regular
+  // steps retain constant ground speed, late packets never predict past walls.
+  if(b.view!==a){
+   const since=m.time-b.lastPose;
+   if(since>.022&&since<.16)b.period=mix(b.period,clamp(since,.05,.093),.22);
+   b.view=a;b.lastPose=m.time;b.span=since>.24?.04:b.period;
+   if(b.weapon!==a[7]){b.weapon=a[7];b.swap=.22;b.mag=0}
+  }
+  const dx=a[1]-b.x,dz=a[3]-b.z,f=b.span>dt?dt/b.span:1;
+  b.span=Math.max(0,b.span-dt);
+  b.swap=Math.max(0,b.swap-dt);
+  b.mag=a[12]>0?mix(b.mag,a[12],f):0;
   const speed=Math.min(1,9*dt/(.0001+f*Math.hypot(dx,dz))),vx=dx*f*speed/dt,vz=dz*f*speed/dt;
   b.x+=dx*f;b.y+=(a[2]-b.y)*f;b.z+=dz*f;b.yaw+=wrap(a[4]-b.yaw)*f;
   // Replicated poses arrive at ~15 Hz. Use the shorter arc at the stride
@@ -265,7 +276,8 @@ function onlineTick(dt){
    const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);
    rig.update(b.anim,{time:m.time,gun:a[7],walk:sy*b.dx-cy*b.dz,strafe:cy*b.dx+sy*b.dz,pitch:b.slope,slide:b.slide,
     focus:!!(a[8]>.2||m.time-b.lastShot<.65),fire:b.fire,hit:b.hit,gait:b.phase,sprint:b.boost,airborne:!!a[11],
-    reload:a[12],vault:a[13],pin:true});b.anim=0
+    reload:b.mag,swap:Math.sin(b.swap/.44*pi),lean:clamp((cy*b.dx+sy*b.dz)/5,-1,1),
+    vault:a[13],pin:true});b.anim=0
   }
  }
  fx.update(dt)

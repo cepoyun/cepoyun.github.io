@@ -324,6 +324,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 #spin:not([hidden])~#fileTools button{pointer-events:auto;padding-inline:.55em}
 #motions{position:absolute;bottom:.56rem;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:min(94%,28rem);padding:3px;gap:2px;border:1px solid #99b3c638;border-radius:5px;background:#08111cde}
 #motions button{flex:1;min-width:0;padding:0 .15em;border:0;border-radius:3px;font:700 max(11px,1.16rem) BC;letter-spacing:.07em;color:#d4e2ec;background:transparent;min-height:clamp(29px,3.1rem,42px)}
+#motions button:last-child{border-left:1px solid #aec9d83b}
 #motions button[aria-pressed="true"]{background:var(--hot);color:#101926}
 #fileTip{position:absolute;bottom:.71rem;left:.91rem;display:flex;align-items:center;gap:.4rem;color:#c4dae9;font:700 1.02rem BC;letter-spacing:.08em;pointer-events:none}
 .teamSheet #equip{grid-area:apply;height:3.74rem;font-size:1.58rem}
@@ -405,7 +406,11 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 .roomTeams>div+div{border-color:var(--hot)}
 #drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
 .roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
-.roomPlayer>div{min-width:0}
+.roomPlayer>div{min-width:0;flex:1}
+.roomPlayer em{color:var(--cold);font:700 1.03rem BC;padding-right:.6rem;white-space:nowrap}
+.roomPlayer em:empty{display:none}
+.roomPlayer em.fair{color:var(--hot)}
+.roomPlayer em.poor{color:#ff9173}
 .roomPlayer .idPhoto{width:3.6rem}
 .roomPlayer b,.roomPlayer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.3rem}
 .roomPlayer b{font:600 1.22rem Barlow;unicode-bidi:plaintext}
@@ -573,7 +578,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=0100"></script><!--
+<script src="play.js?v=0110"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors

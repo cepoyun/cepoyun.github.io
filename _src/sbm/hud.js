@@ -146,7 +146,14 @@ const fieldDisplay=(()=>{
     rect(cx-36-(half-39)*clamp(t1/(m.online?roundGoal:60)),sy+31,(half-39)*clamp(t1/(m.online?roundGoal:60)),2.3,aqua);
     rect(cx+36,sy+31,(half-39)*clamp(t2/(m.online?roundGoal:60)),2.3,amber);
     if(m.online){
-     panel(cx-74,45,148,19,'#06141bcc',4);label((m.myTeam?'TURUNCU':'TURKUAZ')+' · HEDEF '+roundGoal,cx,54.5,12,m.myTeam?amber:aqua,'center',800)
+     const ping=net?.ping,team=m.myTeam?'TURUNCU':'TURKUAZ';
+     panel(cx-82,45,164,19,'#06141bcc',4);
+     if(Number.isFinite(ping)){
+      label(team+' · '+roundGoal,cx-74,54.5,12,m.myTeam?amber:aqua,'left',800,80);
+      const shade=ping>180?'#ff8f71':ping>95?'#ffd479':aqua;
+      for(let j=0;j<3;j++)rect(cx+12+j*4,58-j*3,2,3+3*j,(ping>180?j===0:ping>95?j<2:true)?shade:'#d6e3ef55');
+      label(ping+' ms',cx+74,54.5,12,shade,'right',700,47)
+     }else label(team+' · HEDEF '+roundGoal,cx,54.5,12,m.myTeam?amber:aqua,'center',800)
     }else{
     const title=points[prefs.region][m.index]||'VERİCİ',col=pulseColor(),left=Math.max(0,Math.ceil(m.rotation-m.time)),
       word=m.pointOwner===2?'ÇEKİŞMELİ':title;

@@ -1809,5 +1809,5 @@ function makeArena(world,renderer,index=0) {
  }
  setDusk(false);flush();
  world.userData.arenaBlocks=blocks;world.userData.climate=index;
- return {blocks,spawns,goals,exit,start,weather,control,setDusk,shadowQuality,dispose}
+ return {blocks,spawns,goals,exit,start,weather,lightDir,control,setDusk,shadowQuality,dispose}
 }

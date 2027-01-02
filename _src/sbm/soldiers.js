@@ -10,7 +10,7 @@ function strideMeters(speed,strafeRatio=0,crouch=0){
    skeleton for their close view, distant view, and pulse reveal. */
 function makeSoldier(scene,variant=0,identity,initialGun){
   const T=THREE,V=T.Vector3,Q=T.Quaternion,TAU=Math.PI*2,holo=variant===3,ally=variant===4,
-    cache=makeSoldier._cache||(makeSoldier._cache={geo:[],far:[]}),sat=x=>Math.max(0,Math.min(1,x));
+    cache=makeSoldier._cache||(makeSoldier._cache={geo:[],far:[],ao:[]}),sat=x=>Math.max(0,Math.min(1,x));
   const person=Number.isInteger(identity)&&identity>=0&&identity<=8?identity:
     holo?0:ally?(cache.squad=(cache.squad??-1)+1)%3:Math.max(0,Math.min(2,variant));
   const style=[0,1,2,1,0,0,2,1,0][person],female=person===3||person===5||person===7,
@@ -25,17 +25,22 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       fabric=[0x63654d,0x968265,0x333b43,0x505b42,0x70624e,0xba9f78,0x293544,0x41483e,0xbac3c4][person],
       vest=[0x414636,0x6e5944,0x23272b,0x2e352f,0x4f4a36,0x837055,0x242b34,0x262e28,0x869195][person],
       web=[0x64674f,0x857454,0x42474c,0x4c5448,0x61513f,0xa28a67,0x3c4658,0x3a4038,0x9fa8aa][person],
-      stripe=0xe06039,trim=[0x8c8e7f,0xaa9673,0x74777a,0x79816c,0x908576,0xc1b698,0x717578,0x838477,0xdde3e2][person],oxide=weapon===1?0x705e49:weapon===2?0x252b2c:0x444d47;
-    const glass=style===1?0x684225:0x293740,
+      stripe=0xe06039,trim=[0x8c8e7f,0xaa9673,0x74777a,0x79816c,0x908576,0xc1b698,0x717578,0x838477,0xdde3e2][person],
+      // Match the first-person receiver, sight and latch finishes. The
+      // skeleton indexes marksman before compact in its muzzle table.
+      oxide=[0x3e515e,0x556350,0xab9068,0x444d47][weapon],
+      latch=[0xd7692c,0xb6a86c,0x414944,0x986339][weapon];
+    const glass=[0x38576c,0x273d50,0x355755,0x293740][weapon],
       skinTone=[0x855842,0x945f46,0x744f39,0x613b2d,0x996b59,0xa37559,0x58362a,0x7d4838,0xb38167][person],
       skinShadow=person===3||person===6?0x4e291d:0x70402b,lip=0x7c443c,beard=person===4?0x716b61:0x271e1c,hair=person===4?0x68635d:0x261c18;
     let bone=0,varSeed=415+style*110,cloth=0,gloss=0,signal=0,organic=0;
     // Surface weights are baked in the indexed mesh. One draw for cloth, painted
-    // metal, optics, team tape and exposed skin, with no dependent textures.
+    // metal, optics, team tape and exposed skin.
     function swatch(c){
       tint.setHex(c);
-      cloth=c===fabric?1:c===web?.46:c===vest?.32:0;
-      gloss=c===glass?1:c===edge?.64:c===steel?.48:c===ink||c===rubber?.12:.04;
+      cloth=c===fabric?1:c===web?.54:c===vest?.42:c===lining?.17:c===kitSeam?.23:0;
+      gloss=c===glass?1:c===edge?.73:c===steel?.57:c===oxide?.47:c===dark?.36:
+        c===ink?(bone===13?.39:.13):c===rubber?.14:.04;
       signal=c===stripe?1:0;
       organic=(c===skinTone||c===skinShadow||c===lip)?255:(c===beard||c===hair)?128:0;
     }
@@ -192,16 +197,51 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     if(!far){
       box(ink,0,.056,.13,.09,.052,.019);
       box(steel,-.019,.058,.142,.03,.033,.01);
+      // The belt is mounted on the pelvis and counter-rotates against
+      // the ruck. Soft lumbar pad, individual flaps, two loadout families.
+      panel(lining,0,.047,-.118,.312,.086,.057,.08);
       for(const side of [-1,1]){
-        const bx=.094*side,by=side===1?.035:.042;
-        panel(vest,.087*side,by,-.129,.145,.114,.076,.13,-side*.25,.045*side);
-        box(lining,bx,by+.015,-.168,.114,.009,.011,.11,-side*.24);
-        box(web,bx,by+.033,-.165,.117,.031,.015,.2,-side*.24);
-        lineKit(web,.022,.009,bx,by+.053,-.153,bx,by+.025,-.178,bx,by-.026,-.169);
-        claspKit(bx,by+.002,-.177,.033);
-        box(lining,bx,by-.026,-.17,.024,.005,.007,.08,-side*.24);
         box(web,.131*side,.051,.101,.027,.081,.022,0,side*.63);
         panel(web,.172*side,.044,.016,.063,.121,.136,.01,side*.1);
+        box(web,.134*side,.045,-.132,.023,.087,.024,0,-side*.45);
+        box(steel,.135*side,.048,-.148,.026,.016,.008,0,-side*.45);
+      }
+      if(lightKit||person===1||person===4){
+        const side=person===3||person===4?-1:1,x=.071*side;
+        panel(vest,x,.032,-.139,.152,.123,.095,.096,-side*.17,.077*side);
+        panel(web,x,.065,-.179,.147,.056,.027,.15,-side*.17,.077*side);
+        lineKit(lining,.024,.007,x,.087,-.19,x,.057,-.201,x,.002,-.187);
+        claspKit(x,.034,-.197,.035);
+        // Offset cylindrical tool in a retention loop.
+        pivot(-x,.042,-.156,.034,0,-.17*side);
+        skin(dark,[[-.075,.042,.043],[-.068,.051,.051],[.038,.051,.051],[.047,.061,.061],[.069,.061,.061]],9);
+        for(let i=0;i<2;i++)box(web,-x,.013+i*.042,-.174,.065,.023,.023,.06,side*.127,-.17*side);
+        clip(-x*.43,.052,-.195);
+      }else if(winter||person===0||person===5){
+        // Rolled rain cover, compressing beneath both keeper straps.
+        pivot(0,.039,-.144,0,.016,1.525);
+        skin(person===5?vest:web,[[-.144,.077,.056],[-.13,.096,.093],[-.09,.093,.097],
+          [-.064,.08,.089],[-.031,.105,.112],[.016,.112,.108],[.072,.085,.086],
+          [.105,.104,.092],[.14,.086,.073]],10,.82,.28);
+        for(const side of [-1,1]){
+          const x=.074*side;
+          lineKit(lining,.028,.013,x,.069,-.128,x,.075,-.168,x,.056,-.192,x,.003,-.191,x,-.006,-.139);
+          claspKit(x,.034,-.2,.032)
+        }
+      }else{
+        panel(vest,0,.032,-.143,.229,.119,.101,.079);
+        panel(web,0,.029,-.184,.191,.086,.034,.056);
+        zip(0,.073,-.197,.178);
+        for(const side of [-1,1]){
+          const x=.071*side;
+          lineKit(lining,.017,.014,x,.082,-.164,x,.065,-.205,x,.001,-.209,x,-.017,-.17);
+          box(steel,x,.029,-.216,.023,.02,.009);
+          box(ink,x,.029,-.222,.012,.009,.004)
+        }
+        box(lining,0,.03,-.203,.065,.041,.008);
+        const crossColor=marine?0x8e9da0:0xa26652;
+        box(crossColor,0,.03,-.21,.031,.01,.004);
+        box(crossColor,0,.03,-.21,.01,.031,.005)
       }
     }
     bone=1;
@@ -251,6 +291,11 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       }
       if(!far)panel(web,.123*x,.316,.107,.066,.125,.052,-.239,0,-side*.29);
       if(!far){
+        // Follow the slope of the collar with folded load-bearing webbing.
+        lineKit(vest,.032,.013,.159*x,.359,-.106,.164*x,.397,-.074,.159*x,.413,.021,.144*x,.399,.069);
+        lineKit(kitSeam,.004,.006,.17*x,.361,-.115,.177*x,.398,-.078,.172*x,.418,.021);
+        box(lining,.163*x,.377,-.109,.047,.034,.02,-.32,side*.13,-.13*side);
+        box(web,.163*x,.378,-.119,.026,.03,.014,-.32,side*.13,-.13*side);
         claspKit(.124*x,.318,.138,.061);
         lineKit(lining,.009,.012,.15*x,.277,.124,.143*x,.362,.115,.126*x,.396,.055,.149*x,.373,-.095);
         for(let k=0;k<3;k++)box(web,.211*x,.09+k*.049,0,.016,.026,.17,-.057);
@@ -736,7 +781,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
             const topEdge=patrol||assault?7:arctic?841:423;
             const span=arctic?85:desert?84:assault?106:102;
             const V=topEdge+span*(1-f*.96);
-            const broad=u*96*(.93-.47*f),rear=66+u*12;
+            const broad=u*96*(.93-.47*f),rear=47+u*27;
             const U=R+((.5+.5*v)*broad+(.5-.5*v)*rear);
             detailed(U,V,(!far&&i<3?.64:1)*(.79+.17*random())*(.91+.12*f));
           }
@@ -768,6 +813,10 @@ function makeSoldier(scene,variant=0,identity,initialGun){
           for(const a of [-1,1]){
             box(band,.037*a,.032,-.173,.012,.049,.007,.18);
             box(assault?0x925443:0x979786,.013*a,.032,-.172,.017,.009,.003,.18);
+            // Rear retention tapes descend around the occipital rim.
+            seam(band,[[.037*a,.14,-.086],[.042*a,.114,-.116],[.047*a,.086,-.137],[.056*a,.054,-.151]],.012,.005);
+            seam(rubber,[[.09*a,.01,-.107],[.066*a,-.005,-.132],[.035*a,-.016,-.146],[0,-.019,-.15]],.009,.007);
+            box(steel,.055*a,.034,-.163,.007,.009,.009,.18);
             seam(band,[[.116*a,.067,-.042],[.091*a,.067,-.104],[.061*a,.051,-.145],[.045*a,.05,-.173]],.006);
           }
           if(assault){
@@ -1087,6 +1136,14 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       if(!far)for(let j=0;j<9;j++)box(0x35271d,0,-.029,.408+.017*j,.079,.058,.007);
       bone=13;
       if(!far){
+        // Grooved receiver spine, brass extractor and a blued barrel band.
+        for(let a of [-1,1]){
+          box(dark,a*.032,.009,.182,.009,.038,.079);
+          box(steel,a*.037,.013,.18,.003,.011,.052);
+          box(ink,a*.036,-.018,.305,.005,.011,.021)
+        }
+        tube(dark,0,.008,.722,.024,.019,10);
+        tube(steel,0,.008,.794,.023,.007,10);
         // Ghost-ring rear sight, checkered heel and underslung guard.
         tube(steel,0,.084,.165,.021,.019,8);
         tube(ink,0,.084,.154,.013,.004,8);
@@ -1116,7 +1173,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       for(const a of [-1,1]){
         box(ink,a*.036,.017,.272,.012,.023,.087);
         box(steel,a*.042,.016,.263,.004,.012,.057);
-        box(steel,a*.036,-.011,.2,.012,.012,.029,.3);
+        box(latch,a*.036,-.011,.2,.012,.012,.029,.3);
         box(dark,a*.029,.018,.067,.013,.023,.078);
         for(let i=0;i<4;i++)box(ink,a*.036,.037,.178+.014*i,.009,.014,.008,-.18);
       }
@@ -1125,6 +1182,14 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       soft(high?oxide:rubber,0,high?.044:.035,compact?.06:.072,
         high?.078:.065,high?.038:.022,compact?.078:.115);
       for(let i=0;i<4;i++)box(ink,0,-.057+i*.027,-.005,.052,.009,.006);
+      // Sloping comb, recoil pad ribbing and the sling attachment.
+      for(const a of [-1,1]){
+        rod(steel,a*.025,-.044,.026,a*.019,-.027,.102,.007,.009);
+        box(ink,a*.032,.008,.055,.005,.027,.059,-.067);
+        box(dark,a*.035,.014,.055,.003,.007,.043,-.067);
+        box(edge,a*.036,-.009,.083,.004,.007,.007)
+      }
+      tube(dark,0,.009,.14,.025,.014,10);
       // Left-side latch under the support thumb, pin and selector witness.
       box(steel,.05,.012,.251,.028,.015,.026);
       box(ink,.066,.012,.251,.009,.021,.041);
@@ -1174,21 +1239,28 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         box(edge,.012,.108,.087,.012,.004,.002,0,0,-.35);
         box(ink,.034,.098,.24,.03,.039,.039);
         tube(rubber,0,.098,.371,.043,.016);
+        for(const z of [.136,.177,.263,.319,.356])tube(dark,0,.098,z,z>.29?.043:.035,.008,12);
+        for(let a of [-1,1])box(steel,.031*a,.083,.262,.013,.013,.029);
+        tube(rubber,0,.098,.094,.028,.003,12);
       }
     }else{
       soft(ink,0,.071,.225,.054,.032,.079);
-      if(weapon===2&&!far){
+      if(weapon===0&&!far){
         // Short open reflex hood, contrasting with the rifle's closed tube.
-        for(const a of [-1,1])box(steel,a*.029,.099,.236,.009,.044,.045);
-        box(steel,0,.124,.236,.063,.009,.045);
-        box(glass,0,.101,.247,.05,.035,.005,-.14);
+        for(const a of [-1,1]){
+          box(dark,a*.031,.101,.236,.009,.05,.057);
+          box(steel,a*.027,.129,.236,.009,.016,.057,0,0,.63*a);
+          box(latch,a*.037,.116,.236,.004,.005,.021)
+        }
+        box(dark,0,.136,.236,.051,.008,.057);
+        box(glass,0,.105,.247,.054,.047,.005,-.14);
         box(edge,.012,.112,.241,.017,.003,.002,0,0,-.18);
       }else{
         tube(ink,0,.095,.234,.032,.063,10);
         tube(glass,0,.095,.266,.024,.003,10);
       }
-      if(!far&&weapon!==2){
-        tube(steel,0,.095,.258,.033,.011,10);
+      if(!far&&weapon===2){
+        tube(oxide,0,.095,.258,.033,.011,10);
         tube(glass,0,.095,.202,.023,.003,10);
         tube(dark,0,.095,.211,.034,.009,10);
         box(edge,.009,.104,.199,.013,.003,.002,0,0,-.34);
@@ -1210,8 +1282,19 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       }
       // Trigger guard, stock rails, light and lens hood
       box(rubber,0,-.072,.268,.019,.01,.085);box(rubber,0,-.05,.294,.022,.049,.011);
-      tube(ink,-.052,.007,.474,.019,.122);
-      tube(edge,-.052,.007,.536,.014,.004);
+      const lamp=weapon===2?.436:.474;
+      tube(ink,-.052,.007,lamp,.019,.122);
+      tube(dark,-.052,.007,lamp+.046,.023,.035,10);
+      tube(edge,-.052,.007,lamp+.064,.016,.004,10);
+      for(const k of [-1,1])box(steel,-.044,.005,lamp-.018+k*.018,.023,.041,.009);
+      // Gas block, suppressor collar and small longitudinal vents.
+      const socket=weapon===2?.504:.571;
+      tube(dark,0,.008,socket,.023,.022,10);
+      tube(steel,0,.008,socket+.016,.019,.008,10);
+      for(const a of [-1,1]){
+        box(ink,.021*a,.008,muzzleZ-.024,.006,.011,.029);
+        box(edge,.021*a,.017,muzzleZ-.037,.003,.004,.014);
+      }
     }
     }
     if(far){
@@ -1241,6 +1324,60 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         pill(dark,-.015,y-.06,z,.073,.034,.027,0,0,.22,6);
         pill(rubber,-.042,y-.032,z,.031,.069,.024,.037,0,-.17,6);
       }
+    }
+    // Bake self-occlusion from the actual assembled carrier. Rasterise one
+    // orthographic depth field for each face of the chest in bind space.
+    // A single 128² texture is shared by every weapon and actor using the
+    // same outfit. No scene depth pass, framebuffer or per-frame CPU work.
+    if(!far&&!cache.ao[person]){
+      const N=128,size=N*N,depth=new Float32Array(2*size);
+      const raster=(a,b,c)=>{
+        const x=(pos[a]+.32)*200,y=(pos[a+1]+.134)*200,z=pos[a+2],
+          u=(pos[b]-pos[a])*200,v=(pos[b+1]-pos[a+1])*200,
+          s=(pos[c]-pos[a])*200,t=(pos[c+1]-pos[a+1])*200,det=u*t-s*v;
+        if(Math.abs(det)<.03)return;
+        const sign=det<0?-1:1;
+        const dx=((pos[b+2]-z)*t-(pos[c+2]-z)*v)/det,
+          dy=((pos[c+2]-z)*u-(pos[b+2]-z)*s)/det;
+        const x0=Math.max(0,Math.ceil(x+Math.min(0,u,s)-.5)),
+          x1=Math.min(127,Math.floor(x+Math.max(0,u,s)-.5)),
+          y0=Math.max(0,Math.ceil(y+Math.min(0,v,t)-.5)),
+          y1=Math.min(127,Math.floor(y+Math.max(0,v,t)-.5));
+        for(let q=y0;q<=y1;q++){
+          const j=q+.5-y;
+          let k=q*N+x0+(sign<0?0:size);
+          for(let r=x0;r<=x1;r++,k++){
+            const i=r+.5-x,l=(i*t-j*s)*sign,m=(j*u-i*v)*sign;
+            if(l>=0&&m>=0&&l+m<=det*sign)depth[k]=Math.max(depth[k],sign*(z+i*dx+j*dy))
+          }
+        }
+      };
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i];
+        if(sk[a*4]===1)raster(a*3,idx[i+1]*3,idx[i+2]*3)
+      }
+      const rgba=new Uint8Array(4*size).fill(255);
+      for(let face=0;face<2;face++){
+        const base=face*size;
+        for(let y=6;y<122;y++)for(let x=6;x<122;x++){
+          const p=y*N+x,i=base+p,d=depth[i];
+          if(d<.035)continue;
+          // Resolve fine strap contacts and broad overhangs at different
+          // radii. The upper hemisphere contributes most of the shadow.
+          const near=sat((depth[i+N]-d-.003)*145)+sat((depth[i-1]-d-.003)*131)+
+            sat((depth[i+1]-d-.003)*131)+sat((depth[i-N]-d-.003)*119);
+          const mid=sat((depth[i+3*N]-d-.008)*68)+sat((depth[i+2*N-2]-d-.008)*68)+
+            sat((depth[i+2*N+2]-d-.008)*68)+sat((depth[i+3]-d-.009)*65)+
+            sat((depth[i-3]-d-.009)*65)+sat((depth[i-3*N]-d-.009)*65);
+          const high=sat((depth[i+6*N]-d-.015)*34)+sat((depth[i+4*N-4]-d-.014)*32)+
+            sat((depth[i+4*N+4]-d-.014)*32);
+          rgba[4*p+face]=Math.max(66,255-41*near-24*mid-23*high);
+        }
+      }
+      const map=new T.DataTexture(rgba,N,N);
+      map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+      map.generateMipmaps=true;map.needsUpdate=true;
+      cache.ao[person]=map;
     }
     // Local occlusion is baked once in joint space. The plate lies under the
     // harness, and folds and cartridges remain darker near attachment points.
@@ -1320,6 +1457,22 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       }
       c.fill();
     }
+    // Bake two heights into unused channels of the existing seamless
+    // camouflage tile. Broad folds and finer compression wrinkles share a
+    // texture fetch with pigment. Nothing is recomputed during a pose.
+    const image=c.getImageData?.(0,0,256,256),texels=image?.data;
+    const waves=new Float32Array(256);
+    for(let i=0;i<256;i++)waves[i]=Math.sin(i*TAU/256);
+    const wave=n=>waves[n&255];
+    if(texels)for(let y=0,p=0;y<256;y++)for(let x=0;x<256;x++,p+=4){
+      const a=x+18*wave(y*2+x)+12*wave(y-x*3),b=y+9*wave(2*x+y)+5*wave(x*5-y*2);
+      const broad=wave(b*7-a*2+12*wave(a*2+b))+wave(a*3+b*5)*.58;
+      const seam=wave(b*13-3*a+23*wave(3*a-b))+wave(6*a+7*b)*.43;
+      const press=wave(9*a+2*b+11*wave(a-b*8));
+      texels[p+1]=147+43*broad-62*Math.max(0,1-2.7*Math.abs(broad));
+      texels[p+2]=139+31*press-67*Math.max(0,1-1.93*Math.abs(seam));
+    }
+    if(texels)c.putImageData(image,0,0);
     const m=new T.CanvasTexture(cv);m.wrapS=m.wrapT=T.RepeatWrapping;return m;
   }
   if(!cache.flash){
@@ -1415,14 +1568,15 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     setRegion(zone,twilight,true);
   }
   mat.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec4 kit; varying vec4 kitSurface; varying vec3 kitCoord;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n kitCoord=position; kitSurface=kit;');
-    Object.assign(s.uniforms,{cloth:{value:cache.camo},gearTile:makeSoldier.gearTile||(makeSoldier.gearTile={value:cache.camo}),kitClock:clock,rimTint,bounceTint,rain,flashEnergy});
-    s.fragmentShader='varying vec4 kitSurface; varying vec3 kitCoord; uniform float kitClock, rain, flashEnergy; uniform vec3 rimTint,bounceTint; uniform sampler2D cloth,gearTile;\n'+s.fragmentShader
+    s.vertexShader='attribute vec4 kit; varying vec4 kitSurface; varying vec3 kitCoord;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n kitCoord=position; kitSurface=kit; kitSurface.b+=skinIndex.x==1.?2.:0.;');
+    Object.assign(s.uniforms,{cloth:{value:cache.camo},suitAO:{value:cache.ao[person]},gearTile:makeSoldier.gearTile||(makeSoldier.gearTile={value:cache.camo}),kitClock:clock,rimTint,bounceTint,rain,flashEnergy});
+    s.fragmentShader='varying vec4 kitSurface; varying vec3 kitCoord; uniform float kitClock, rain, flashEnergy; uniform vec3 rimTint,bounceTint; uniform sampler2D cloth,gearTile,suitAO;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
         // Oblique cutting direction avoids mirror seams down a backpack
         // and carries a continuous weave from each strap into its gusset.
         vec2 weave=vec2(kitCoord.x-.67*kitCoord.z+.21*kitCoord.y, kitCoord.y+.36*kitCoord.z-.19*kitCoord.x);
-        float terrain=texture2D(cloth,weave*1.67).r;
+        vec3 drape=texture2D(cloth,weave*1.67).rgb;
+        float terrain=drape.r;
         float fade=1.-smoothstep(2.,9.,length(vViewPosition));
         float fiber=texture2D(cloth,weave*9.4).r;
         vec3 pigment=mix(vec3(.43,.51,.45),vec3(1.63,1.51,1.37),terrain);
@@ -1432,6 +1586,10 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         float skinMask=smoothstep(.8,1.,kitSurface.a);
         float hairMask=kitSurface.a*(1.-skinMask);
         float textile=kitSurface.r;
+        float textileMask=smoothstep(.09,.42,textile);
+        float crease=(drape.g-.502)*(.41+.63*textile)+(drape.b-.49)*.62;
+        diffuseColor.rgb*=1.+crease*textileMask*fade;
+        float metal=smoothstep(.31,.54,kitSurface.g)*(1.-smoothstep(.78,.99,kitSurface.g));
         // Material-specific close detail from four square swatches.
         float grainValue=.5;
         if(fade>.01 && skinMask<.5){
@@ -1440,34 +1598,48 @@ function makeSoldier(scene,variant=0,identity,initialGun){
           grainValue=texture2D(gearTile,panelUV).r;
           float contrast=(grainValue-.49)*(1.48+.96*textile);
           diffuseColor.rgb*=max(.18,1.+contrast*fade);
-          diffuseColor.rgb+=vec3(.12,.118,.105)*max(contrast-.09,0.)*fade;
+          // Abraded lacquer exposes cool metal along fine scratches.
+          float scuff=max(contrast-.066,0.)*fade;
+          diffuseColor.rgb+=mix(vec3(.084,.081,.07),vec3(.33,.345,.36),metal)*scuff;
         }
         float film=rain*(.51+.49*smoothstep(.54,.8,fiber))*(1.-skinMask*.71);
         diffuseColor.rgb*=1.+fade*(pores-.51)*(.28*textile+.21*skinMask+hairMask);
         diffuseColor.rgb*=1.-.25*film*textile;
-        totalEmissiveRadiance+=kitSurface.b*diffuseColor.rgb*.185;
+        // Pack membership shares the tape channel in the vertex shader.
+        // The local projection sticks to the torso through all animation.
+        float carrier=step(1.5,kitSurface.b);
+        float occlusion=1.;
+        if(carrier>.5 && fade>.02){
+          vec2 cavity=texture2D(suitAO,(kitCoord.xy+vec2(.32,.134))*1.5625).rg;
+          occlusion=mix(1.,kitCoord.z<0.?cavity.x:cavity.y,fade);
+          diffuseColor.rgb*=occlusion;
+        }
+        totalEmissiveRadiance+=(kitSurface.b-2.*carrier)*diffuseColor.rgb*.185;
       `)
       .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
         // Screen derivatives recover height variation from existing samples.
         // A bounded, filtered perturbation prevents glitter on distant cloth.
-        float relief=grainValue*(1.-skinMask)+.33*pores+.21*fiber;
-        vec2 slope=clamp(vec2(dFdx(relief),dFdy(relief)),vec2(-.1),vec2(.1));
+        float relief=grainValue*(1.-skinMask)+.21*pores+.16*fiber+textileMask*crease;
+        vec2 slope=clamp(vec2(dFdx(relief),dFdy(relief)),vec2(-.16),vec2(.16));
         float wrinkles=(.51+textile*.79)*(1.-.73*kitSurface.g);
         normal=normalize(normal-vec3(slope,0.)*wrinkles*fade);
         float lacquer=clamp(kitSurface.g+fade*(grainValue-.5)*.32,0.,1.);
-        material.specularColor=vec3(.006+.23*lacquer*lacquer+.037*film+.016*skinMask);
+        material.specularColor=occlusion*vec3(.004+.26*lacquer*lacquer+.037*film+.016*skinMask+.012*textile);
         material.specularShininess=12.+lacquer*68.+film*33.;
         float rimLight=1.-abs(dot(normal,normalize(vViewPosition)));
         vec3 edgeTint=mix(bounceTint,rimTint,smoothstep(-.72,.45,normal.x+.32*normal.y));
         vec3 reflected=reflect(-normalize(vViewPosition),normal);
         float horizon=smoothstep(-.07,.11,reflected.y);
         float optic=smoothstep(.8,.98,lacquer);
+        // Broad sky reflection along machined bevels, subdued on rubber.
+        float sky=clamp(reflected.y*.6+.46,0.,1.);
+        totalEmissiveRadiance+=mix(bounceTint*.03,rimTint*.11,sky*sky)*metal*fade;
         float edge=rimLight*rimLight;
         float waterLight=1.+.1*rain*sin(kitClock*2.+normal.y*2.);
         totalEmissiveRadiance+=edgeTint*edge*(.066+.54*lacquer*lacquer+.14*film)*waterLight;
         float glint=1.-smoothstep(.012,.049,abs(reflected.y-.42));
         totalEmissiveRadiance+=(mix(bounceTint*.024,rimTint*.19,horizon)+glint*rimTint*.36)*optic;
-        totalEmissiveRadiance+=rimTint*(.038*textile+.06*hairMask)*edge*edge;
+        totalEmissiveRadiance+=rimTint*(.044*textile+.06*hairMask)*edge*edge;
         totalEmissiveRadiance+=vec3(.011,.005,.003)*skinMask*(.37+edge);
         totalEmissiveRadiance+=vec3(.28,.115,.034)*flashEnergy*max(0.,normal.y+.18)*(.45+.55*lacquer);
        `);
@@ -1524,11 +1696,14 @@ function makeSoldier(scene,variant=0,identity,initialGun){
   const sole=new V(),rotY=new V(0,1,0),rotZ=new V(0,0,1),palmQ=new Q(),magOffset=new V(),magCenter=new V();
   // Two reusable contact frames per actor. Record the ankle in room coordinates
   // so changes of heading and speed do not sweep the planted foot across the floor.
-  const soles=[{held:false},{held:false}];
+  const soles=[{held:false,sx:0,sz:0,angleLag:0},{held:false,sx:0,sz:0,angleLag:0}];
   let leftYaw=0,rightYaw=0,swingFoot=0,pivotProgress=1,drive=0,brake=0,loose=0,stagger=0;
   // Keep the previous frame's load transfer independent of the camera.
   const rotX=new V(1,0,0),handle=new V();
   let crouched=0,lowered=0,shouldering=0,impulse=0;
+  const mobility=.94+.015*((person*7+1)%9);
+  let sideDrive=0,surge=0,pace=0,settle=1,stepping=false,planted=0,compression=0,pressure=0;
+  let prevX=0,prevZ=0,supportSpan=0,slideSide=1,sliding=false;
   function update(dt,s){
     if(s.gun!==undefined||s.player!==undefined)equip(s.gun,s.player===undefined?player:!!s.player);
     if(s.region!==undefined||s.dusk!==undefined)setRegion(s.region??zone,s.dusk??twilight);
@@ -1540,16 +1715,25 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       low=sat(s.crouch||0),stow=sat(s.swap||0);
     if(!dt){
       banking=bank;flight=s.airborne?1:0;skid=glide;landing=0;wasFlying=!!s.airborne;
-      crouched=low;lowered=stow;impulse=0;
+      crouched=low;lowered=stow;impulse=0;slideSide=1;sliding=false;
       leftYaw=rightYaw=yaw;swingFoot=0;pivotProgress=1;drive=brake=loose=stagger=0;
-      soles[0].held=soles[1].held=false
+      surge=sideDrive=pace=compression=pressure=supportSpan=0;stepping=false;settle=1;
+      for(let i=0;i<2;i++){
+        const pin=soles[i];
+        pin.held=false;pin.sx=pin.sz=pin.angleLag=0
+      }
     }
     if(wasFlying&&!s.airborne)landing=flight;
     wasFlying=!!s.airborne;
     landing*=Math.exp(-13*dt);
     flight+=(+wasFlying-flight)*(1-Math.exp(-dt*(wasFlying?13:28)));
     banking+=(bank-banking)*(1-Math.exp(-11*dt));
-    skid+=(glide-skid)*(1-Math.exp(-24*dt));
+    // Enter a slide heel first with whichever boot was already ahead.
+    // Hold that side through recovery, even while the player turns.
+    if(glide>.02&&!sliding){
+      slideSide=b[12].position.z>=b[9].position.z?1:-1;sliding=true
+    }else if(glide<.01&&skid<.04)sliding=false;
+    skid+=(glide-skid)*(1-Math.exp(-(glide>skid?18:23)*dt));
     crouched+=(low-crouched)*(1-Math.exp(-dt*(low>crouched?21:15)));
     lowered+=(stow-lowered)*(1-Math.exp(-dt*(stow>lowered?33:20)));
     const slidePose=skid*alive*(1-vault),air=flight*alive*(1-vault),
@@ -1564,11 +1748,14 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     const pump=loadout===3,bolt=loadout===1,compact=loadout===2;
     // Trigger, muzzle rise and the delayed impact in the shoulder run on
     // separate envelopes. A new shot adds to the remaining spring travel.
-    if(fire>lastFire+.06){
+    const triggered=fire>lastFire+.06;
+    if(triggered){
       const residual=impulse*.14*Math.exp(-shotAge*4);
       shotAge=(1-fire)/12;
       impulse=(pump?1.53:bolt?1.27:compact?.71:1)*(1-.18*c)+Math.min(.21,residual);
+      pressure=Math.min(1,pressure+(compact?.28:pump?.69:bolt?.58:.42));
     }else shotAge+=dt;
+    if(pressure>.0001)pressure*=Math.exp(-dt*3.8);else pressure=0;
     lastFire=fire;
     let kick=0,absorb=0,rack=0;
     if(shotAge<.64){
@@ -1584,12 +1771,15 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       reach=ramp(re,.068,.227)*(1-ramp(re,pump?.8:.69,pump?.94:.805))*alive,
       remove=ramp(re,.238,.39)*(1-ramp(re,.565,.688))*alive,
       catchBolt=pump?0:ramp(re,.695,.79)*(1-ramp(re,.835,.943))*alive;
-    const oldVz=vz;
+    const oldVx=vx,oldVz=vz,oldSpeed=pace;
     vx+=(-(s.strafe||0)-vx)*eff;vz+=((s.walk||0)-vz)*eff;
-    // Legs propel the mass first. The shoulders catch up and load the stock.
-    const deltaSpeed=(vz-oldVz)/Math.max(.012,dt);
+    // A direction change loads the outside leg. A backwards step alone
+    // isn't a stop. Use the loss in total speed to measure braking.
+    pace=Math.hypot(vx,vz);
+    const invDt=1/Math.max(.0083,dt),deltaSpeed=(vz-oldVz)*invDt;
     drive+=(Math.max(-1,Math.min(1,deltaSpeed*.039))*free-drive)*(1-Math.exp(-dt*13));
-    brake+=(sat(-deltaSpeed*.05)*free-brake)*(1-Math.exp(-dt*16));
+    sideDrive+=(Math.max(-1,Math.min(1,(vx-oldVx)*invDt*.045))*free-sideDrive)*eff;
+    brake+=(sat((oldSpeed-pace)*invDt*.04)*free-brake)*(1-Math.exp(-dt*16));
     stagger+=((hit>0?hitSide*hit:0)-stagger)*(1-Math.exp(-dt*14));
     braced=Math.max(fire,braced*Math.exp(-3.2*dt));
     const aimGoal=+(!!s.focus||fire>.05||braced>.13);
@@ -1598,15 +1788,46 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     if(inspect)turn=0;
     // A cycle runs from one left heel strike to the next. The player's
     // movement clock is shared by both cameras, footfalls and the echo.
-    const speed=Math.hypot(vx,vz),weight=ramp(speed,.04,.88)*free,
-      run=ramp(speed,1.82,4.26)*free,sprint=sat(s.sprint??ramp(speed,5.4,7.94))*weight,
+    const speed=pace,weight=ramp(speed,.035,.63)*free,
+      run=ramp(speed,1.82,4.26)*free,
       ux=vx/Math.max(speed,.001),uz=vz/Math.max(speed,.001),lateralSpeed=Math.abs(ux),
-      stride=strideMeters(speed,lateralSpeed,c),
-      contact=Math.min(.592-.11*run,(.92-.076*run-.063*sprint-.41*lateralSpeed-.105*Math.max(0,-uz))/Math.max(.1,stride));
+      stride=strideMeters(speed,lateralSpeed,c);
+    surge+=(sat(s.sprint??ramp(speed,5.4,7.94))-surge)*(1-Math.exp(-dt*19));
+    const sprint=surge*weight,
+      // Limit stride across the body. Blend changes in contact length
+      // through a turn so the airborne foot follows one continuous arc.
+      spanGoal=Math.min(.916-.048*run+.036*sprint-.098*Math.max(0,-uz),(.354+.021*run)/Math.max(.1,lateralSpeed));
+    supportSpan+=supportSpan?(spanGoal-supportSpan)*eff:spanGoal;
+    const span=supportSpan,
+      contact=Math.min(.601-.116*run,span/Math.max(.1,stride));
     phase=Number.isFinite(s.gait)?s.gait%1:(phase+dt*speed*free/Math.max(.1,stride))%1;
+    // The movement clock stops with the player. Finish the last step in
+    // world space, catching the trailing foot before unweighting the lead.
+    const continuous=Math.abs(root.position.x-prevX)+Math.abs(root.position.z-prevZ)<1.45;
+    if(!continuous){
+      soles[0].held=soles[1].held=false;stepping=false
+    }
+    if(speed>1.1&&free>.96)stepping=true;
+    if(!s.pin||free<.94||dt>.12||speed>1.08||inspect||!continuous){
+      settle=1;
+      if(free<.94)stepping=false
+    }else if(stepping&&speed<.91&&dt>0){
+      stepping=false;settle=0;
+      const cyPrev=Math.cos(yaw-deltaYaw),syPrev=Math.sin(yaw-deltaYaw);
+      planted=b[9].position.y<=b[12].position.y?0:1;
+      for(let i=0;i<2;i++){
+        const pin=soles[i],foot=b[9+i*3],p=foot.position;
+        pin.stopX=prevX+cyPrev*p.x+syPrev*p.z;
+        pin.stopZ=prevZ+cyPrev*p.z-syPrev*p.x;
+        pin.stopY=p.y;pin.stopPitch=foot.rotation.x;pin.stopYaw=foot.rotation.y+yaw-deltaYaw;
+        pin.held=false;pin.sx=pin.sz=pin.angleLag=0
+      }
+    }
+    settle=Math.min(1,settle+dt*3.6);
+    prevX=root.position.x;prevZ=root.position.z;
     // During a stationary turn plant one boot, then pick up the other.
     // The inspection turntable rotates the model without driving this motion.
-    const pivot=free*(1-ramp(speed,.13,.83))*(inspect?0:1);
+    const pivot=free*(1-ramp(speed,.13,.83))*(inspect?0:1)*ramp(settle,.64,1);
     const angL=Math.atan2(Math.sin(leftYaw-yaw),Math.cos(leftYaw-yaw));
     const angR=Math.atan2(Math.sin(rightYaw-yaw),Math.cos(rightYaw-yaw));
     if(pivot<.15){leftYaw=rightYaw=yaw;swingFoot=0;pivotProgress=1}
@@ -1624,17 +1845,27 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     const hipLag=(footL+footR)*.42*pivot;
     const cy=Math.cos(yaw),sy=Math.sin(yaw);
     const brace=Math.max(shouldering,ramp(braced,.08,.55)),
-      carved=brace*alive*(1-rePose)*(1-lowered),scanAngle=(1-aim)*Math.sin(t*1.37+seed)*(inspect?.028:.27-.215*weight)*alive*(1-rePose);
+      carved=(.72*shouldering+.28*brace)*alive*(1-rePose)*(1-lowered),scanAngle=(1-aim)*Math.sin(t*1.37+seed)*(inspect?.028:.27-.215*weight)*alive*(1-rePose);
     drift+=(ux*weight-drift)*(1-Math.exp(-10*dt));
     const cycle=phase*TAU,swing=Math.sin(cycle)*weight,
       twist=Math.cos(cycle+.24)*weight*uz,
-      load=Math.sin(cycle+.4)*weight,catchStep=weight*Math.sin(2*cycle-TAU*contact),
-      push=Math.cos(2*cycle-TAU*contact)*weight,
-      breath=Math.sin(2.8*t+seed)*alive*(1-.5*weight)*(1-.6*carved),lean=.093+.068*carved+.092*drive+.024*run*catchStep-.025*brake+(.101*run+.117*sprint)*uz+c*.14+.069*drop-pitch*.38-.073*absorb-shudder*.23+.075*rePose-.24*slidePose+.32*vault+.062*air+.086*landing+.015*breath,
+      // Mid-stance belongs to one leg, not the two-legged vertical bob.
+      // Reverse this shift in the following half-cycle, even on a strafe.
+      counter=cycle-Math.PI*contact,load=Math.cos(counter)*weight,
+      catchStep=weight*Math.sin(2*counter),push=Math.cos(2*counter)*weight,
+      onFoot=(phase%.5)/contact,
+      compress=onFoot<1?4*onFoot*(1-onFoot)*run*weight:0;
+    compression+=(compress-compression)*(1-Math.exp(-dt*31));
+    const slideIn=Math.max(0,glide-skid)*alive,slideOut=Math.max(0,skid-glide)*alive,
+      shoulderLoad=pressure*carved,
+      handoff=(planted?1:-1)*(settle<1?Math.sin(settle*TAU)*.022:0),
+      lookDown=ramp(re,.04,.29)*(1-ramp(re,.55,.79))*alive,
+      breath=Math.sin(2.8*t+seed)*alive*(1-.5*weight)*(1-.6*carved),
+      lean=.093+.068*carved+.078*drive+.023*run*catchStep+.019*compression-.025*brake+(.093*run+.115*sprint)*uz+c*.14+.069*drop-pitch*.38-.073*absorb+.04*shoulderLoad-shudder*.23+.075*rePose-.24*slidePose+.21*slideIn+.36*slideOut+.32*vault+.062*air+.086*landing+.015*breath,
       // Walk over a nearly straight planted leg. Running compresses the
       // support leg instead, raising the body during the aerial phase.
-      hip=.941+.004*breath-.046*brake-.017*carved-.025*Math.abs(drive)-.016*Math.abs(bankingPose)-.056*weight+push*(.028-.062*run-.008*sprint)-.035*run-c*.367-.032*hit-.064*d-.636*slidePose-.079*landing+.037*vault,
-      side=-(.036-.022*run)*load+.039*stagger-.32*pickUp*swingFoot+.063*shudder*hitSide+.041*drift*free-.038*bankingPose+.074*slidePose;
+      hip=.934+.004*breath-.055*brake-.017*carved-.025*Math.abs(drive)-.016*Math.abs(bankingPose)-.048*weight+push*(.025-.046*run-.008*sprint)-.036*run-.017*compression-.029*lateralSpeed*weight-.01*Math.abs(sideDrive)-c*.367-.032*hit-.064*d-.629*slidePose-.079*landing+.037*vault-.009*shoulderLoad,
+      side=-(.043-.019*run+.018*lateralSpeed)*mobility*load+.039*stagger-.32*pickUp*swingFoot+.063*shudder*hitSide+.022*drift*free-.017*bankingPose+.074*slidePose*slideSide-.025*sideDrive+handoff+.016*lookDown;
     // Collapse: the pelvis drops first, then torso, head and loose hand settle
     // separately. Impact bounce decays to the same pose at any frame rate.
     const tumble=Math.sin(Math.PI*f),roll=Math.max(-1,Math.min(1,Math.sin(seed)*.44+.72*hitSide)),
@@ -1643,13 +1874,22 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     rig.position.y=.269*d+.046*rebound+.046*fold;
     rig.rotation.set(-d*1.536+.046*rebound,fallYaw*d,.09*d*Math.cos(seed)+.22*tumble*roll,'YXZ');
     const pelvis=b[0],chest=b[1],head=b[2],gun=b[13],support=b[14],magazine=b[15];
-    pelvis.position.set(side,hip-.149*fold,-.144*c-.107*fold-.08*slidePose-.054*brake);pelvis.rotation.set(.07*c-.21*slidePose+.19*vault,-.09+hipLag+(.126+.084*run)*twist+.34*drift*free-.065*turn*alive-.31*slidePose+.24*vault,-.057*load+.038*stagger+.14*tumble+.14*slidePose);
-    chest.position.set(side-.029*bankingPose+.013*load+.011*drive,hip+.149-.144*fold,-.14*c+.013-.084*fold-.115*slidePose+.025*vault-.044*brake-.026*absorb);
-    chest.rotation.set(lean+.217*fold-.174*d,-.28-.072*carved+.22*hipLag-(.082+.104*run-.057*carved)*twist-.081*stagger-.041*absorb+.08*turn*alive+.16*shudder*hitSide+.16*d+.138*rePose,.029*swing-.136*shudder*hitSide-.067*drift*free-.046*turn*free+.18*fold*roll+.139*bankingPose+.173*slidePose-.201*vault-.053*lowered,'YXZ');
+    pelvis.position.set(side,hip-.149*fold,-.144*c-.107*fold-.08*slidePose-.054*brake+.022*drive);
+    pelvis.rotation.set(.07*c-.21*slidePose+.19*vault+.024*compression,
+      -.09+hipLag+(.126+.084*run)*twist+.34*drift*free-.065*turn*alive-.31*slidePose*slideSide+.24*vault,
+      -.057*load+.038*stagger+.14*tumble+.14*slidePose*slideSide-.033*sideDrive);
+    chest.position.set(side-.029*bankingPose+.01*load+.011*sideDrive,
+      hip+.149-.144*fold-.006*catchStep-.011*absorb,
+      -.14*c+.013-.084*fold-.115*slidePose+.025*vault-.044*brake-.026*absorb+.022*shoulderLoad+.012*drive);
+    chest.rotation.set(lean+.217*fold-.174*d,-.28-.072*carved+.22*hipLag-(.082+.104*run-.057*carved)*twist-.081*stagger-.041*absorb+.08*turn*alive+.16*shudder*hitSide+.16*d+.138*rePose,.029*swing-.136*shudder*hitSide-.067*drift*free-.046*turn*free+.18*fold*roll+.139*bankingPose+.173*slidePose*slideSide-.201*vault-.053*lowered,'YXZ');
     head.position.set(-.016-.064*carved,.546-(bolt?.032:.044)*carved,.064+.042*carved-.107*d).applyQuaternion(chest.quaternion).add(chest.position);
-    head.position.y-=push*(.015-.037*run)+.008*catchStep;
-    head.position.x-=.009*load;
-    head.rotation.set(-pitch*.81+.11+run*.044-.21*shudder-.38*d+.26*rePose-.145*vault+.148*slidePose+.104*rebound-.067*kick,.019*swing+.72*d*roll+scanAngle+.23*turn*alive,.032+.128*carved+.014*swing+.36*d-.17*shudder*hitSide+.075*bankingPose-.067*slidePose,'YXZ');
+    // Stabilise the gaze while the spine absorbs each footfall. Check
+    // the well during insertion, then look up before the weapon settles.
+    head.position.y-=push*(.015-.034*run)-.009*compression-.004*catchStep;
+    head.position.x+=.007*load-.009*sideDrive+.012*lookDown;
+    head.rotation.set(-pitch*(.81-.32*lookDown)+.11+run*.044-.21*shudder-.38*d+.105*rePose+.225*lookDown-.145*vault+.148*slidePose+.104*rebound-.045*absorb,
+      .019*swing+.72*d*roll+scanAngle+.23*turn*alive+.121*lookDown,
+      .032+.128*carved+.014*swing+.36*d-.17*shudder*hitSide+.075*bankingPose-.067*slidePose*slideSide-.069*lookDown,'YXZ');
     if(b[16]){
       const eyes=b[16];
       eyes.position.copy(head.position);eyes.quaternion.copy(head.quaternion);
@@ -1671,8 +1911,8 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       .343+.052*carved-.022*holster,.122-.034*carved).applyQuaternion(chest.quaternion).add(chest.position);
     gun.position.z-=.011*fire+.023*kick+.046*ready*run;
     gun.position.z+=.039*twist*pumpArm-.016*drive*tuck+.022*carved*pitch;
-    gun.position.y+=.012*catchStep*ready+.006*kick+.01*seat-.021*drop;
-    gun.position.x-=.044*pumpArm+.007*kick;
+    gun.position.y+=.012*catchStep*ready+.006*kick+.01*seat-.021*drop+.009*compression*carved;
+    gun.position.x-=.044*pumpArm+.007*kick+.017*sideDrive*tuck;
     gun.position.x-=.275*d-.043*rePose;gun.position.y-=.243*d+.086*rePose;gun.position.z-=.207*d+.022*rePose;
     gun.position.x-=.047*vault+.009*rack+.044*holster;
     gun.position.y-=.048*vault+.081*holster+.033*air+.016*rack;
@@ -1680,7 +1920,7 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     gun.position.x+=carry*(.026*swing+.005);
     gun.rotation.set(-pitch*(1-.69*rePose-.48*holster)-.018*fire-.103*kick+.009*breath+.025*push*tuck+dip*ready-.29*shudder-.092*d-.16*rePose+.034*catchBolt-.022*seat+.23*vault+.53*holster+.066*air-.051*rack,
       (.043-.034*carved)*swing+(.42-.102*twist)*carry-.041*drive*tuck+.052*shudder-1.58*d+.273*rePose+.064*turn*tuck*alive+.018*kick+.23*vault+.39*holster+(inspect?.34:0),
-      -.16*run*ready-(.188+.068*swing)*carry+.12*shudder-1.36*d+(pump?.82:.56)*rePose+.046*absorb+.21*vault+.081*bankingPose+.25*slidePose+.44*holster,'YXZ');
+      -.16*run*ready-(.188+.068*swing)*carry+.12*shudder-1.36*d+(pump?.82:.56)*rePose+.046*absorb+.21*vault+.081*bankingPose+.25*slidePose*slideSide+.44*holster,'YXZ');
     // Lowering a long gun on a steep slope can overextend the support
     // arm. Let the rifle follow the hand before the elbow locks straight.
     const grip=.421-.092*rack;
@@ -1713,6 +1953,8 @@ function makeSoldier(scene,variant=0,identity,initialGun){
     if(catchBolt>0){
       handle.set(.081,-.025,.242-.029*ramp(re,.79,.83)).applyQuaternion(gun.quaternion).add(gun.position);
     }
+    const grounded=s.pin&&continuous&&dt>0&&dt<.12&&free>.73&&weight>.58&&settle===1,
+      balanced=grounded&&Math.abs((s.walk||0)**2+(s.strafe||0)**2-speed*speed)<.49*speed*speed;
     for(let i=0;i<2;i++){
       const a=i===0?-1:1,h=(phase+i*.5)%1,swingTime=sat((h-contact)/(1-contact)),
         foot=b[9+3*i],offset=.134+.15*c+.13*d;
@@ -1729,21 +1971,21 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         // Rotate around a grounded toe or heel instead of through the floor.
         pivotZ=tilt<0?-.092:.197,flex=Math.cos(tilt),sine=Math.sin(tilt),
         rollAlong=.106*sine+pivotZ*(1-flex),heading=.13*a+.34*drift*free,
-        separation=.15+.027*c+.079*d+weight*(-.046+.085*lateralSpeed),
+        separation=.15+.019*c+.079*d+weight*(-.038+.435*span*lateralSpeed),
         reachX=separation+a*(ux*travel+Math.sin(heading)*rollAlong),
         // Keep each foot on its own side through a diagonal change of lead.
-        ankleX=reachX<.14?.14-.043*Math.tanh((.14-reachX)/.043):reachX,
-        clearance=lift*(.058+.103*run+.094*sprint)*(.98+.48*Math.cos(Math.PI*u));
+        ankleX=reachX<.089?.089-.031*Math.tanh((.089-reachX)/.031):reachX,
+        clearance=lift*(.071+.095*run+.091*sprint+.03*lateralSpeed)*(.98+.39*Math.cos(Math.PI*u));
       const swivel=(i?footR:footL)*pivot,toeUp=a===swingFoot?pickUp:0;
       end.set(a*ankleX,.106*flex+pivotZ*sine+clearance,
         a*(offset*(1-weight)+.068*lateralSpeed*weight)+uz*travel-.031-.136*d+Math.cos(heading)*rollAlong);
       end.z+=d*(-.115-end.z+a*.021)+.081*fold;
       end.x+=a*(.089*fold+.094*d*roll);
       end.y+=fold*(.066+.042*a);
-      // Slide on the right hip with the lead heel out and the rear knee
+      // Slide on one hip with the lead heel out and the rear knee
       // bent and turned out. The same IK chain tucks both legs over a vault.
-      const lead=i===1;
-      end.x+=(a*(lead?.144:.211)-end.x)*slidePose+a*(.03*air+.09*vault);
+      const lead=a===slideSide;
+      end.x+=(a*(lead?.144:.211)+.079*ux-end.x)*slidePose+a*(.03*air+.09*vault);
       end.y+=slidePose*(lead?.028:.008)+air*(lead?.221:.132)+vault*(lead?.494:.291);
       end.z+=((lead?.714:.248)-end.z)*slidePose+(lead?.159:-.236)*air+(lead?.274:-.194)*vault;
       if(Math.abs(swivel)>.001){
@@ -1753,8 +1995,14 @@ function makeSoldier(scene,variant=0,identity,initialGun){
       }
       end.y+=toeUp;
       const pin=soles[i];
-      let anchor=0;
-      if(s.pin&&dt>0&&dt<.12&&free>.94&&weight>.73&&h<contact){
+      let ankleYaw=heading+swivel+.43*d*a-(lead?.11:.7)*slidePose*slideSide+.29*ux*slidePose,
+        anklePitch=tilt+.51*d-(lead?.86:.1)*slidePose+.31*air+.42*vault,
+        ankleRoll=-.31*a*d+(lead?-.12:.21)*slidePose*slideSide;
+      const plant=grounded&&(pin.held||u>0||balanced);
+      if(plant&&h<contact){
+        // Store the sole's flat reference before the ankle rolls forward.
+        // Carry the full correction until toe-off, including the direction
+        // of the planted boot as the player rotates over it.
         const tx=end.x-Math.sin(heading)*rollAlong,tz=end.z-Math.cos(heading)*rollAlong;
         if(!pin.held||h<pin.h){
           pin.x=root.position.x+cy*tx+sy*tz;pin.z=root.position.z+cy*tz-sy*tx;
@@ -1763,19 +2011,55 @@ function makeSoldier(scene,variant=0,identity,initialGun){
         pin.h=h;
         const wx=pin.x-root.position.x,wz=pin.z-root.position.z;
         const sx=wx*cy-wz*sy-tx,sz=wz*cy+wx*sy-tz;
-        const fade=1-ramp(h,contact*.71,contact);
-        const blend=fade*ramp(weight,.73,.98)*Math.min(1,.104/Math.max(.0001,Math.hypot(sx,sz)));
-        end.x=a*Math.max(.096,a*(end.x+sx*blend));end.z+=sz*blend;
-        anchor=blend*Math.max(-.29,Math.min(.29,Math.atan2(Math.sin(pin.angle-yaw-heading),Math.cos(pin.angle-yaw-heading))))
-      }else pin.held=false;
-      foot.position.copy(end);foot.rotation.set(tilt+.51*d-(lead?.86:.1)*slidePose+.31*air+.42*vault,heading+swivel+anchor+.43*d*a-(lead?.11:.7)*slidePose,-.31*a*d+(lead?-.12:.21)*slidePose,'YXZ');
+        const blend=Math.min(1,.16/Math.max(.0001,Math.hypot(sx,sz)));
+        pin.sx=sx*blend;pin.sz=sz*blend;
+        pin.angleLag=blend*Math.max(-.33,Math.min(.33,Math.atan2(Math.sin(pin.angle-yaw-heading),Math.cos(pin.angle-yaw-heading))));
+      }else{
+        pin.held=false;
+        if(!plant||u>=.32)pin.sx=pin.sz=pin.angleLag=0
+      }
+      if(plant&&(pin.sx||pin.sz||pin.angleLag)){
+        const keep=(1-ramp(u,0,.32))*ramp(free,.73,.986);
+        ankleYaw+=keep*pin.angleLag;
+        end.x=a*Math.max(.056,a*(end.x+keep*pin.sx+(Math.sin(ankleYaw)-Math.sin(heading))*rollAlong));
+        end.z+=keep*pin.sz+(Math.cos(ankleYaw)-Math.cos(heading))*rollAlong;
+      }
+      if(settle<1){
+        const wx=pin.stopX-root.position.x,wz=pin.stopZ-root.position.z,
+          x=a*Math.max(.058,a*(wx*cy-wz*sy)),z=wz*cy+wx*sy,
+          t=i===planted?ramp(settle,.35,1):ramp(settle,0,.62),
+          swing=4*t*(1-t),dx=end.x-x,dz=end.z-z,
+          angle=pin.stopYaw-yaw-ankleYaw;
+        ankleYaw+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-t);
+        anklePitch=pin.stopPitch+(anklePitch-pin.stopPitch)*t;
+        end.x=x+dx*t;end.z=z+dz*t;
+        end.y=pin.stopY+(end.y-pin.stopY)*t+swing*Math.min(.056,Math.hypot(dx,dz)*.28);
+      }
+      if(slidePose>.001||settle<1){
+        // Set the lowest edge on the ground even on a rolled boot.
+        const ground=Math.cos(anklePitch)*(.106*Math.cos(ankleRoll)+.055*Math.abs(Math.sin(ankleRoll)))+
+          Math.sin(anklePitch)*(anklePitch<0?-.092:.197);
+        end.y=Math.max(end.y,ground)
+      }
+      start.set(a*.092,-.01,0).applyQuaternion(pelvis.quaternion).add(pelvis.position);
+      // On a sharp cut let the loaded boot yield a little rather than
+      // stretching the shin or snapping through a straight knee.
+      if(free>.74&&weight>.02){
+        const dx=end.x-start.x,dy=end.y-start.y,dz=end.z-start.z,r=dx*dx+dz*dz;
+        if(r+dy*dy>.824*.824&&r>.0001){
+          const over=r+dy*dy-.824*.824;
+          const reach=Math.sqrt(Math.max(0,1-over*over/((over+.025)*r)));
+          end.x=start.x+dx*reach;end.z=start.z+dz*reach
+        }
+      }
+      foot.position.copy(end);foot.rotation.set(anklePitch,ankleYaw,ankleRoll,'YXZ');
       if(!holo){
         sole.set(0,-.106,.056).applyQuaternion(foot.quaternion).add(end).applyQuaternion(rig.quaternion).add(rig.position);
         const strength=1-ramp(sole.y,.003,.23);
         contactPatch(i*4,sole.x,sole.z,.196*strength,.315*strength,foot.rotation.y+fallYaw*d);
       }
-      start.set(a*.092,-.01,0).applyQuaternion(pelvis.quaternion).add(pelvis.position);
-      pole.set(a*(.133+c*.28+vault*.31)+drift*.39*free-.69*slidePose*(1-i),-.04+slidePose+.38*vault,1);solve(7+3*i,.423,.419);
+      pole.set(a*(.133+c*.28+vault*.31)+drift*.34*free-(lead?0:.69*slidePose*slideSide)+.083*sideDrive+.09*turn*free,
+        -.04+slidePose+.38*vault,1);solve(7+3*i,.423,.419);
       start.set(a*(female?.209:.225),.338,.009).applyQuaternion(chest.quaternion).add(chest.position);
       end.set(i?.036:-.03,i?-.063:-.069,i?grip:.201).applyQuaternion(gun.quaternion).add(gun.position);
       if(i){

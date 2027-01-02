@@ -17,7 +17,7 @@ function openRoom(inviteCode){
     <button class="glass btn" id="roomJoin">ODAYA KATIL</button></div>
   </div>
   <div id="roomStatus" role="status"></div>
-  <div class="roomNote">Her iki cihazda da v0.10.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
+  <div class="roomNote">Her iki cihazda da v0.11.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
  const name=$('roomNickname'),code=$('roomCode');
  name.value=roomName(prefs.nickname)||personnel[op][0];
  if(typeof inviteCode==='string'&&/^\d{8}$/.test(inviteCode))code.value=inviteCode;
@@ -79,11 +79,12 @@ function showRoom(room,code){
  }
  const team=(t,title)=>`<div><span>${title}</span>${room.players.filter(x=>x.team===t).map(x=>`
   <div class="roomPlayer">${mugshot(x.operator)}
-   <div><b>${roomAlias(room.players,x)}</b><small>${personnel[x.operator][0]}${!x.id?' · KURUCU':''}${x.id===room.id?' · SEN':''}</small></div>
+   <div><b>${roomAlias(room.players,x)}</b><small>${personnel[x.operator][0]}${!x.id?' · KURUCU':''}${x.id===room.id?' · SEN':''}</small></div><em id="latency${x.id}"></em>
   </div>`).join('')||'<div class="roomEmpty">Oyuncu bekleniyor…</div>'}</div>`;
  $('content').querySelector('.roomTeams').innerHTML=team(0,'TURKUAZ')+team(1,'TURUNCU');
  $('roomCount').textContent=room.players.length+' / 8 OYUNCU';
  if(room.host)$('roomLaunch').disabled=room.players.length<2;
+ room.measure?.();
  roomNotice(room.host?(room.players.length<2?'Kodu paylaş. Başlamak için bir oyuncu daha gerekli.':'Takımlar hazır. Maçı başlatabilir veya oyuncu bekleyebilirsin.'):room.route+' · Kurucunun maçı başlatması bekleniyor.')
 }
 
@@ -119,8 +120,31 @@ function connectRoom(host,code,me,collisions=0){
   },
   send(obj){if(!host&&started&&!recovering)frame(obj)},
   broadcast(obj){if(host&&started)frame(obj)},
+  measure,ping:null,
   get reconnecting(){return recovering}
  };
+ // Measure round-trip time using our own clock. The host shows the
+ // slowest active remote connection. Same-browser tabs have no network RTT.
+ function measure(){
+  let max=null;
+  for(const [c,l] of links){
+   if(!l.active)continue;
+   if(l.rtt!==undefined&&!c.local)max=Math.max(max||0,l.rtt);
+   if(!started&&panel==='room'){
+    const el=$('latency'+l.id);
+    if(el){
+     el.textContent=c.local?'Yerel':l.rtt===undefined?'':l.rtt+' ms';
+     el.className=l.rtt>180?'poor':l.rtt>95?'fair':''
+    }
+   }
+  }
+  room.ping=max
+ }
+ function probe(c,l,now){
+  if(!l.metrics||c.local)return;
+  l.n=((l.n||0)+1)%65536;l.sent=now;
+  write(c,JSON.stringify({type:'probe',n:l.n}))
+ }
  function status(text){if(!started)roomNotice(text)}
  function fail(text){
   if(closed)return;
@@ -132,11 +156,11 @@ function connectRoom(host,code,me,collisions=0){
  function discard(c){
   const link=links.get(c);
   if(!link)return;
-  links.delete(c);clearTimeout(link.timeout);c.close()
+  links.delete(c);clearTimeout(link.timeout);c.close();measure()
  }
  function repair(){
   if(recovering||closed)return;
-  recovering=true;
+  recovering=true;room.ping=null;
   if(started&&match?.loaded)message('YENİDEN BAĞLANILIYOR…',15);
   else status('Bağlantı kesildi. Oda yeniden aranıyor…');
   for(const c of links.keys())discard(c);
@@ -181,7 +205,7 @@ function connectRoom(host,code,me,collisions=0){
   started=start;
   for(const [c,l] of links)if(l.profile){
    if(start)tickets.set(l.ticket,l.id);
-   write(c,JSON.stringify({type:'roster',players,id:l.id,region:room.region,dusk:room.dusk,start}));
+   write(c,JSON.stringify({type:'roster',players,id:l.id,metrics:1,region:room.region,dusk:room.dusk,start}));
    if(room.players!==players)return
   }
   if(start){onlineBegin();return}
@@ -201,12 +225,12 @@ function connectRoom(host,code,me,collisions=0){
   }
   for(const [prev,l] of links)if(l.ticket===msg.ticket)discard(prev);
   if(!started&&room.players.length>=8&&Array.from(links.values()).filter(l=>l.profile).length>=7)return reject(c,'full');
-  clearTimeout(link.timeout);link.ticket=msg.ticket;link.active=true;
+  clearTimeout(link.timeout);link.ticket=msg.ticket;link.active=true;link.metrics=msg.metrics===1;
   link.profile={name:msg.name,operator:msg.operator};
-  if(!started)return sync(false);
+  if(!started){sync(false);probe(c,link,performance.now());return}
   link.id=seat;
   match.seats[seat].lastPacket=performance.now();
-  write(c,JSON.stringify({type:'resume',id:seat,data:match.started?onlineSnapshot('sync'):null}))
+  write(c,JSON.stringify({type:'resume',id:seat,metrics:1,data:match.started?onlineSnapshot('sync'):null}))
  }
  function reject(c,why){
   write(c,JSON.stringify({type:'denied',why}));setTimeout(()=>discard(c),350)
@@ -220,8 +244,19 @@ function connectRoom(host,code,me,collisions=0){
   link.received=performance.now();
   if(msg.type==='leave')return drop(c,true);
   if(msg.type==='pulse')return;
-  if(host&&msg.type==='probe'&&link.active)return write(c,'{"type":"pong"}');
-  if(!host&&msg.type==='pong'&&link.active){link.pong=link.received;return}
+  if(msg.type==='probe'&&link.active){
+   const n=Number.isInteger(msg.n)&&msg.n>=0&&msg.n<65536?msg.n:undefined;
+   return write(c,JSON.stringify({type:'pong',n}))
+  }
+  if(msg.type==='pong'&&link.active){
+   if(msg.n===link.n&&link.sent!=null){
+    const elapsed=link.received-link.sent;
+    link.sent=null;
+    link.rtt=Math.round(clamp(link.rtt==null?elapsed:mix(link.rtt,elapsed,.38),1,9999));
+    measure()
+   }
+   link.pong=link.received;return
+  }
   if(host&&!link.profile){
    if(started&&msg.type==='join'&&!tickets.has(msg.ticket))return reject(c,'playing');
    return join(c,link,msg)
@@ -229,7 +264,7 @@ function connectRoom(host,code,me,collisions=0){
   if(!host&&msg.type==='denied')return fail(msg.why==='full'?'Oda dolu.':'Maç başladı. Bir sonraki maçı bekle.');
   if(started){
    if(!host&&recovering&&msg.type==='resume'&&msg.id===room.id&&match){
-    link.active=true;recovering=false;wire.connected();clearTimeout(link.timeout);
+    link.active=true;link.metrics=msg.metrics===1;recovering=false;wire.connected();clearTimeout(link.timeout);
     if(msg.data&&match.loaded){
      readSnapshot(msg.data);
      // Snap to the host's confirmed position, not a speculative movement.
@@ -248,9 +283,9 @@ function connectRoom(host,code,me,collisions=0){
      !Number.isInteger(region)||region<0||region>=maps.length||
      !players.every((p,i)=>validProfile(p)&&p.id===i&&p.team===i%2)||
      players[id].name!==me.name||players[id].operator!==me.operator)return drop(c);
-  wire.connected();clearTimeout(link.timeout);welcomed=link.active=true;recovering=false;
+  wire.connected();clearTimeout(link.timeout);welcomed=link.active=true;link.metrics=msg.metrics===1;recovering=false;
   Object.assign(room,{players:players.map(({name,operator,id,team})=>({name,operator,id,team})),id,region,dusk,route:c.local?'Aynı tarayıcı':'WebRTC'});
-  if(start){started=true;onlineBegin()}else showRoom(room,code)
+  if(start){started=true;onlineBegin()}else {showRoom(room,code);if(link.sent==null)probe(c,link,performance.now())}
  }
  function attach(c){
   if(!c)return wire.again();
@@ -280,7 +315,7 @@ function connectRoom(host,code,me,collisions=0){
    link.open=true;expire(5500);
    if(!host){
     status('Bağlantı kuruldu. Takım bilgileri bekleniyor…');
-    write(c,JSON.stringify({type:'join',...me,ticket}))
+    write(c,JSON.stringify({type:'join',...me,ticket,metrics:1}))
    }
   }
   c.on('data',raw=>receive(c,raw));
@@ -294,12 +329,18 @@ function connectRoom(host,code,me,collisions=0){
    if(!l.active)continue;
    if(!started){
     if(now-l.received>21000)drop(c);
+    else if(l.metrics&&!c.local)probe(c,l,now);
     else write(c,'{"type":"pulse"}')
-   }else if(!host&&match?.started&&!recovering){
+   }else if(host&&match?.started)probe(c,l,now);
+   else if(!host&&match?.started&&!recovering){
     // A one-way outage can leave an apparently open channel still receiving
     // snapshots. Probe the return path before the host releases our seat.
     if(now-l.received>4400||l.pong&&now-l.pong>6900)repair();
-    else {l.pong ||= now;write(c,'{"type":"probe"}')}
+    else {
+     l.pong ||= now;
+     if(l.metrics&&!c.local)probe(c,l,now);
+     else write(c,'{"type":"probe"}')
+    }
    }
   }
  },2300);

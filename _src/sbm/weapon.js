@@ -162,11 +162,15 @@ function makeWeapons(scene,camera){
     diffuseColor.a=opacity;
     float worn=(1.-smoothstep(.03,1.16,dist))*(.08+.92*grain*grain);
     float alloy=smoothstep(.009,.12,dot(vColor.rgb,vec3(.29,.56,.15)));
-    float polish=.14+.55*alloy+.32*grain+.69*worn+.61*oil;
+    float brass=smoothstep(.14,.53,vColor.r-vColor.b);
+    float polish=.12+.59*alloy+.36*grain+.72*worn+.64*oil;
+    // Reserved span for waxed leather in the same batch.
+    if(vEdges.w<0.){polish=.16+.15*grain;worn=0.;}
     material.specularShininess=shininess*(.56+polish*1.05);
     material.specularStrength*=polish;
+    material.specularColor*=mix(vec3(1.),vec3(1.65,1.21,.64),brass);
     material.diffuseColor*=1.-.28*oil;
-    material.diffuseColor+=worn*vec3(.081,.082,.084);
+    material.diffuseColor+=worn*mix(vec3(.082,.087,.092),vec3(.11,.071,.036),brass);
    `)
    .replace('#include <opaque_fragment>',`
     vec3 eyeDir=normalize(vViewPosition);
@@ -175,7 +179,8 @@ function makeWeapons(scene,camera){
     vec3 env=mix(groundTint*.48,skyTint,smoothstep(-.23,.32,refl.y));
     float strip=1.-smoothstep(.008,.19,abs(refl.y-.56+.22*refl.x));
     float windowLight=1.-smoothstep(.02,.18,abs(refl.x+.27*refl.y+.49));
-    outgoingLight+=env*polish*(.003+.047*rim*rim+.023*strip+.019*windowLight);
+    vec3 coating=mix(vec3(1.),vec3(1.41,.97,.58),brass);
+    outgoingLight+=env*coating*polish*(.002+.052*rim*rim+.029*strip+.026*windowLight);
     #include <opaque_fragment>
    `)
  };
@@ -200,15 +205,19 @@ function makeWeapons(scene,camera){
    const im=u.createImageData(n,n),p=im.data;
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const k=(i*n+j)*4,x=j/n*2*PI,y=i/n*2*PI,
-    w=y*13+1.4*sin(x*2+y*3)+.7*cos(4*y-x)+.15*sin(y*17+x),
-    a=.5+.28*sin(w)+.18*sin(w*3+cos(x*5-y*2))+.08*cos(y*152+x)+rng()*.085;
-    p[k]=128+112*a;p[k+1]=68+101*a;p[k+2]=32+55*a;p[k+3]=255
+    curl=.13*sin(2*x+3*y)+.19*cos(y*4-x),
+    w=y*11+curl*10+.24*sin(y*19+x),
+    pore=Math.pow(Math.abs(cos(y*104+23*curl+x*2)),10),
+    a=.49+.23*sin(w)+.11*sin(w*3+cos(x*5-y*2))+.12*cos(y*3+2*x)-.17*pore+rng()*.15;
+    p[k]=113+108*a;p[k+1]=56+96*a;p[k+2]=28+51*a;p[k+3]=255
    }
    u.putImageData(im,0,0);
   });
   walnut=new T.MeshPhongMaterial({map:grain,vertexColors:true,specular:0x654931,shininess:19});return walnut
  }
  const stamp=tex(1024,(u,w)=>{
+  // Sixteen rows share the same 1k atlas and one blended draw.
+  u.save();u.scale(1,.5);
   u.strokeStyle='#f96720';u.lineWidth=17;
   for(let j=0;j<3;j++){u.beginPath();u.moveTo(4+j*60,25);u.lineTo(44+j*60,60);u.lineTo(4+j*60,95);u.stroke()}
   u.fillStyle='#dcdedb';u.font='900 italic 91px Arial';u.fillText('STRIKEBOUND',206,99,656);
@@ -225,7 +234,28 @@ function makeWeapons(scene,camera){
   u.font='bold 96px monospace';u.fillStyle='#f4c177';u.fillText('KIRAN    •  12',12,880);
   u.fillStyle='#ee6920';u.beginPath();u.moveTo(0,1005);u.lineTo(55,898);u.lineTo(110,1005); u.fill();
   u.fillStyle='#eaeae8';u.fillText('HOT   •   08',154,990);
-  u.globalCompositeOperation='destination-out';
+  const etch=(i,name,ink='#dfdcd2')=>{
+   const y=128*i;
+   u.font='bold 98px monospace';u.textAlign='center';
+   u.fillStyle='#090b0c';u.fillText(name,514,y+103,967);
+   u.fillStyle=ink;u.fillText(name,512,y+99,967)
+  };
+  etch(8,'R  ◂  0  ▸  L');
+  etch(9,'OA  /  RFX–1','#e8c382');
+  etch(10,'1×  •  24  RD','#9fe2c6');
+  etch(11,'4×32  •  A4','#e7d49d');
+  etch(12,'12   ✦   GA','#f6d494');
+  etch(13,'1   3   5   7');
+  for(let j=0;j<39;j++){
+   const x=j*26+16;
+   u.fillStyle=j===19?'#ffa150':'#dae3d9';
+   u.fillRect(x,1797,j===19?12:7,j===19?108:j%5?44:79)
+  }
+  // Local contact shadows below brackets are part of the print pass.
+  const ao=u.createLinearGradient(0,1920,0,2048);
+  ao.addColorStop(0,'#040708df');ao.addColorStop(.26,'#05060675');ao.addColorStop(1,'#07070800');
+  u.fillStyle=ao;u.fillRect(0,1921,w,125);
+  u.restore();u.globalCompositeOperation='destination-out';
   for(let i=0;i<2000;i++){
    u.fillStyle='#0008';u.fillRect(rng()*w,rng()*w,rng()*6,1+rng()*3)
   }
@@ -294,7 +324,7 @@ function makeWeapons(scene,camera){
      uv.push((xFace||top?a.z:a.x)*.0047+su,(top?a.x:a.y)*.0047+sv)
     }else uv.push((a.x+a.z*.81)*.004+su,(a.y+a.z*.55)*.004+sv)
    }
-   else uv.push(A.uv.getX(j),1-(row+1-A.uv.getY(j))*.125);
+   else uv.push(.003+A.uv.getX(j)*.994,1-(row+.985-.97*A.uv.getY(j))*.0625);
    a.applyMatrix4(rot);b.applyMatrix4(rot);
    // Fade cavities under the upper rail and the heel of the optic mount.
    const shadow=(y+a.y<31&&y+a.y>12&&Math.abs(a.x+x)<26&&a.z+z<117)?(.87+.005*Math.abs(a.x+x)):1;
@@ -317,6 +347,28 @@ function makeWeapons(scene,camera){
   shape(r?bevel:cube,x,y,z,w,h,d,c,rx,ry,rz,r)
  }
  function timber(x,y,z,w,h,d,c,r,rx=0){shape(bevel,x,y,z,w,h,d,c,rx,0,0,r,-2)}
+ // Formed metal / polymer sections. Duplicate the end loops so the cap
+ // stays flat while the radiused shoulders take a continuous highlight.
+ const sections=[
+  [[-.36,-.5],[.36,-.5],[.5,-.32],[.5,.22],[.32,.5],[-.32,.5],[-.5,.22],[-.5,-.32]],
+  [[-.36,-.5],[.36,-.5],[.48,-.36],[.5,.04],[.46,.25],[.34,.4],[.17,.48],[0,.5],[-.17,.48],[-.34,.4],[-.46,.25],[-.5,.04],[-.48,-.36]],
+  [[-.21,-.5],[.21,-.5],[.46,-.21],[.5,.33],[.42,.5],[-.42,.5],[-.5,.33],[-.46,-.21]]
+ ];
+ function formed(x,y,z,w,h,d,c,kind=0,rx=0,ry=0,rz=0){
+  const g=primitive('formed'+kind,()=>{
+   const out=new T.BufferGeometry(),p=[],ix=[],row=sections[kind],n=row.length;
+   for(const [z,r] of [[-.5,.94],[-.46,1],[.46,1],[.5,.94],[-.5,.94],[.5,.94]])
+    for(const [x,y] of row)p.push(x*r,y*r,z);
+   for(let j=0;j<3;j++)for(let i=0;i<n;i++){
+    const a=n*j+i,b=n*j+(i+1)%n;
+    ix.push(a,b,b+n,a,b+n,a+n)
+   }
+   for(let i=1;i<n-1;i++)ix.push(4*n,4*n+i+1,4*n+i,5*n,5*n+i,5*n+i+1);
+   out.setAttribute('position',new T.Float32BufferAttribute(p,3));out.setIndex(ix);
+   out.computeVertexNormals();return out
+  });
+  shape(g,x,y,z,w,h,d,c,rx,ry,rz)
+ }
  function oval(x,y,z,w,h,d,c,rx=0,ry=0,rz=0){shape(sphere,x,y,z,w,h,d,c,rx,ry,rz)}
  function cyl(x,y,z,r,h,c,axis='z',n=16,r2=r,tilt=0){
   let f=r2/r;
@@ -354,19 +406,32 @@ function makeWeapons(scene,camera){
   let base=[0x3e515e,0xab9068,0x556350][id],lower=[0x192931,0x75583a,0x2b3930][id],trim=[orange,0x3f4743,0xc2b57d][id];
   let L=[330,215,408][id],M=L+[93,69,153][id],H=105,B=smg?40:70;
   // Receiver, feed well, trigger guard and shoulder stock.
-  box(0,3,16,56,52,232,base,6);
-  box(0,-24,10,54,21,211,dark,3);
-  box(0,-41,-51,54,42,83,lower,4,.045);
-  box(0,-62,-52,58,10,87,base,2);
-  box(0,-66,-52,49,4,76,black);
+  formed(0,3,16,56,54,232,base,smg?1:dmr?2:0);
+  formed(0,-24,10,54,21,211,dark,2);
+  const wellW=smg?42:54,wellD=smg?58:83;
+  formed(0,-41,-51,wellW,42,wellD,lower,smg?1:2,.045);
+  box(0,-62,-52,wellW+4,10,wellD+4,base,2);
+  box(0,-66,-52,wellW-5,4,wellD-7,black);
   box(0,-70,67,38,107,53,rubber,7,-.27);
   for(let k=0;k<6;k++)box(0,-52-k*10,62+k*3,40,4,54,dark,1,-.27);
   box(0,-58,18,12,6,63,steel,2);
   triggerShoe();
 
-  box(0,3,125,59,56,22,lower,5);cyl(0,4,182,20,110,dark);
-  box(0,5,223,53,65,115,lower,7);
-  box(0,14,222,57,38,109,base,6);
+  formed(0,3,125,59,56,22,lower,1);
+  if(smg){
+   for(const s of [-1,1]){
+    cyl(s*21,12,166,6,94,dark,'z',10);
+    cyl(s*21,12,143,7,13,steel,'z',10);
+    box(s*22,11,185,15,21,36,black,3);
+   }
+   formed(0,3,237,53,64,90,lower,2);
+   formed(0,17,228,57,35,100,base,1)
+  }else{
+   cyl(0,4,182,20,110,dark);
+   for(const z of [139,144,155,161])cyl(0,4,z,21,2.1,steel,'z',12);
+   formed(0,5,223,53,65,115,lower,dmr?0:2);
+   formed(0,14,222,57,38,109,base,1)
+  }
   box(0,-8,284,56,88,17,rubber,4);
   for(let j=0;j<9;j++)box(0,27-9*j,293,52,4,3,dark,1);
   // Sling swivel, telescoping stock lock, distinct cheek risers.
@@ -379,8 +444,13 @@ function makeWeapons(scene,camera){
    box(s*16,-27,205,6,11,78,black,2,-.14);
    if(smg)box(s*28,23,203,5,4,52,trim);
   }
-  if(dmr)box(0,31,224,52,12,106,0x302d27,5);
-  else box(0,32,224,46,6,99,dark,2);
+  if(dmr){
+   formed(0,31,224,56,18,108,0x302d27,1);
+   for(const s of [-1,1])for(const z of [189,247]){
+    box(s*29,16,z,6,39,14,lower,2,.23);
+    screw(s*32,6,z,4)
+   }
+  }else formed(0,32,224,46,8,smg?79:99,dark,1);
   box(0,-26,177,23,9,56,dark,2,.13);
   for(let k=0;k<6;k++)box(-27,-11,185+14*k,3,17,6,black,1,.31);
   screw(-28,-13,267,4);
@@ -389,8 +459,8 @@ function makeWeapons(scene,camera){
    box(s*28,11,49,4,8,146,steel,1);
    box(s*28,16,52,3,3,141,black);
    box(s*28,-19,38,3,2,118,black);
-   box(s*28,-37,-51,3,25,67,dark,2);
-   for(let k=0;k<5;k++)box(s*29,-39,-25-12*k,5,23,6,base,1,.11);
+   box(s*(wellW/2),-37,-51,3,25,wellD-16,dark,2);
+   for(let k=0;k<(smg?3:5);k++)box(s*(wellW/2+1),-39,-27-(smg?12:0)-12*k,5,23,6,base,1,.11);
    for(let k of [-89,-31,48,101,124])screw(s*29,-9,k,k===48?6:3.2);
    cyl(s*28,-23,82,8,6,steel,'x');
    box(s*32,-22,65,5,9,38,black,2,.2);
@@ -404,14 +474,16 @@ function makeWeapons(scene,camera){
   box(31,-4,-49,3,3,87,lower);box(31,5,-4,6,21,7,dark,2);
   box(0,26,-3,40,9,264,dark,2);
   let D=L-99;
-  box(0,0,-99-D/2,52,56,D,lower,7);
-  box(0,17,-99-D/2,54,12,D,base,3);
-  box(0,-20,-99-D/2,54,12,D,base,3);
+  formed(0,0,-99-D/2,54,56,D,lower,dmr?0:smg?1:2);
+  box(0,17,-99-D/2,52,11,D,base,3);
+  formed(0,-20,-99-D/2,51,13,D,base,2);
   for(let s of [-1,1]){
    for(let k=0;k<Math.floor(D/31);k++){
     let z=-L+17+k*31;
-    box(26*s,1,z,2,15,27,steel,1);box(26.7*s,1,z,2,12,24,black,1);
-    box(26.8*s,16,z,1.5,4,22,dark);box(26.8*s,-19,z,1.5,5,22,dark);
+    const angle=smg?.31:dmr?-.14:0;
+    box(26*s,1,z,2,15,27,steel,1,angle);box(26.7*s,1,z,2,12,24,black,1,angle);
+    box(26.8*s,3,z,2,4,21,0x080b0c,0,angle);
+    box(25.7*s,16,z,1.5,4,22,dark);box(23.5*s,-19,z,1.5,5,22,dark);
    }
    for(let z of [-L+5,-105])screw(27*s,-9,z,2.8);
   }
@@ -419,8 +491,14 @@ function makeWeapons(scene,camera){
   box(0,27,(128-L)/2,30,8,128+L,dark,2);
   for(let i=0;i<Math.floor((128+L)/10);i++){
    let z=121-i*10;
-   box(0,32,z,36,7,6.5,steel,z>0?1:0);
-   box(0,35,z,34,1.3,5.5,lower);
+   if(z>B-87&&z<B+21)continue; // hidden below sight saddle
+   if(z<-74&&z>-L+34&&(smg||dmr))continue;
+   box(0,32,z,36,7,6.5,steel);
+   box(0,35,z,34,1.3,5.5,lower)
+  }
+  if(smg||dmr){
+   formed(0,31,-L*.5-22,34,9,L-101,dmr?lower:rubber,1);
+   for(let z=-83;z>-L+33;z-=19)box(0,35,z,16,1.4,8,black)
   }
   cyl(0,0,-L-8,20,23,dark);
   cyl(0,0,-L-21,16,18,steel);
@@ -448,17 +526,29 @@ function makeWeapons(scene,camera){
   }
   if(dmr){
    for(let k of [B-91,B+7]){
-    box(0,61,k,57,35,25,lower,3);ring(H,k,29,7,28,steel);
+    formed(0,61,k,57,35,25,lower,2);ring(H,k,29,7,28,steel,20);
     box(-37,H,k,8,19,26,dark,2);screw(-41,H,k,4)
    }
-   ring(H,B-34,25,6,201,dark);
+   ring(H,B-34,25,6,201,dark,22);
+   // Flared objective, rubber eye cup and a swept throw lever.
+   cyl(0,H,B-175,36,33,lower,'z',24,45);
+   ring(H,B-202,33,13,24,dark,22);
+   ring(H,B-214,34,9,4,steel,22);
+   ring(H,B+82,26,13,8,0x161818,24);
+   bar(-20,H+28,B+38,-36,H+47,B+46,8,5,lower);
+   cyl(-36,H+47,B+46,9,17,rubber,'z',12);
+   screw(-36,H+47,B+54,4,'z');
+   for(const s of [-1,1]){
+    box(s*19,63,B+10,11,15,29,steel,2);
+    box(s*19,62,B+25,7,9,2,black);
+   }
    for(let k of [B+49,B-145]){
-    ring(H,k,24,13,52,lower);ring(H,k+25,24,14,8,black);
-    for(let i=0;i<36;i++){
-     let t=i*PI/18;box(37*sin(t),H+37*cos(t),k,4,3,40,steel,0,0,0,-t)
+    ring(H,k,24,13,52,lower,22);ring(H,k+25,24,14,8,black,22);
+    for(let i=0;i<24;i++){
+     let t=i*PI/12;box(37*sin(t),H+37*cos(t),k,5,3,37,i%3?dark:steel,0,0,0,-t)
     }
    }
-   ring(H,B+79,24,13,10,rubber);ring(H,B+84,24,2,2,steel);
+   ring(H,B+79,24,13,10,rubber,22);ring(H,B+84,24,2,2,steel,22);
    cyl(0,H+37,B-45,23,29,black,'y',20);
    for(let k=0;k<4;k++)cyl(0,H+34+k*5,B-45,24,2.5,k===0?trim:steel,'y',24);
    for(let k=0;k<24;k++){
@@ -472,12 +562,25 @@ function makeWeapons(scene,camera){
     bar(26*s,-29,-353,24*s,-37,-232,6,5,black);
    }
   }else if(smg){
-   box(0,54,B-32,59,24,67,lower,4);
-   box(0,63,B-32,48,24,48,base,3);
-   ring(H,B-29,30,10,68,dark);
-   ring(H,B-31,37,6,33,base);
-   for(let j of [B-57,B-52,B-47,B-14,B-9,B-4])ring(H,j,39,2,4,steel);
-   ring(H,B+5,29,10,5,rubber);ring(H,B+7,29,1.5,2,bright);
+   formed(0,54,B-32,59,24,67,lower,2);
+   formed(0,63,B-32,48,24,48,base,0);
+   ring(H,B-29,30,10,68,dark,24);
+   ring(H,B-31,37,6,33,base,24);
+   for(let j of [B-57,B-48,B-14,B-5])ring(H,j,39,2,4,steel,20);
+   ring(H,B+5,29,10,5,rubber,24);ring(H,B+7,29,1.5,2,bright,24);
+   // Protective lugs, status strip and battery cap on the compact optic.
+   for(const s of [-1,1]){
+    formed(s*40,H+4,B-27,8,42,60,lower,0,0,0,-s*.1);
+    box(s*39,H+4,B+5,8,31,5,dark,2);
+    screw(s*39,H+11,B+7,2.4,'z');
+    box(s*39,H-3,B+8,4,2,1,0x7ad7b0)
+   }
+   box(0,57,B+19,31,10,6,black,2);
+   box(0,H+41,B-13,27,13,16,lower,2);
+   for(let j=0;j<12;j++){
+    const t=j*PI/6;
+    box(14*sin(t),H+50,B-30+14*cos(t),3,7,2,steel,0,0,t)
+   }
    cyl(0,H+42,B-30,13,17,base,'y',24);
    cyl(0,H+50,B-30,14,8,dark,'y',24);
    cyl(-41,H,B-28,17,24,lower,'x',24);
@@ -488,7 +591,7 @@ function makeWeapons(scene,camera){
    }
    for(let j of [-1,1])screw(j*17,54,B+1,3,'z');
   }else{
-   box(0,60,B-33,78,28,75,lower,5);
+   formed(0,60,B-33,78,28,75,lower,2);
    box(0,57,B-31,81,10,78,dark,2);
    box(0,62,B+5,74,26,11,black,2);
    for(let s of [-1,1]){
@@ -505,7 +608,7 @@ function makeWeapons(scene,camera){
     box(s*26,60,B+16,7,1.3,1,bright);
     if(s===1)box(s*26,60,B+16,1.3,7,1,bright)
    }
-   box(0,H+33,B-31,63,13,53,base,3);
+   formed(0,H+33,B-31,68,14,53,base,0);
    box(0,H+31,B-6,58,7,4,black,1);
    box(0,H+40,B-31,46,2,41,lower);
    box(0,H+41,B-42,31,1,6,trim);
@@ -574,7 +677,7 @@ function makeWeapons(scene,camera){
    for(let i=0;i<6;i++)box(-46.5,H+10,B-29+i*3.5,1.7,5,1.4,black);
   }else{
    if(dmr)knurl(-49,H,B-45,23,20,7);
-   const rad=dmr?31:35,z=dmr?B+84.6:B+8;
+   const rad=dmr?32:35,z=dmr?B+86:B+8;
    for(let i=0;i<32;i++){
     const phi=i*PI/16,a=i%4===0?5:2.5;
     box(sin(phi)*rad,H+cos(phi)*rad,z,1.15,a,1.2,i===0?trim:i%4===0?bright:steel,0,0,0,-phi)
@@ -593,6 +696,19 @@ function makeWeapons(scene,camera){
    for(let i=0;i<3;i++)box(16*s,31,119-i*10,3,6,3,bright)
   }
   if(!dmr&&!smg){
+   // Reinforced reflex hood, folded lower lip and recessed controls.
+   for(const s of [-1,1]){
+    box(43*s,H-1,42,9,50,44,lower,2);
+    box(45*s,H+18,45,7,20,42,dark,2,0,0,s*.27);
+    for(let j=0;j<4;j++)box(48*s,H-9+5*j,49,2,2.6,24,0x0a1216,0,.17);
+    box(26*s,62,85,17,18,3,dark,1.3);
+    cyl(26*s,61,87,7.4,3,black,'z',12);
+    box(26*s,61,89,8,1.4,1,bright);
+    if(s>0)box(26*s,61,89,1.4,8,1,bright)
+   }
+   formed(0,49,81,68,12,16,lower);
+   box(0,49,89,45,7,2,black,1);
+   box(0,72,81,34,6,6,0x121618,1);
    box(0,55,85,24,3,1.9,black);
    box(-6,54,86,7,1.9,.8,0x91cd8e);
    for(let i=0;i<3;i++)box(i*6-6,70,79,3.4,1.4,3.9,i==1?trim:steel);
@@ -614,20 +730,30 @@ function makeWeapons(scene,camera){
    for(let i=0;i<4;i++)box(-9+i*6,53,B+10,4,2,3,i==2?trim:steel);
   }
   finish(g);
-  if(smg)decal(0,55,B+2,25,5,0);
+  if(smg){
+   decal(0,57,B+22.3,27,5,10);
+   decal(0,H+40,B-4,21,4,14)
+  }
   else if(!dmr){
-   decal(-46.7,H+21,B-31,44,7,0,-PI/2);
-   decal(0,H+34,B-3.85,46,7,0);
-   decal(0,60,B+15.7,26,6,4)
-  }else decal(-31.2,H,B-88,49,11,0,-PI/2);
+   decal(-49,H+19,B-31,36,6,0,-PI/2);
+   decal(0,H+34,B-3.85,41,7,9);
+   decal(0,60,B+15.7,26,6,4);
+   decal(0,49,90.3,40,5.2,8);
+   decal(0,72,84.2,30,4.4,14)
+  }else{
+   decal(-31.2,H,B-88,49,11,0,-PI/2);
+   decal(0,60,B+20,31,6,11);
+   decal(0,H+42,B-20,34,6,14)
+  }
+  decal(0,36.1,B+36,34,30,15,0,-PI/2);
   for(let side of [-1,1]){
    decal(33.1*side,1,85,53,10,id+1,side*PI/2);
    decal(33.1*side,-7,85,53,3.2,5,side*PI/2);
   }
   decal(-30.4,-9,8,45,8,0,-PI/2);
   decal(-28,16,-L+43,60,9,7,-PI/2);decal(-29,12,225,63,13,0,-PI/2);
-  decal(0,36,109,28,5,7,0,-PI/2);
-  decal(0,35.5,151,23,5,5,0,-PI/2);
+  decal(0,36,109,28,5,13,0,-PI/2);
+  decal(0,36.1,151,23,5,5,0,-PI/2);
   finish(g,labels);
   for(let s of [-1,1]){
    box(s*31,7,-52,3,16,77,steel,1.3);
@@ -639,27 +765,49 @@ function makeWeapons(scene,camera){
   cyl(-53,10,-23,9,11,dark,'x',10);
   for(let i=0;i<3;i++)cyl(-50-i*3,10,-23,9.5,1,steel,'x',10);
   finish(bolt);
-  let mw=smg?30:45,md=smg?37:65;
-  box(0,-43,0,mw,123,md,dark,4,.06);
-  for(let k=0;k<4;k++)box(0,-50,md*(k/4-.37),mw+3,93,md*.15,lower,1,.06);
-  box(0,-94,-6,mw+4,13,md+4,trim,2,.06);
-  for(const side of [-1,1]){
-   box((mw/2+2)*side,-55,-4,2,62,10,black,0,.06);
-   for(let j=0;j<7;j++)box((mw/2+3.2)*side,-78+7*j,-4.8+.42*j,1.5,2.5,j%3?4:7,j===3?trim:bright)
+  const mw=smg?30:45,md=smg?37:65,length=dmr?79:smg?118:105;
+  // A short alloy box, straight polymer stick and bowed rifle magazine.
+  // Two courses share a continuous curve at their common seam.
+  for(let j=0;j<2;j++){
+   const y=19-(length+19)*(.25+.5*j);
+   box(0,y,0,mw,(length+19)*.5+1,md,dmr?steel:dark,3,.06);
+   for(let k=0;k<4;k++)box(0,y,md*(k/4-.37),mw+3,length*.47,md*.15,lower,1,.06);
   }
-  box(0,-106,-7,mw+7,12,md+9,black,2,.06);
+  box(0,7,0,mw+1,18,md+1,black,1.4);
+  box(0,3,0,mw+2,2,md+1,steel);
+  box(0,7-length,-4,mw+4,10,md+4,trim,2,.06);
+  for(const side of [-1,1]){
+   box((mw/2+2)*side,-length*.52,-4,2,length*.60,10,black,0,.06);
+   for(let j=0;j<6;j++)box((mw/2+3.2)*side,-length*(.74-.08*j),-4.8+.42*j,1.5,2.5,j%3?4:7,j===3?trim:bright);
+   box(side*(mw*.5-2),19,0,4,9,md-5,steel,1.5)
+  }
+  box(0,-length,-5,mw+7,10,md+9,black,2,.06);
+  box(0,-length-5,-5,mw-10,2,md,lower,1);
   box(0,18,1,mw-7,6,md-6,black,1);
-  for(let s of [-1,1])cyl(s*6,20,2,5,md-12,0xdab064,'z',10);
-  finish(mag);
-  // The replacement sits low under the receiver until the palm brings it
-  // up. Shared geometry keeps the second magazine nearly free.
+  const emptyCount=parts[4].length;
+  for(const s of [-1,1]){
+   cyl(s*6,21,3,5,md-14,0xdab064,'z',9);
+   cyl(s*6,21,md*.5-3,5.4,1.6,0x8b672e,'z',9);
+   cyl(s*6,21,7-md*.5,4.2,10,0xc77f4f,'z',9,1.5)
+  }
+  if(id===0)for(let i=1;i<parts[0].length;i+=3){
+   const y=Math.min(parts[0][i],0);
+   parts[0][i+1]-=.00128*y*y;
+   parts[1][i]+=.00256*y*parts[1][i+1]
+  }
+  // A separate draw range hides cartridges in the spent magazine only.
+  // All actual GPU buffers are shared with the full magazine.
+  const magGeo=finish(mag).geometry;
   const spare=mag.clone();spare.visible=false;g.add(spare);
+  const filled=new T.BufferGeometry();
+  for(const name in magGeo.attributes)filled.setAttribute(name,magGeo.attributes[name]);
+  filled.setIndex(magGeo.index);spare.children[0].geometry=filled;
   const lens=new T.Mesh(dmr||smg?new T.CircleGeometry(dmr?24:30,32):new T.PlaneGeometry(63,57),new T.MeshBasicMaterial({map:glass,color:dmr?0x30485c:smg?0x6fb3b5:0xaaccde,transparent:true,opacity:dmr?.79:.16,depthWrite:false}));
   lens.position.set(0,H,dmr?B+77:smg?B+3:B-17);g.add(lens);
   let dot=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:smg?mintDot:dotMap,transparent:true,depthWrite:false}));
   dot.renderOrder=4;dot.position.set(0,H,dmr?B+78:smg?B+4:B-15);dot.scale.setScalar(16);g.add(dot);
   dot.name='aimPoint';
-  return {g,mag,spare,bolt,dot,lens,M,H,grip:[-245,-166,-265][id]}
+  return {g,mag,magGeo,emptyCount,spare,bolt,dot,lens,M,H,grip:[-245,-166,-265][id]}
  }
  // KIRAN. The bolt, slide rods and walnut fore-end move together. The shell
  // rack stays on the receiver and a separate round travels to the feed port.
@@ -667,14 +815,14 @@ function makeWeapons(scene,camera){
   function band(shift,r,len,c){
    cyl(x,y-shift*sin(angle),z+shift*cos(angle),r,len,c,'y',13,r,PI/2+angle);
   }
-  band(0,9.7,51,0xab2b17);band(25,10,16,gold);band(34,11,3,0xf3c676);
+  band(0,9.7,51,0x962217);band(25,10,16,0xb5824b);band(34,11,3,0xe0b86d);
   band(35.65,6,.6,0xb17c3a);band(36,2.7,.5,bright);band(-25,9.8,3,0x471d11);
  }
  function buildPump(){
   const g=group(rig),bolt=group(g),mag=group(g);
   const H=60,M=545;
-  box(0,-4,-1,55,65,239,0x2d3337,9);
-  box(0,9,12,56,37,206,0x383f43,6);
+  formed(0,-4,-1,56,65,239,0x252c33,1);
+  formed(0,9,12,56,37,206,0x373d42,0);
   box(0,-20,54,56,27,115,0x1b2023,4);
   box(0,-28,-64,57,26,98,dark,3);
   box(0,-42,-65,33,3,82,0x090c0e);
@@ -691,8 +839,8 @@ function makeWeapons(scene,camera){
 
   bar(0,-34,-16,0,-58,-11,4,3,steel);
   bar(0,-58,46,0,-47,55,4,4,steel);
-  box(0,-7,117,58,72,16,dark,5);
-  box(0,-7,125,56,68,3,0xbc944c);
+  formed(0,-7,117,58,72,16,dark,1);
+  formed(0,-7,125,56,68,3,0xbc944c,1);
   box(0,-25,275,60,100,24,rubber,7,.085);
   for(let j=0;j<9;j++)box(0,14-9*j,288,52,3,3,black,0,.085);
   // Matte barrel, heat shield, rib and extended tubular magazine.
@@ -718,25 +866,32 @@ function makeWeapons(scene,camera){
    box(0,37.75,-72+j*11,38,.8,6,dark)
   }
   // Low open sight with a brass front post and two luminous rear ticks.
-  box(0,41,47,54,10,35,black,3);
+  formed(0,41,47,54,10,35,black,0);
   box(0,33,-487,27,12,27,black,3);
   for(let s of [-1,1]){
-   box(s*21,55,47,10,26,24,0x41474b,2,0,0,-.1*s);
+   formed(s*21,55,47,11,26,24,0x41474b,1,0,0,-.1*s);
    box(s*21,55,59.3,8,17,1,black);
    box(s*21,61,60,4,3,1.5,0xffde92);
+   bar(13*s,43,53,21*s,57,53,3.2,2.3,steel);
+   box(23*s,52,41,5,13,23,0x222427,2);
    screw(s*21,51,60,2.4,'z');
    box(s*15,49,-492,5,36,12,black,1,0,0,-.15*s)
   }
   box(0,46,-488,6,21,11,steel,1);
   cyl(0,57,-488,4,15,gold,'z',12);
-  cyl(0,57,-479,3.7,4,0xffc65e,'z',12);
+  cyl(0,59,-479,3.7,4,0xffc65e,'z',12);
   // Lateral shell carrier.
   box(-30,-1,55,7,37,93,black,3);
   for(let j=0;j<4;j++){
    const z=21+23*j,x=-40;
    case12(x,1,z,-PI/2);
-   box(x-8,-5,z,6,31,20,dark,3);
+   box(x-8,-5,z,6,31,20,rubber,3);
    box(x-11,-11,z,1,3,16,steel);
+   // Crimp seam, high brass lip and the sprung side saddle.
+   cyl(x,18.5,z,10.2,1.6,0x6a4526,'y',12);
+   cyl(x,32.7,z,10.7,1.3,0x674228,'y',12);
+   for(let k=0;k<3;k++)box(x-11.4,-5+k*4,z,1.4,2,16,0x444644);
+   box(x-8,9,z,5,3,17,0x515758,1);
   }
   for(const s of [-1,1]){
    box(18*s,30,20,2,7,168,0x25292d);
@@ -745,6 +900,7 @@ function makeWeapons(scene,camera){
    cyl(18*s,33,108,4,5,steel,'y',10)
   }
   box(0,23,131,41,6,7,0x5d4833);
+  formed(0,27,109,43,14,20,0x263137);
   // Pump action. Upswept steel ears and a windage strip framed in brass.
   box(0,42,64,45,6,8,steel,1.4);box(0,42,68,42,4,2,dark);
   for(let j=-5;j<=5;j++)box(j*3,42,69,1,j%2?1.38:3,1,j===0?gold:bright);
@@ -760,15 +916,30 @@ function makeWeapons(scene,camera){
    cyl(-40,36.55,z,3.6,.9,0xcdd1c5,'y',10);
    cyl(-40,37,z,1.5,.5,0x75492a,'y',8)
   }
+  // Rolled cheek rest with a welt, saddle stitching, and end binding.
+  // Kept in the receiver's single surface batch.
+  const padStart=spans.length;
+  formed(0,10,193,51,37,117,0x2a201d,1,.08);
+  formed(0,22,190,45,16,115,0x583c30,1,.08);
+  for(let s of [-1,1]){
+   bar(17*s,31,137,17*s,22.3,243,1.5,1.5,0x241b16);
+   for(let j=0;j<16;j++)box(14*s,33-.522*j,140+6.5*j,1.25,1.1,3.3,0xb19978,0,.08,-s*.2);
+   box(20*s,23,135,6,8,12,0x53382a,2,.08);
+  }
+  for(let i=padStart+3;i<spans.length;i+=4)spans[i]=-1;
+  for(let s of [-1,1])cyl(22*s,25,134,2,5,0xc49458,'y',8);
   finish(g);
   timber(0,-70,67,41,111,54,0xdab498,8,-.27);
   timber(0,-15,191,52,67,137,0xc9a78c,12,.078);
   timber(0,-18,226,54,83,101,0xcfac89,10,.122);
   finish(g,wood());
-  box(0,8,193,47,36,113,0x412b21,9,.08);
-  box(0,24,191,38,9,105,0x594439,4,.08);
-  for(let s of [-1,1])for(let i=0;i<18;i++)box(18*s,27.5-(i*5-49)*.08,145+i*5,1,1,3,0xbaa27a);
-  finish(g,fabric);
+  for(let j=0;j<4;j++){
+   decal(-40,36.65,14+23*j,10,3.5,12,0,-PI/2);
+   decal(-40,36.65,28+23*j,9,3.5,12,0,-PI/2,PI)
+  }
+  for(const s of [-1,1])decal(21*s,62,61.4,5.7,4.2,14);
+  decal(0,37.2,110,34,10,12,0,-PI/2);
+  decal(0,38.4,80,35,23,15,0,-PI/2);
   decal(-30,-24,-57,76,11,6,-PI/2);
   decal(0,40.5,65,32,5,6,0,-PI/2);
   decal(-29.6,1,207,66,12,0,-PI/2,.052);
@@ -815,6 +986,12 @@ function makeWeapons(scene,camera){
  for(const [map,ink] of [[dotMap,'#ff5229'],[mintDot,'#36fbbc']]){
   const u=map.image.getContext('2d');u.strokeStyle=ink;u.lineWidth=4.8;
   u.shadowColor='#130c07';u.shadowBlur=4;
+  if(map===mintDot){
+   u.lineWidth=6;u.beginPath();
+   u.moveTo(7,64);u.lineTo(29,64);u.moveTo(99,64);u.lineTo(121,64);
+   u.moveTo(40,108);u.lineTo(64,85);u.lineTo(88,108);u.stroke();
+   continue
+  }
   for(let i=0;i<4;i++){
    const angle=i*PI*.5;
    u.beginPath();u.arc(64,64,39,angle+.22,angle+1.35);u.stroke();
@@ -1020,14 +1197,14 @@ function makeWeapons(scene,camera){
  // A short-lived gas plume survives a subsequent shot, without transient allocations.
  const trails=Array.from({length:3},()=>({p:sprite(mist),age:1}));let plume=0;
  let recoil=0,velocity=0,heat=0,drift=0,rise=0,land=0,cover=0,gripT=0;
- let fastCarry=0,sprintTuck=0,heelWeight=0,relax=0,stockTravel=0;
+ let fastCarry=0,sprintTuck=0,heelWeight=0,relax=0,stockTravel=0,turnLag=0,aimLag=0;
  let id=0,models=[],model,flashT=10,shell=0,step=0,phase=0,swX=0,swY=0,firePower=1,rollKick=0;
  function setWeapon(i){
   if(model)model.g.visible=false;
   id=i; model=models[i]||(models[i]=build(i));model.g.visible=true;rig.visible=true;
   for(const e of trails)e.p.visible=false;
   recoil=velocity=heat=drift=rise=land=cover=gripT=0;
-  fastCarry=sprintTuck=heelWeight=relax=stockTravel=step=swX=swY=0;
+  fastCarry=sprintTuck=heelWeight=relax=stockTravel=step=swX=swY=turnLag=aimLag=0;
   flashT=10;flare.visible=halo.visible=cloud.visible=particles.visible=false;
   for(const s of shells)s.m.visible=false
  }
@@ -1054,6 +1231,16 @@ function makeWeapons(scene,camera){
  const launch=new V,Y=new V(0,1,0),wrist=new V,elbow=new V,inv=new T.Quaternion,eye=new V,ray=new V;
  const clamp=t=>Math.min(Math.max(t,0),1),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
  const mix=(a,b,t)=>a+(b-a)*t;
+ // Start straight along the well. Rotate the wrist only after the top
+ // clears the receiver and lower the retained mag out of the frame.
+ const carrier=new T.Object3D();
+ function guide(obj,travel,fresh,seat){
+  const turn=smooth((travel-.23)/.77),pocket=smooth((travel-.55)/.45);
+  const sweep=sin(turn*PI)*(fresh?1:-1);
+  obj.position.set(-58*turn+13*sweep-33*pocket,-56-148*travel+4*seat-172*pocket,
+    -53-20*turn-29*sweep+41*pocket);
+  obj.rotation.set(.05+.12*turn-.18*pocket,-.19*sweep,-.35*turn+.15*pocket)
+ }
  function update(dt,s){
   const {time:t=0,speed:v=0,aim:q=0,kick:k=0,reload:r=0,swap:sw=0,slide:sl=0,run:sprint=0}=s;
   lighting(s.dusk??(typeof prefs!=='undefined'&&!!prefs.dusk),s.region||0,s.operator??0);
@@ -1086,6 +1273,12 @@ function makeWeapons(scene,camera){
   // The arm has more inertia with a long barrel. Blend back to shouldered
   // fire immediately while the lower body finishes slowing down.
   const inertia=id===1?.78:id===2?1.19:pump?1.13:1;
+  // A delayed second stage catches up to a direction change. Heavier
+  // weapons settle more slowly after a quick turn or a shoulder transition.
+  const follow=1-Math.exp(-dt*14/inertia);
+  turnLag+=(swX-turnLag)*follow;aimLag+=(aim-aimLag)*follow;
+  const bank=Math.max(-1,Math.min(1,swX-turnLag))*move;
+  const lift=(aim-aimLag)*4*hip*move;
   const prompt=smooth((flashT-.06)/.19),free=prompt*(1-sw)*(1-sl)*(1-smooth(r*9)+smooth((r-.84)*6.25));
   const trail=1-Math.exp(-(sprint>fastCarry?15:25)*dt/inertia);
   fastCarry+=(sprint*free-fastCarry)*trail;
@@ -1130,32 +1323,35 @@ function makeWeapons(scene,camera){
   // a stop, then settles as the support hand catches the forward momentum.
   const arm=run*(.63+.37*inertia),tuck=dash*(1-.26*portrait);
   const seatShock=seat*(pump?.49:1),cock=cycle*(pump?1:0);
+  const latch=pump?smooth((flashT-.436)/.034)-smooth((flashT-.47)/.065):0;
+  const sightFloat=aim*(pump?0:1)*move*(1-.85*clamp(k));
   // The shoulder absorbs the initial impulse, then pushes back after
   // the bolt reaches the rear stop. This is visual only, never aim drift.
   const load=Math.max(0,recoil)*inertia*firePower;
   stockTravel+=(load-stockTravel)*(1-Math.exp(-dt*(load>stockTravel?33:16)/inertia));
   const recovery=(stockTravel-load*.4)*move;
   const shoulderRet=(.3*clamp(k)+.72*recoil)*firePower*inertia+recovery*.67;
-  const px=156-85*portrait-15*drift*move-42*proximity+3*land+12*rack+
+  const px=156-85*portrait-15*drift*move-42*proximity+3*land+12*rack-14*bank+
     2.6*breathingLateral+(8+3*arm)*side*bob-10*swX-14*arm-18*tuck-21*sl+
     35*reach+13*roll-8*cock-2*buffer+3*seatShock;
   const py=(pump?-155:-172)-24*zoom-(15*rise+34*land)*move+11*proximity-8*rack+
     2.4*breath+5*up*bob-4.3*contact-10*brake+10*swY-23*arm-12*tuck-6*sl+
-    102*reach-4*remove+7*pull-7*cock;
+    109*reach-4*remove+7*pull-7*cock-9*lift;
   const pz=-373-61*portrait+14*rise+14*land+43*proximity+12*rack+
     (id===2?-49:id===1?26:0)+7*side*bob+2*up*bob-84*reach-16*brake-23*tuck;
-  rig.position.set(hip*px+3.5*press,
-    mix(py,-model.H,aim)+5*press-274*sw+5.4*seatShock-3.1*recovery*hip,
-    mix(pz,id===2?-336:pump?-317:-268,aim)+19*press+8*shoulderRet-18*sw+16*cock).multiplyScalar(.001);
+  rig.position.set(hip*px+3.5*press+sightFloat*(.85*breathingLateral+1.34*side*bob-1.61*bank),
+    mix(py,-model.H,aim)+5*press-274*sw+5.4*seatShock-3.1*recovery*hip+
+    sightFloat*(.85*breath+.72*up*bob-.78*contact)+1.65*latch,
+    mix(pz,id===2?-336:pump?-317:-268,aim)+19*press+8*shoulderRet-18*sw+16*cock-7*latch-19*lift).multiplyScalar(.001);
   const pitch=.019-.375*proximity-(.055*rise+.085*land)*move+
     up*bob*.014+.006*breath-.013*contact-.073*brake+swY*.047-.168*arm-.045*tuck+
-    .005*reach-.035*remove-.029*seatShock;
+    .008*reach-.035*remove-.029*seatShock-.032*lift;
   const azimuth=.154+.23*proximity-.073*portrait+.017*drift+
-    .016*side*bob-.045*swX+.204*arm+.125*tuck+.49*reach+.016*handArc;
+    .016*side*bob-.045*swX+.204*arm+.125*tuck+.49*reach+.016*handArc+.042*bank;
   const cant=-.137+.39*proximity+(-.073*drift+.052*rise)*move-.116*rack+
     .01*breathingLateral+.032*side*bob+.061*swX+.28*sl+.194*arm+.166*tuck+
-    .015*arm*cos(phase)*move-.46*reach+.053*roll-.023*seatShock;
-  rig.rotation.set(pitch*hip+.061*press+(.006*buffer-.019*recovery)*hip-.32*sw-.045*cock,
+    .015*arm*cos(phase)*move-.46*reach+.053*roll-.023*seatShock-.087*lift+.064*bank;
+  rig.rotation.set(pitch*hip+.061*press+(.006*buffer-.019*recovery)*hip-.32*sw-.045*cock+.011*latch,
     azimuth*hip+(.006+.019*rollKick)*press,
     cant*hip+(.017+.056*rollKick)*press-.49*sw+.083*cock-.028*recovery*hip,'YXZ');
   if(previous<release&&flashT>=release)eject(release-previous);
@@ -1170,26 +1366,22 @@ function makeWeapons(scene,camera){
    model.mag.visible=!graspNew;model.spare.visible=graspNew;
    const carried=graspNew?model.spare:model.mag;
    const travel=graspNew?fresh:old;
-   const sweep=sin(travel*PI)*(graspNew?1:-1);
-   carried.position.set(-58*travel+12*sweep,-56-146*travel+4*seat,-53-18*travel-32*sweep);
-   carried.rotation.set(.05+.12*travel,-.12*sweep,-.35*travel);
+   guide(carrier,travel,graspNew,seat);
+   carrier.updateMatrix();
+   carried.position.copy(carrier.position);carried.quaternion.copy(carrier.quaternion);
+   model.magGeo.setDrawRange(0,s.empty?model.emptyCount:Infinity);
 
    // An empty magazine falls away after release. The hand rotates in and
    // receives the fresh one from below. Retain partially loaded magazines.
    if(s.empty&&r>.345&&r<.625){
-    const age=(r-.345)/.28,enter=smooth((r-.425)/.088);
+    const age=(r-.345)/.28;
     const drop=age*age;
     model.mag.visible=age<.83;
-    if(graspNew){
-     model.spare.visible=enter>.02;
-     model.spare.position.y-=117*(1-enter);
-     model.spare.position.z-=51*(1-enter);
-    }
     const spent=model.mag;
-    spent.position.set(-51+143*age,-159-176*age-397*drop,-40-14*age);
-    spent.rotation.set(.14-1.92*age,.1+1.87*age,-.25-.86*age)
+    guide(spent,smooth(.115/.18),false,0);
+    spent.position.x+=143*age;spent.position.y-=235*age+472*drop;spent.position.z-=14*age;
+    spent.rotation.x-=1.92*age;spent.rotation.y+=1.87*age;spent.rotation.z-=.86*age
    }
-   carried.updateMatrix();
    // The aperture is real. Track the actual camera ray through the reflex lens.
    eye.copy(rig.position).multiplyScalar(-1000).applyQuaternion(inv);
    ray.set(0,0,-1).applyQuaternion(inv);
@@ -1209,17 +1401,14 @@ function makeWeapons(scene,camera){
    // Anchor the fingers to the magazine rather than keyframing through it.
    // Let go of an empty magazine before it falls. Keep following its
    // last hand-held pose until the fresh one comes up through the palm.
-   if(s.empty&&r>.345&&r<=.425){
-    const t=smooth((r-.345)/.08);
-    glove.position.set(-56-11*t,-196-159*t,-44-84*t)
-   }else glove.position.set(id===1?8:4,-39,id===1?14:0).applyMatrix4(carried.matrix);
+   glove.position.set(id===1?8:4,id===2?-30:-39,id===1?14:0).applyMatrix4(carrier.matrix);
    glove.position.x=glove.position.x*reach-45*handArc;
    glove.position.y=glove.position.y*reach-25*handArc;
    glove.position.z=mix(model.grip,glove.position.z,reach);
-   const fetch=s.empty?smooth((r-.345)/.08)-smooth((r-.425)/.088):0;
-   glove.position.y-=43*fetch;
-   glove.position.z-=21*fetch;
-   glove.rotation.set((1.44+.12*travel)*reach*(1-rack),-.16*handArc-.12*sweep*reach,(.05-.35*travel)*reach+.1*rack);
+   const fetch=s.empty?smooth((r-.345)/.069)-smooth((r-.425)/.065):0;
+   glove.position.x-=23*fetch;
+   glove.rotation.set((1.39+carrier.rotation.x)*reach*(1-rack),
+    -.16*handArc+carrier.rotation.y*reach,(.05+carrier.rotation.z)*reach+.1*rack);
    // The hand leaves the seated magazine, draws the charging lever and releases it.
    glove.position.x=mix(glove.position.x,-17,rack)-18*sin(rack*PI);
    glove.position.y=mix(glove.position.y,1,rack);

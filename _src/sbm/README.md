@@ -1,14 +1,16 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.10.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.11.0
 
 ## Çevrim içi takım maçı
 
-Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. Herkes 0.10.0 sürümünü kullanmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.11.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
 - Özel odalar PeerJS üzerinden eşleşir. Aynı tarayıcıdaki sekmeler destekleniyorsa BroadcastChannel kullanır ve katılımcının ekranında **Aynı tarayıcı** yazar. Ayrı cihazlarda **WebRTC** görünür. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bağlantı kurulurken mevcut PeerJS aktarıcıları için UDP ile birlikte TCP de denenir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
+
+Lobide **ms** değeri oyuncu ile kurucu arasındaki gidiş dönüş süresini gösterir. Maç ekranında katılımcı kendi gecikmesini, kurucu ise aktif ağ bağlantıları arasındaki en yüksek değeri görür. Aynı tarayıcıdaki bağlantılar **Yerel** olarak işaretlenir ve ölçüme katılmaz.
 
 ### Kısa bağlantı kesintileri
 
@@ -45,13 +47,13 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 07 · Çam Sırtı | Kereste sahası, bıçkıhane ve gözetleme kulesi |
 | 08 · Güneş Santrali | Alıcı kule, güneş panelleri ve trafo |
 
-Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Sırt** düğmesiyle çantayı ve ekipmanı görebilirsin. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
+Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Sırt** düğmesiyle çantayı ve ekipmanı görebilirsin. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. **Atış** seçeneği seçili silahla durma, nişana kalkma, ateş ve yeniden doldurma hareketlerini tekrarlayan sessiz bir ön izlemedir. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
 
 Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
 
 Karakter dururken yön değiştirince sırasıyla ayaklarını kaldırarak döner. Yürürken basan ayağın konumu kısa süreyle zemine sabitlenir. Depara kalkarken bir elle silahı taşır, diğer kolunu adımlarıyla birlikte sallar. Ateşe geçerken iki el yeniden kabzaya ve el kundağına yerleşir. Birinci şahıs görünümünde her silahın ağırlığı, nişan hareketi, kovan çıkışı ve şarjör animasyonu farklıdır.
 
-Menüde silahı da üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
+Menüde silahı da üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Koridorda kamera sağ duvarla arasındaki mesafeye göre yaklaşır. Nişan alınca kamera silah hizasına geçer. Silahların nişana kalkış ve atış sonrası toparlanma süreleri farklıdır. Yatay harekette ayaklar zeminde sabitlenir, dururken son adım tamamlanır. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
 
 Dokunmatik çubuğu hafifçe iterek yürü. Tam ileri iterek koş, üst sınırını geçerek depar at. Koşucu düğmesiyle otomatik deparı aç. Durdurmak için tekrar dokun, çubuğu geri çek veya nişan al. Klavyede W tuşuna çift basarak otomatik deparı açabilir, S ile durdurabilir ve X tuşuna basılı tutarak yavaş yürüyebilirsin.
 
@@ -80,8 +82,23 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
 - soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
 - ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.
-- WebGL 2 ile ayrıntılı yüzeyler ve hava efektleri gösterilir. software.js donanım hızlandırması olmayan tarayıcılar için daha basit bir görünüm sağlar. Görüntü ayarlarında Akıcı seçeneği gölge belleğini ve çizim çözünürlüğünü azaltır.
+- WebGL 2 ile ayrıntılı yüzeyler ve hava efektleri gösterilir. software.js donanım hızlandırması olmayan tarayıcılar için daha basit bir görünüm sağlar. Görüntü ayarlarında Akıcı seçeneği gölge belleğini ve çizim çözünürlüğünü azaltır. Omuz kamerasında güneş yönüne göre hareket eden karakter gölgesi için 128 × 128 piksellik ortak bir yüzey kullanılır. Bu ek gölge Akıcı modda, yazılımla çizimde ve kare süresi yükseldiği için çözünürlük ciddi ölçüde düşürüldüğünde devre dışı kalır.
 
 İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
 
 test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, yön değiştirirken ayakların yere basmasını, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 24 maç simülasyonunu, çevrim içi puanlamayı ve yapay sensör verisi ile jiroskop davranışını sınar. Gerçek cihaz performansını ölçmez.
+
+### Üç ayrı tarayıcıyla bağlantı testi
+
+Derlemeden sonra isteğe bağlı olarak aşağıdaki testi çalıştırabilirsin. Her komutta ilk profil odayı kurar. Sırasıyla Galaxy S24, iPhone 15 ve Pixel 8 kurucu olur.
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+npm install --prefix tests --no-save --package-lock=false peer@1.0.2
+python tests/phones.py
+REVERSE=1 python tests/phones.py
+PIXEL_HOST=1 python tests/phones.py
+```
+
+Test, birbirinden bağımsız üç Chromium işlemi ve yerel PeerServer ile STUN hizmetleri kullanır. Sekmeler arası kanal kullanılmadığını, davetle katılımı, WebRTC mesajlarını, gecikme göstergesini, hareketi, ateşi, şarjör değiştirmeyi, bağlantı yenilendikten sonra skorun korunmasını ve maç sonunu denetler. Bu testte WebGL kapalıdır. Gerçek telefon, Safari, mobil ağ veya grafik performansı testi yerine geçmez.
