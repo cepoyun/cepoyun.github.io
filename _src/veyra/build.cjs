@@ -1,0 +1,21 @@
+const fs=require('fs'),esbuild=require('esbuild'),cp=require('child_process');
+const read=p=>fs.readFileSync(p,'utf8');
+const files=['arena','soldiers','weapon','evac','effects','sound','ui','control','software','engine','combat','mode','hud','lobby','traversal','init'];
+const entry="import * as lib from 'three';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';const THREE={...lib,BufferGeometryUtils:{mergeGeometries}},T=THREE;\n";
+const code=entry+files.map(k=>read(k+'.js')).join('\n');
+const out=esbuild.buildSync({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,write:false,minify:true,target:'es2020',legalComments:'none',format:'iife'}).outputFiles[0].text;
+let fonts='',licenses=read('THIRD_PARTY.txt');
+for(let [name,alias,wt] of [['barlow','Barlow',600],['barlow-condensed','BC',700],['barlow-condensed','BC',800]]){
+ const dir='node_modules/@fontsource/'+name+'/';
+ for(let set of ['latin-ext','latin']){
+ let css=read(dir+set+'-'+wt+'.css').replace(/font-family: [^;]+;/,'font-family:'+alias+';').replace(/url\(\.\/(.+?woff2)\)/g,(_,file)=>'url(data:font/woff2;base64,'+fs.readFileSync(dir+file).toString('base64')+')');
+ fonts+=css+'\n';
+ }}
+const html=read('index.tpl').replace('/*THEME*/',()=>read('theme.css')).replace('/*FONTS*/',()=>fonts).replace('<!--LICENSES-->',()=>'<!--\n'+licenses.replace(/--/g,'- -')+'\n-->');
+fs.mkdirSync('dist',{recursive:true});
+fs.copyFileSync('maps.jpg','dist/maps.jpg');
+fs.copyFileSync('cover.jpg','dist/cover.jpg');
+fs.writeFileSync('dist/play.js',out);
+fs.writeFileSync('dist/index.html',html);
+fs.writeFileSync('dist/Veyra.html',html.replace('src="cover.jpg?v=040"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("maps.jpg?v=040")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=040"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
+cp.execFileSync('zip',['-9q','Veyra.zip','Veyra.html'],{cwd:'dist'});fs.unlinkSync('dist/Veyra.html');

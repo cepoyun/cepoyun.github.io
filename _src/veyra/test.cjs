@@ -1,0 +1,285 @@
+// Run node build.cjs && node test.cjs. No browser, network, WebGL or scratch files.
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const zlib=require('node:zlib');
+const assert=require('node:assert/strict');
+const THREE=require('three');
+const read=(name,encoding='utf8')=>fs.readFileSync(path.join(__dirname,name),encoding);
+const source=names=>names.map(n=>read(n+'.js')).join('\n');
+const binary=name=>read(name,null);
+const noop=()=>{};
+
+// This is the one-entry archive written by build.cjs. Inspect both headers,
+// inflate in memory and verify the bytes against the web release.
+function offlinePage(){
+ const data=binary('dist/Veyra.zip');
+ const u32=offset=>data.readUInt32LE(offset),u16=offset=>data.readUInt16LE(offset);
+ const end=data.length-22;
+ assert.equal(u32(end),0x06054b50,'Missing ZIP end marker');
+ assert.equal(u16(end+8),1);
+ assert.equal(u16(end+10),1);
+ const center=u32(end+16);
+ assert.equal(center+u32(end+12),end);
+ assert.equal(u32(center),0x02014b50);
+ assert.equal(u32(center+42),0);
+ assert.equal(u32(0),0x04034b50);
+ assert.equal(u16(6)&1,0);
+ assert.equal(data.toString('utf8',30,30+u16(26)),'Veyra.html');
+ assert.equal(data.toString('utf8',center+46,center+46+u16(center+28)),'Veyra.html');
+ const body=30+u16(26)+u16(28),method=u16(8);
+ assert.equal(method,u16(center+10));
+ assert.equal(body+u32(18),center);
+ assert.equal(u32(18),u32(center+20));
+ assert.ok(method===8||method===0);
+ const payload=data.subarray(body,center);
+ const html=method===8?zlib.inflateRawSync(payload,{maxOutputLength:64*1024*1024}):payload;
+ assert.equal(html.length,u32(22));
+ assert.equal(html.length,u32(center+24));
+ assert.equal(u32(14),u32(center+16));
+ if(zlib.crc32)assert.equal(zlib.crc32(html),u32(14),'ZIP CRC mismatch');
+ return html.toString('utf8')
+}
+function checkBuild(){
+ const web=read('dist/index.html'),script=read('dist/play.js'),cover=binary('dist/cover.jpg');
+ assert.ok(cover.equals(binary('cover.jpg')),'Cover differs from release source');
+ assert.equal(cover.subarray(0,3).toString('hex'),'ffd8ff');
+ assert.ok(script.length>100000,'Missing game bundle');
+ new Function(script); // Parse only.
+ assert.match(web,/<title>VEYRA/);
+ assert.match(web,/id="view"/);
+ assert.match(web,/id="start"/);
+ assert.match(web,/data:font\/woff2;base64,/);
+ assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=040">']);
+ assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
+ const embedded=offlinePage();
+ const expected=web.replace('src="cover.jpg?v=040"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
+  .replace('url("maps.jpg?v=040")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=040"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+ assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
+ assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
+ assert.match(embedded,/src="data:image\/jpeg;base64,/);
+ console.log('PASS web bundle and self-contained offline ZIP',Buffer.byteLength(embedded),'bytes')
+}
+
+// A tiny canvas adapter is sufficient to construct the procedural world.
+// This exercises real Three.js geometry and transforms but does not draw pixels.
+function node(){
+ const canvas={style:{setProperty:noop},classList:{toggle:noop,remove:noop,add:noop},dataset:{},addEventListener:noop,setAttribute:noop,appendChild:noop,querySelectorAll:()=>[]};
+ const pixels=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
+ const ctx=new Proxy({canvas,createImageData:pixels,getImageData:(x,y,w,h)=>pixels(w,h),
+  createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop}),
+  measureText:t=>({width:String(t).length*10})},{get:(o,k)=>o[k]??noop});
+ canvas.getContext=()=>ctx;
+ return canvas
+}
+const elements=new Map();
+const document={createElement:node,addEventListener:noop,querySelectorAll:()=>[],
+ getElementById(id){if(!elements.has(id))elements.set(id,node());return elements.get(id)}};
+const rendererStub={capabilities:{getMaxAnisotropy:()=>4},shadowMap:{}};
+const {makeArena,makeEffects}=new Function('THREE','document',source(['arena','effects'])+'\nreturn {makeArena,makeEffects}')(THREE,document);
+
+// Independent half-metre flood fill. Require extra clearance for corners,
+// all NPC spawn points, both terminals, all rotating flags and extraction.
+function connectivity(map){
+ const {blocks,spawns,start,goals,exit,control}=map;
+ assert.deepEqual(start,{x:0,z:31});
+ assert.deepEqual(spawns[0],{x:.6,z:13});
+ assert.equal(spawns.length,15);assert.equal(goals.length,2);assert.equal(control.length,3);
+ const points=[...spawns,start,...goals,exit,...control];
+ for(const b of blocks){
+  assert.ok([b.x,b.z,b.w,b.d,b.h].every(Number.isFinite));
+  assert.ok(b.w>0&&b.d>0&&b.h>0)
+ }
+ for(const point of points){
+  const radius=control.includes(point)?3.6:goals.includes(point)?2.55:point===exit?3.15:.86;
+  for(const b of blocks){
+   const distance=Math.hypot(Math.max(0,Math.abs(point.x-b.x)-b.w*.5),Math.max(0,Math.abs(point.z-b.z)-b.d*.5));
+   if(distance<radius)assert.fail('Insufficient clearance at '+JSON.stringify({point,b,radius}))
+  }
+ }
+ const blocked=(x,z,r)=>blocks.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r);
+ for(let i=0;i<=72;i++)assert.ok(!blocked(i*.6/72,31-i/4,.31),'Starting lane obstructed');
+ const N=149,at=(x,z)=>Math.round(x*2)+74+(Math.round(z*2)+74)*N;
+ const steps=new Int32Array(N*N).fill(-1),queue=[at(start.x,start.z)];steps[queue[0]]=0;
+ for(let i=0;i<queue.length;i++){
+  const current=queue[i];
+  for(const j of [current-N,current+N,current-1,current+1]){
+   if(steps[j]!==-1)continue;
+   const x=(j%N-74)/2,z=(Math.floor(j/N)-74)/2;
+   if(Math.abs(x)>36||Math.abs(z)>36||blocked(x,z,.88))continue;
+   steps[j]=steps[current]+1;queue.push(j)
+  }
+ }
+ for(const {x,z} of points)assert.ok(steps[at(x,z)]!==-1,'Unreachable '+JSON.stringify({x,z}));
+ return queue.length
+}
+function checkMaps(){
+ const world=new THREE.Scene();
+ for(const region of [0,1,2,3]){
+  const map=makeArena(world,rendererStub,region);
+  assert.equal(world.userData.arenaBlocks,map.blocks);
+  const count=connectivity(map);
+  let triangles=0;
+  world.traverse(o=>{
+   if(!o.geometry)return;
+   const {attributes,index}=o.geometry;
+   for(const attr of Object.values(attributes))assert.ok(attr.array.every(Number.isFinite),'Non-finite vertex data');
+   if(index)assert.ok(index.array.every(n=>n<attributes.position.count),'Invalid triangle');
+   if(o.isMesh)triangles+=(index?.count||attributes.position.count)/3
+  });
+  assert.ok(triangles>0);
+  for(const dusk of [true,false]){
+   rendererStub.shadowMap.needsUpdate=false;map.setDusk(dusk);
+   assert.ok(rendererStub.shadowMap.needsUpdate);
+   map.weather.value+=.2;world.updateMatrixWorld(true)
+  }
+  console.log('PASS',world.children[0].name,map.blocks.length,'colliders,',count,'reachable cells,',triangles,'triangles');
+  map.dispose();map.dispose();
+  assert.equal(world.children.length,0);assert.equal(world.userData.arenaBlocks,undefined);
+  assert.equal(world.fog,null);assert.equal(world.background,null)
+ }
+ const fx=makeEffects(world),from=new THREE.Vector3(0,1,0),to=new THREE.Vector3(1,0,1);
+ for(let i=0;i<2400;i++){
+  fx.shot(from,to,i%2===1,i%3===1);
+  if(i%30===0)fx.scan(from);
+  fx.fog(i%600===0?null:{x:0,y:.1,z:10,r:4.2,start:1,t:1+(i%600)/60});
+  fx.update(1/60)
+ }
+ world.traverse(o=>{
+  if(!o.instanceMatrix)return;
+  assert.ok(o.count>0&&o.count<=o.instanceMatrix.count);
+  assert.ok(o.instanceMatrix.array.every(Number.isFinite))
+ });
+ fx.reset();fx.dispose();assert.equal(world.children.length,0);
+ console.log('PASS hit, tracer, scan and smoke pools after 2400 shots')
+}
+
+if(!process.argv.includes('--source'))checkBuild();
+checkMaps();
+
+// Load local sources into one lexical scope, just like the production bundle.
+// Stub only device-facing calls. Caller controls time, random seed and input.
+function scenario(files,body){
+ let seed=188034;
+ const math=Object.create(Math);
+ math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ class NullRenderer {
+  constructor(){Object.assign(this,rendererStub,{info:{reset:noop}})}
+  setSize(){}clear(){}clearDepth(){}
+  render(scene){scene.updateMatrixWorld(true)}
+ }
+ const T={...THREE,WebGLRenderer:NullRenderer,BufferGeometryUtils:require('three/examples/jsm/utils/BufferGeometryUtils.js')};
+ const deps={T,THREE:T,assert,document,Math:math,innerWidth:844,innerHeight:390,devicePixelRatio:2,
+  matchMedia:()=>({matches:true}),getComputedStyle:()=>({}),window:{addEventListener:noop},
+  addEventListener:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop};
+ const run=new Function(...Object.keys(deps),"'use strict';\n"+source(files)+'\nreturn ('+body+')()');
+ return run(...Object.values(deps))
+}
+scenario(['soldiers','weapon','evac','sound','ui','control','engine','hud','lobby','traversal','init','effects'],function(){
+ init();
+ assert.equal($('start').onclick,begin);
+ assert.ok($('maptitle').textContent.length>0);
+ for(const [w,h] of [[844,390],[390,844],[640,320]]){
+  innerWidth=w;innerHeight=h;layout();
+  for(const [key,b] of Object.entries(pos)){
+   assert.ok(b.x-b.r>=0&&b.y-b.r>=0&&b.x+b.r<=w&&b.y+b.r<=h,key+' clipped at '+w+'x'+h)
+  }
+ }
+ assert.deepEqual(parseCareer(careerCode()),{rounds:0,wins:0,frags:0,xp:0,best:0});
+ assert.equal(parseCareer('Y2-1-A-0-0-0'),null);
+ const air=makeEvac(world,{x:0,z:-34});
+ for(let gun=0;gun<guns.length;gun++){
+  arms.setWeapon(gun);arms.flash();
+  for(let f=0;f<30;f++){
+   const dt=1/30;
+   arms.update(dt,{time:f*dt,speed:.8,reload:f/30,dusk:gun%2===1});
+   for(const soldier of [...actors,...friends,ghost])soldier.update(dt,{time:f*dt,walk:.6,echo:f<10,fire:f===1?1:0});
+   air.update(dt,true);
+  }
+  for(const scene of [world,viewScene]){
+   scene.updateMatrixWorld(true);
+   scene.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite),'Non-finite transform'))
+  }
+ }
+ console.log('PASS touch layout bounds, career code, 4 loadouts, characters and extraction craft')
+});
+
+// Drive actual gameplay input through complete 60 Hz matches, including AI,
+// objective changes and post-match accounting. No teleporting or HP overrides.
+scenario(['arena','soldiers','weapon','evac','effects','sound','ui','control','engine','combat','mode','hud','lobby','traversal','init'],function(){
+ init();
+ assert.equal(maps.length,4);
+ assert.ok(arms.previewModel().isGroup);
+ map={blocks:[{x:0,z:0,w:3,d:.6,h:1.05}]};buildNav();p=playerAt({x:0,z:1.3});
+ m={time:2};p.speed=4;p.vz=-4;assert.equal(tryVault(),true);
+ for(let j=0;j<60&&p.vault;j++){vaultTick(1/60);if(Math.abs(p.z)<.61)assert.ok(p.y>=1.05)}
+ assert.ok(!p.vault&&p.z<-.61&&p.ground);p.z=1.3;p.speed=4;p.vz=-4;
+ m.time=4;map.blocks[0].h=2;assert.equal(tryVault(),false);map=null;
+ console.log('PASS low cover traversal, solid wall rejection and armory');
+ prefs.gun=0;prefs.assist=false;prefs.diff=0;
+ function run(regionId,game){
+  prefs.region=regionId;prefs.game=game;prefs.dusk=!!regionId;
+  const before=prefs.rounds;
+  state='play';newGame();
+  const {team,solo,ops}=m;
+  const startingBots=bots.length,initialRadius=m.radius;
+  let fireTime=false,wasHit=false,sawEcho=false,sawFog=false,respawned=false;
+  const flags=new Set(),originals=new Set(bots);
+  for(let frame=0;frame<=60*361&&state==='play';frame++){
+   if(team)flags.add(m.index);
+   if(frame===220&&!m.dead)press('echo');
+   if(frame===410&&team&&!m.dead)press('smoke');
+   sawEcho||=!!echo;sawFog||=!!smoke&&smoke.r>3;
+   const a=regionId===1||regionId===3?1:0;
+   const goal=team?flag:solo?m.center:!zones[a].done?zones[a]:!zones[1-a].done?zones[1-a]:zones[2];
+   const heading=steer(p,goal);
+   let target=null,nearest=48;
+   for(const b of bots){
+    if(!originals.has(b))respawned=true;
+    fireTime||=b.lastShot>0;
+    if(b.ally||b.hp<=0||b.shield>m.time||!sight(p,p.eye,b,targetHeight(b)))continue;
+    const d=dist(p,b);if(d<nearest){target=b;nearest=d}
+   }
+   // Let opposing squads contest the first flag before returning fire.
+   if(team&&m.time<28)target=null;
+   firing=ads=!!target&&!m.dead;
+   p.yaw=target?bearing(p,target)-p.recoilSide:heading;
+   p.pitch=target?Math.atan2(targetHeight(target)-p.eye,nearest)-p.lift:0;
+   const move=dist(p,goal)>(team?1.6:solo?3:.72)&&!m.dead;
+   stick.x=move?Math.sin(heading-p.yaw):0;stick.y=move?-Math.cos(heading-p.yaw):0;
+   if(!target&&p.ammo[p.gun]<12&&!m.dead)press('reload');
+   tick(1/60);
+   wasHit||=p.hp<100;
+   if(frame%60===0){
+    for(const actor of [p,...bots]){
+     assert.ok([actor.x,actor.z,actor.hp].every(Number.isFinite));
+     assert.ok(Math.max(Math.abs(actor.x),Math.abs(actor.z))<37)
+    }
+    if(state==='play'){updateCamera(1/60);draw()}
+   }
+  }
+  const summary=$('summary').innerHTML.match(/<h1>([^<]+)<\/h1>/)?.[1];
+  assert.equal(state,'result');assert.equal(prefs.rounds,before+1);
+  assert.ok(summary&&sawEcho&&m.kills>0&&m.hits>=m.kills);
+  if(ops){
+   assert.equal(m.count,2);
+   assert.ok(zones.every(z=>z.done));
+   assert.equal(summary,'TAHLİYE BAŞARILI');
+   assert.ok(respawned,'No reinforcements')
+  }else if(team){
+   assert.equal(startingBots,7);
+   assert.ok(flags.size>1&&respawned&&m.duels>0,'Flag rotation or AI respawn failed');
+   assert.ok(fireTime&&wasHit&&sawFog,'No exchange of fire or smoke');
+   assert.ok(m.blue>=60||m.red>=60||m.left<=0,'Premature team result')
+  }else{
+   assert.equal(startingBots,11);
+   assert.ok(m.radius<initialRadius&&m.duels>0,'Storm or AI not active');
+   assert.equal(m.remaining,1);
+   assert.equal(summary,'SON KALAN SENSİN')
+  }
+  console.log('PASS',maps[region],types[game].name,summary,m.time.toFixed(1)+'s',m.kills,'kills',m.duels,'AI eliminations');
+ }
+ for(let area of [0,1,2,3])for(let type of [1,0,2])run(area,type)
+});
+
