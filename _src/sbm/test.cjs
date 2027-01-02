@@ -42,7 +42,7 @@ function offlinePage(){
 }
 function checkBuild(){
  const web=read('dist/index.html'),script=read('dist/play.js'),cover=binary('dist/cover.jpg');
- for(const file of ['maps.jpg','expansion.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
+ for(const file of ['maps.jpg','expansion.jpg','dossier.jpg','weave.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
  assert.doesNotMatch(web,/VEYRA|v=040/);
  assert.ok(cover.equals(binary('cover.jpg')),'Cover differs from release source');
  assert.equal(cover.subarray(0,3).toString('hex'),'ffd8ff');
@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=050b">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=060">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
- const expected=web.replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=050b"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+ const expected=web.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=060"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -218,8 +218,21 @@ scenario(['soldiers','weapon','evac','sound','ui','control','engine','hud','lobb
 
 scenario(['soldiers','weapon','evac','effects','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
  init();bots=[];m={time:1.1,dead:0};map={blocks:[]};p=playerAt({x:0,z:0});p.pitch=p.yaw=0;
- for(let i=0;i<3;i++){
-  prefs.operator=i;dress();updateCamera(0);
+ assert.equal(personnel.length,9);
+ assert.equal(new Set(personnel.map(a=>a[0])).size,9);
+ for(let i=0;i<personnel.length;i++){
+  prefs.operator=i;dress();updateCamera(0);assert.equal(hero.person,i);
+  const parts=new Set();
+  hero.root.traverse(o=>{if(o.isSkinnedMesh)parts.add(o.geometry)});
+  assert.ok(parts.size>=2);
+  let portrait=false;
+  for(const g of parts){
+   for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
+   assert.ok(g.index.array.every(v=>v<g.attributes.position.count));
+   assert.equal(g.attributes.uv.count,g.attributes.position.count);
+   if(g.attributes.uv.array.some(v=>v>.01))portrait=true
+  }
+  assert.ok(portrait,'Missing facial UVs for '+personnel[i][0]);
   assert.ok(m.third&&hero.root.visible&&camera.position.z>1.8);
   assert.ok(new V(0,p.eye,-54).project(camera).setZ(0).length()<.00001);
   assert.equal(locker.filter(o=>o.root.visible).length,1);
@@ -242,7 +255,7 @@ scenario(['soldiers','weapon','evac','effects','sound','ui','control','engine','
  map.blocks[0].z=-.7;buildNav();updateCamera(0);assert.ok(!m.third&&p.obstruction>.8);
  map.blocks=[];toggleView();updateCamera(0);assert.ok(!m.third);
  toggleView();updateCamera(0);assert.ok(m.third);
- console.log('PASS legacy profile, three outfits, weapon/ADS transitions and shoulder camera collision')
+ console.log('PASS legacy profile, nine operators, face UVs, LOD, 36 weapon/ADS combinations and shoulder camera collision')
 });
 
 // Drive actual gameplay input through complete 60 Hz matches, including AI,

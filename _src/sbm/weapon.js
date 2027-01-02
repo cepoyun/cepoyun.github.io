@@ -8,9 +8,10 @@ function makeWeapons(scene,camera){
  const bounce=new T.DirectionalLight(0xffefde,.63);bounce.position.set(-3,1,2);
  const ambient=new T.HemisphereLight(0xe1edff,0xbf9e81,1.68);
  scene.add(ambient,key,rim,bounce);
- let lastLight=false,climate=-1;
- function lighting(dusk,area){
-  if(dusk===lastLight&&area===climate)return;climate=area;
+ let lastLight=false,climate=-1,lastOperator=-1;
+ function lighting(dusk,area,profile){
+  if(dusk===lastLight&&area===climate&&profile===lastOperator)return;
+  lastOperator=profile;climate=area;
   lastLight=dusk;
   key.color.setHex(dusk?0xffa060:0xffeed6);key.intensity=dusk?3.07:2.48;
   if(dusk)key.position.set(-5,2.8,-4);else key.position.set(-3,6,-3);
@@ -26,6 +27,9 @@ function makeWeapons(scene,camera){
   hard.color.setHex(area===2?0xb9e7ff:area===3?0xe6efc4:0xffffff);
   fabric.color.setHex(area===2?0xa5c6d6:area===3?0xc8d5aa:0xffffff);
   drab.color.setHex([0xd0d2c6,0xffdcaf,0x859fb9,0x9ab78a,0xf0f9ff,0xd7bc9c][area]||0xffffff);
+  const jacket=[0xbbc794,0xffdcaf,0x666e80,0x9ebe84,0xd3b591,0xffddad,0x72829e,0x899a84,0xe1efff][profile]||0xbec398;
+  drab.color.lerp(new T.Color(jacket),.79);
+  if(profile===8)drab.color.multiplyScalar(2.65);
   rim.position.set(4,3,-6);
   if(area===2){
    key.position.set(-5,3,-1);key.color.setHex(0x46edff);key.intensity=dusk?3.4:2.9;
@@ -839,7 +843,7 @@ function makeWeapons(scene,camera){
  const mix=(a,b,t)=>a+(b-a)*t;
  function update(dt,s){
   const {time:t=0,speed:v=0,aim:q=0,kick:k=0,reload:r=0,swap:sw=0,slide:sl=0,run:sprint=0}=s;
-  lighting(s.dusk??(typeof prefs!=='undefined'&&!!prefs.dusk),s.region||0);
+  lighting(s.dusk??(typeof prefs!=='undefined'&&!!prefs.dusk),s.region||0,s.operator??0);
   // Closed-form damped oscillator gives consistent recoil at 30, 60 and 90 Hz.
   const freq=id===1?52:id===3?28:id===2?34:44,decay=freq*.69;
   const u=sin(freq*dt)/freq,c=cos(freq*dt),fade=Math.exp(-decay*dt);

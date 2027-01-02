@@ -1,3 +1,28 @@
+// One shared portrait atlas supplies the selector and the three-dimensional
+// head meshes. The white margin in the copy is reserved for untextured UVs.
+function loadWardrobe(){
+ const face=$('faces'),grain=$('weave');
+ if(!face?.src)return;
+ document.documentElement.style.setProperty('--dossier','url("'+face.src+'")');
+ const changed=()=>window.dispatchEvent(new Event('sbm-material'));
+ function loaded(img,apply){
+  if(img.complete){if(img.naturalWidth)apply(img)}
+  else {img.addEventListener('load',()=>apply(img),{once:true});img.addEventListener('error',changed,{once:true})}
+ }
+ loaded(face,img=>{
+  const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,cv.height-32,32,32);
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;
+  makeSoldier.faceAtlas=tex;
+  for(const mat of makeSoldier.materials||[]){mat.map=tex;mat.needsUpdate=true}
+  changed()
+ });
+ loaded(grain,img=>{
+  const tex=new T.Texture(img);tex.needsUpdate=true;
+  (makeSoldier.gearTile||(makeSoldier.gearTile={})).value=tex;changed()
+ })
+}
+loadWardrobe();
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(touch)await screen.orientation.lock('landscape')}}catch{}}
 $('full').onclick=full;$('sound').onclick=()=>{prefs.sound=!prefs.sound;unlock();save();refresh()};
 $('light').onclick=()=>{prefs.dusk=!prefs.dusk;save();refresh()};

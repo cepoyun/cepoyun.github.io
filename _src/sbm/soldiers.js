@@ -1,24 +1,26 @@
 /* STRIKEBOUND MOBILE operators. Indexed, articulated bodies share geometry and one
    skeleton for their close view, distant view, and pulse reveal. */
-function makeSoldier(scene,variant=0){
+function makeSoldier(scene,variant=0,identity,initialGun){
   const T=THREE,V=T.Vector3,Q=T.Quaternion,TAU=Math.PI*2,holo=variant===3,ally=variant===4,
     cache=makeSoldier._cache||(makeSoldier._cache={geo:[],far:[]}),sat=x=>Math.max(0,Math.min(1,x));
-  const style=holo?0:ally?(cache.squad=(cache.squad??-1)+1)%3:variant,
-    lengths=[.747,.856,.677,.832],slot=ally?4+style:style,bodyKits=[];
-  let loadout=style,player=false,zone=-1,twilight=false;
+  const person=Number.isInteger(identity)&&identity>=0&&identity<=8?identity:
+    holo?0:ally?(cache.squad=(cache.squad??-1)+1)%3:Math.max(0,Math.min(2,variant));
+  const style=[0,1,2,1,0,0,2,1,0][person],female=person===3||person===5||person===7,
+    lengths=[.747,.856,.677,.832],slot=person,bodyKits=[];
+  let loadout=[0,2,1,3][initialGun]??style,player=false,zone=-1,twilight=false;
   // The entire skinned body and firearm remain a single indexed draw.
   // Equipment permutations are built on first use, never inside a steady pose.
   function build(v,far=false,weapon=style){
     const muzzleZ=lengths[weapon];
-    const pos=[],idx=[],colors=[],surface=[],sk=[],wt=[],local=new V(),rot=new Q(),offset=new V(),tint=new T.Color();
+    const pos=[],idx=[],uv=[],colors=[],surface=[],sk=[],wt=[],local=new V(),rot=new Q(),offset=new V(),tint=new T.Color();
     const ink=0x11151a,rubber=0x202428,dark=0x293034,steel=0x42494c,edge=0x7c8585,
-      fabric=ally?[0x425864,0x7a8787,0x33404a][style]:[0x54604f,0x8b7c61,0x404349][v],
-      vest=ally?[0x24323a,0x42555c,0x15232c][style]:[0x353c31,0x514738,0x252a30][v],
-      web=[0x454e4e,0x514f43,0x4b505b,0,0x3e565b][v],stripe=[0xff4c1a,0xff651b,0xfb3519,0,0x13eaff][v],
-      trim=[0x747a72,0x9c8d72,0x89919a,0,0x819ca3][v],oxide=weapon===1?0x705e49:weapon===2?0x252b2c:0x444d47;
-    const glass=ally?0x184c57:style===1?0x684225:0x293740,
-      skinTone=[0xb2724f,0x955b3e,0xc78663][style],skinShadow=[0x7c452e,0x60382b,0x995638][style];
-    const beard=0x37271e,hair=0x281f19,lip=0x954e40,eyeWhite=0xc9af99;
+      fabric=[0x63654d,0x968265,0x333b43,0x505b42,0x70624e,0xba9f78,0x293544,0x41483e,0xbac3c4][person],
+      vest=[0x414636,0x6e5944,0x23272b,0x2e352f,0x4f4a36,0x837055,0x242b34,0x262e28,0x869195][person],
+      web=[0x64674f,0x857454,0x42474c,0x4c5448,0x61513f,0xa28a67,0x3c4658,0x3a4038,0x9fa8aa][person],
+      stripe=0xe06039,trim=[0x8c8e7f,0xaa9673,0x74777a,0x79816c,0x908576,0xc1b698,0x717578,0x838477,0xdde3e2][person],oxide=weapon===1?0x705e49:weapon===2?0x252b2c:0x444d47;
+    const glass=style===1?0x684225:0x293740,
+      skinTone=[0x855842,0x945f46,0x744f39,0x613b2d,0x996b59,0xa37559,0x58362a,0x7d4838,0xb38167][person],
+      skinShadow=person===3||person===6?0x4e291d:0x70402b,lip=0x7c443c,beard=person===4?0x716b61:0x271e1c,hair=person===4?0x68635d:0x261c18;
     let bone=0,varSeed=415+style*110,cloth=0,gloss=0,signal=0,organic=0;
     // Surface weights are baked in the indexed mesh. One draw for cloth, painted
     // metal, optics, team tape and exposed skin, with no dependent textures.
@@ -38,7 +40,7 @@ function makeSoldier(scene,variant=0){
     }
     function add(x,y,z,shade){
       local.set(x,y,z).applyQuaternion(rot).add(offset);
-      pos.push(local.x,local.y,local.z);colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
+      uv.push(.0005,.0005);pos.push(local.x,local.y,local.z);colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
       surface.push(Math.round(255*cloth),Math.round(255*gloss),signal*255,organic);sk.push(bone,0,0,0);wt.push(1,0,0,0);
     }
     function skin(c,rings,n=10,p=1,grain=0){
@@ -96,271 +98,682 @@ function makeSoldier(scene,variant=0){
     function tube(c,x,y,z,r,len,n=8){
       pivot(x,y,z,Math.PI/2);skin(c,[[-len/2,1.86*r,1.86*r,0,.74],[len/2,2*r,2*r]],n);
     }
-    // Pelvis, belt, pouches and webbing
-    bone=0;
-    loft(fabric,0,0,0,[[-.113,.19,.165],[-.08,.303,.20],[-.002,.353,.25],[.086,.313,.225]],12,.76,.35);
-    loft(ink,0,.065,0,[[-.035,.388,.268],[.033,.38,.264]],12,.62);
-    soft(steel,0,.069,.132,.105,.058,.023);box(rubber,0,.066,.147,.067,.023,.006);
-    for(const a of [-1,1]){
-      soft(vest,a*.16,.053,-.011,.084,.123,.14);
-      box(web,a*.20,.073,-.02,.017,.049,.122);
-      soft(vest,a*.09,.04,-.131,.16,.121,.083);
-      box(web,a*.09,.051,-.169,.032,.117,.016);
-      if(!far){
-        box(steel,.118*a,.069,.105,.024,.071,.019,0,a*.4);
-        box(trim,.119*a,.051,.116,.015,.006,.004);
+    // Field equipment. Tailored circumferences are independent of animation.
+    const winter=person===8,lightKit=person===3||person===7,plate=person===2,marine=person===6;
+    const girth=winter?1.08:plate?1.04:female?.91:person===4?1.025:1;
+    const kitSeam=[0x776f54,0xa18c6a,0x515860,0x6e7359,0x89785f,0xb6a17b,0x525b66,0x6b725c,0xc7c8bc][person];
+    const lining=[0x292c26,0x493d2e,0x1b2229,0x272d22,0x362d28,0x665338,0x1d2329,0x30382a,0x555c60][person];
+    function panel(c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+      if(far)return box(c,x,y,z,w,h,d,rx,ry,rz);
+      pivot(x,y,z,rx,ry,rz);
+      skin(c,[[-.5*h,.84*w,.79*d,0,.44],[-.416*h,.98*w,.94*d,0,.79],[-.04*h,w,d,0,.94],[.385*h,w,.95*d,0,1.03],[.49*h,.88*w,.76*d,0,1.14]],8,.34,.14)
+    }
+    // A bent strap follows the actual plate instead of bridging across it.
+    function lineKit(c,width,depth,...path){
+      if(far)return;
+      for(let i=3;i<path.length;i+=3)rod(c,path[i-3],path[i-2],path[i-1],path[i],path[i+1],path[i+2],width,depth)
+    }
+    function claspKit(x,y,z,w){
+      if(far)return;
+      box(ink,x,y,z,w,.029,.013);
+      box(steel,x,y,z+Math.sign(z)*.006,w*.72,.017,.007);
+      box(web,x,y,z+Math.sign(z)*.01,w*.48,.022,.006);
+    }
+    // Scalloped shell and fleece profiles. Tension follows diagonal compression
+    // lines around the elbow/knee and pools into folds near cuff and ankle.
+    function tailoring(c,profile,s,p,fold,n=12){
+      pivot(0,0,0);swatch(c);
+      if(far){
+        return skin(c,profile.filter((r,i)=>!i||i===profile.length-1||i%3===1).map(([y,w,d,z,a])=>[y,w*s,d*s,z,a]),10,p)
       }
-    }
-    // Combat shirt with folded collar, carrier and hydration pack
-    bone=1;
-    loft(fabric,0,0,0,[[-.127,.302,.205,0,.7],[-.076,.352,.244],[-.012,.336,.213],[.022,.352,.242],[.13,.367,.23],[.265,.419,.241],[.32,.46,.23],[.355,.451,.207],[.403,.274,.174],[.424,.162,.151]],12,.88,.35);
-    loft(rubber,0,0,0,[[.372,.206,.174],[.391,.242,.20],[.412,.199,.169],[.43,.205,.171],[.499,.158,.157,.03]],12,.94,.2);
-    loft(vest,0,0,0,[[.018,.354,.24],[.068,.378,.261],[.22,.431,.284],[.306,.395,.265],[.343,.288,.24]],12,.57,.16);
-    soft(dark,0,.18,-.153,.297,.34,.117);
-    soft(web,0,.169,-.219,.265,.306,.069);
-    if(style===1){
-      // Rolled weather shell and tie-downs across the scout's pack
-      pivot(0,.315,-.208,0,0,Math.PI/2);
-      skin(fabric,[[-.197,.09,.086],[-.18,.113,.111],[-.07,.104,.105],[.025,.122,.119],[.127,.102,.09],[.191,.109,.11]],8,.9,.19);
-      for(const a of [-1,1])soft(rubber,.116*a,.315,-.208,.031,.124,.121);
-    }else if(style===2){
-      soft(ink,.19,.16,-.137,.072,.19,.092);
-      for(const a of [-1,1])box(steel,.19,.154+.045*a,-.137,.076,.013,.095);
-      box(web,.19,.269,-.148,.043,.034,.052);
-    }
-    soft(vest,0,.135,-.25,.225,.187,.065);
-    for(let i=0;i<3;i++)box(web,0,.087+i*.042,-.283,.205,.015,.009);
-    box(stripe,0,.259,-.254,.145,.035,.012);
-    for(const a of [-1,1]){
-      soft(vest,a*.134,.348,.034,.076,.089,.242,-.19,0,-a*.18);
-      soft(web,a*.139,.32,.115,.069,.151,.058,.08,0,-a*.205);
-      box(dark,a*.14,.324,.147,.074,.05,.015,0,0,-a*.17);
-      box(edge,a*.14,.325,.156,.047,.016,.004,0,0,-a*.17);
-      soft(web,a*.185,.111,-.026,.077,.172,.149);
-      for(let j=0;j<2;j++)box(vest,a*.219,.084+j*.059,-.018,.015,.033,.145);
-      box(ink,a*.151,.2,-.225,.026,.263,.053);box(web,a*.165,.238,-.225,.017,.019,.035);
-      if(!far){
-        for(let j=0;j<3;j++)box(ink,.061*a,.086+.042*j,-.289,.014,.028,.008);
-        rod(web,a*.133,.295,-.199,a*.096,.341,-.089,.036,.021);
-        rod(vest,a*.068,.366,.139,a*.039,.318,.151,.011,.012);
-      }
-    }
-    soft(vest,0,.19,.129,.32,.25,.063);
-    for(let i=0;i<4;i++)box(web,0,.149+i*.036,.16,.30,.016,.012);
-    box(ink,.007,.285,.166,.174,.067,.011);
-    box(stripe,.008,.285,.173,.152,.044,.009);
-    for(let i=-1;i<=1;i++)box(ink,.016+i*.032,.285,.18,.012,.045,.006,0,0,-.4);
-    for(let i=-1;i<=1;i++){
-      const x=i*.093;
-      soft(ink,x,.131,.183,.08,.166,.048,0,i*.05);
-      soft(web,x,.096,.199,.089,.154,.066,0,i*.05);
-      box(vest,x,.148,.228,.079,.035,.012);box(vest,x,.098,.232,.023,.117,.01);
-      box(steel,x,.049,.239,.021,.014,.006);
-      if(!far){
-        box(trim,x,.155,.236,.054,.004,.005);
-        rod(ink,x-.027,.181,.198,x-.021,.207,.196,.006,.009);
-      }
-    }
-    rod(ink,.146,.29,-.198,.173,.613,-.23,.009);
-    soft(dark,.164,.258,.144,.067,.105,.05,-.18,0,-.19);
-    for(let j=0;j<3;j++)box(edge,.164,.256+j*.014,.172,.04,.004,.004);
-    if(!far){
-      rod(rubber,.18,.289,.145,.201,.345,.10,.01);rod(rubber,.201,.345,.10,.083,.393,-.021,.01);
-      box(stripe,.168,.231,.171,.012,.009,.005);
-    }
-    // Wrapped gaiter, chin, soft-tissue profile and separate visor glass
-    bone=2;
-    const uncovered=style===0,scout=style===1;
-    const profile=[[-.115,.085,.085,.051,.65],[-.098,.129,.144,.027,.81],[-.061,.154,.189,.013,.8],[-.026,.171,.199,.006,.89],[.001,.177,.19,.003,.72],[.034,.181,.199,.002,.86],[.079,.167,.187,-.006,.68],[.109,.13,.134,-.012,.76]];
-    if(uncovered&&!far){
-      // Contour loops resolved across the cheeks, brows, temples and jaw.
-      // Fine anatomy is kept on the close mesh. Positive Z is the nose.
-      const contour=[[-.119,.075,.083,.051,.71],[-.112,.099,.116,.043,.79],[-.092,.126,.159,.026,.87],
-        [-.074,.144,.186,.012,.97],[-.057,.151,.189,.011,.93],[-.043,.156,.191,.008,.93],
-        [-.034,.162,.193,.007,.98],[-.019,.167,.197,.005,1],[-.009,.169,.191,.005,.89],
-        [.002,.171,.184,.004,.82],[.011,.17,.19,.005,.91],[.022,.171,.195,.004,.99],
-        [.034,.174,.199,.001,.88],[.055,.177,.196,-.001,.77],[.088,.165,.185,-.009,.69]];
-      const count=28;
-      swatch(skinTone);pivot(0,0,0);
-      for(let i=0;i<contour.length;i++){
-        const [y,w,d,z,ao]=contour[i],base=pos.length/3;
-        for(let j=0;j<count;j++){
-          const theta=TAU*j/count,x=Math.sin(theta)*w*.5,mx=Math.abs(x),f=Math.cos(theta);
-          const bell=(x,w)=>Math.exp(-x*x/(w*w));
-          const cheek=bell(mx-.044,.024)*bell(y+.025,.019);
-          const eye=bell(mx-.033,.019)*bell(y,.009);
-          const lips=bell(mx,.029)*bell(y+.074,.022);
-          const nose=bell(mx,.011)*bell(y+.019,.036);
-          const plane=f>0?.008*cheek-.005*eye+.003*lips+.012*nose:0;
-          add(x,y,z+Math.sign(f)*Math.pow(Math.abs(f),.74)*d*.5+plane,
-            ao*(.99+.052*(random()-.5)+.06*cheek-.14*eye-.17*(1-f)*.5));
-          if(i){const a=base+j,b=base+(j+1)%count;idx.push(a-count,b-count,a,a,b-count,b)}
+      const first=pos.length/3;
+      for(let r=0;r<profile.length;r++){
+        const [y,w,d,z=0,ao=1]=profile[r],start=pos.length/3;
+        for(let j=0;j<n;j++){
+          const angle=(j+.37)*TAU/n,u=Math.sin(angle),v=Math.cos(angle);
+          const wav=Math.sin(2*angle+bone*1.72+y*9+person*.36),flute=Math.cos(3*angle-y*24+.94*bone);
+          const flex=(r&&r+1<profile.length?fold:0),crease=flex*(wav*.033+flute*.024);
+          const grain=Math.cos(y*125+angle*2+4*flute);
+          const bias=(.91+.04*wav+.04*flute+crease*1.51)*(.94+flex*(grain*.109+.055*Math.sin(6*angle+24*y)));
+          add(Math.sign(u)*Math.pow(Math.abs(u),p)*w*s*(.5+crease*.52),
+              y+flex*(.0102*wav+.003*flute),
+              z+Math.sign(v)*Math.pow(Math.abs(v),p)*d*s*(.5+crease*.63),
+              ao*bias*(.95+.1*random()));
+          if(r){const a=start+j,b=start+(j+1)%n;idx.push(a-n,b-n,a,a,b-n,b)}
         }
       }
-      // Tapered dark beard, sideburns, philtrum and a two-part mouth.
-      loft(beard,0,0,0,[[-.13,.066,.066,.055,.52],[-.123,.102,.118,.049,.68],[-.111,.122,.15,.038,.79],
-        [-.094,.145,.17,.027,.91],[-.086,.153,.176,.02],[-.064,.161,.179,.012],[-.048,.167,.171,.009,.8],[.012,.175,.142,-.005,.59]],18,.81,.44);
-      loft(skinTone,0,0,0,[[-.052,.021,.014,.11,.51],[-.046,.031,.021,.113,.89],[-.041,.034,.034,.116,1.09],
-        [-.035,.029,.034,.116,.98],[-.022,.021,.031,.11,.94],[-.004,.018,.025,.105],[.018,.02,.018,.098,.9]],12,.91);
-      pill(lip,0,-.077,.107,.048,.011,.011,0,0,0,8);
-      pill(0x4b291e,0,-.073,.11,.052,.0035,.005,0,0,0,6);
-      for(let a of [-1,1]){
-        pill(skinTone,a*.014,-.043,.114,.015,.012,.017,0,.18*a,0,6);
-        pill(0x381f18,a*.011,-.047,.121,.009,.004,.009,0,.22*a,.29*a,6);
-        pill(lip,.012*a,-.069,.109,.03,.008,.008,0,a*.16,-a*.16,6);
-        pill(beard,.016*a,-.062,.109,.036,.014,.011,0,.29*a,-.28*a,7);
-        pill(beard,.032*a,-.073,.101,.013,.032,.009,0,.39*a,.45*a,6);
-        pill(0x573725,.015*a,-.1,.108,.039,.033,.009,0,.31*a,.24*a,6);
-        pill(hair,.076*a,-.013,.038,.018,.084,.054,0,.81*a,-.065*a,6);
-        // Deep-set eyes. Lids, iris, pupil, and catchlight share a blink
-        // joint while the surrounding socket stays attached to the skull.
-        pill(skinShadow,.032*a,-.001,.089,.041,.016,.009,0,.26*a,.09*a,7);
-        pill(skinTone,.033*a,-.009,.092,.043,.009,.009,0,.31*a,.04*a,7);
-        pill(skinTone,.032*a,.014,.098,.049,.018,.013,0,.30*a,.13*a,7);
-        pill(hair,.027*a,.014,.105,.034,.007,.007,0,.24*a,.22*a,6);
-        pill(beard,.047*a,.016,.098,.023,.006,.008,0,.45*a,-.12*a,6);
-        bone=16;
-        pill(eyeWhite,.032*a,0,.094,.032,.010,.008,0,.26*a,.09*a,8);
-        tube(0x39261a,.031*a,.0003,.0981,.0055,.0026,10);
-        tube(0x100f10,.031*a,0,.0998,.0031,.0013,8);
-        tube(0xeae8dc,.031*a+.0015,.0015,.1007,.001,.0007,6);
-        pill(hair,.032*a,.0045,.096,.032,.002,.004,0,.285*a,.074*a,5);
-        bone=2;
+      const end=pos.length/3-n;
+      for(let j=1;j<n-1;j++)idx.push(first,first+j+1,first+j,end,end+j,end+j+1)
+    }
+    bone=0;
+    tailoring(fabric,[[-.117,.192,.162,0,.58],[-.093,.278,.193],[-.052,.34,.228],[-.008,.353,.245],[.018,.365,.248],[.04,.352,.242,0,.54],[.093,.301,.204]],female?.96:1,.83,.53);
+    loft(lining,0,.054,0,[[-.033,.363,.253,0,.51],[-.027,.384,.27],[.024,.382,.269],[.036,.36,.24]],12,.73);
+    if(!far){
+      box(ink,0,.056,.13,.09,.052,.019);
+      box(steel,-.019,.058,.142,.03,.033,.01);
+      for(const side of [-1,1]){
+        panel(vest,.087*side,.036,-.129,.145,.114,.076,.13,-side*.25);
+        box(web,.091*side,.068,-.167,.106,.026,.013,.11,-side*.24);
+        box(web,.131*side,.051,.101,.027,.081,.022,0,side*.63);
+        panel(web,.172*side,.044,.016,.063,.121,.136,.01,side*.1);
+      }
+    }
+    bone=1;
+    // Raised neck, ventilated lower hem and chamfered ballistic insert.
+    tailoring(fabric,[[-.125,.291,.196,0,.63],[-.088,.339,.224],[-.06,.345,.234,0,.82],[-.046,.326,.219,0,.63],[-.023,.359,.248],[.004,.339,.221,0,.75],[.031,.348,.23],[.098,.351,.233],[.176,.379,.248],[.237,.396,.248],[.312,.449,.238],[.341,.449,.233],[.364,.396,.21],[.387,.321,.199],[.405,.247,.169],[.43,.163,.152]],girth,.89,.54,16);
+    loft(lining,0,0,.006,[[.347,.215,.188],[.379,.197,.173],[.429,.162,.16],[.51,.145,.141,.018]],12,.93);
+    const plateWidth=female?.923:1;
+    loft(vest,0,0,0,[[.027,.331*plateWidth,.243,0,.54],[.048,.371*plateWidth,.26],[.105,.379*plateWidth,.274],[.187,.395*plateWidth,.281],[.24,.393*plateWidth,.281],[.285,.35*plateWidth,.267],[.331,.283*plateWidth,.227],[.349,.238*plateWidth,.213]],12,.59,.19);
+    if(person===5||person===7||winter||person===4){
+      const c=person===5?0xa58a64:person===4?0x574338:winter?0x999f9b:0x3a3b32;
+      pivot(0,.409,.003,.153,0,.064);
+      skin(c,[[-.064,.275,.249,0,.37],[-.043,.315,.278],[-.026,.297,.271,0,.79],[-.016,.329,.274],[-.007,.285,.247,0,.64],[.014,.295,.251],[.037,.268,.226],[.056,.209,.192]],14,.95,.28);
+      if(!far){
+        for(let k=0;k<3;k++)lineKit(k?c:lining,.013,.012,-.124,.414+.011*k,.064,-.035,.362+.015*k,.142,.096,.403+.012*k,.091);
+        if(person===5||person===4)panel(c,.094,.306,.135,.063,.167,.039,-.36,-.17,.35);
+      }
+    }else loft(fabric,0,.4,0,[[-.037,.304,.199,0,.67],[-.022,.276,.219],[.032,.222,.199],[.042,.22,.201]],12,.97,.18);
+    for(const side of [-1,1]){
+      const x=side*plateWidth;
+      panel(vest,.173*x,.141,-.004,.074,.174,.215,.03,0,side*.065);
+      panel(web,.131*x,.358,0,.08,.08,.23,-.144,0,-side*.3);
+      panel(web,.123*x,.316,.107,.066,.125,.052,-.239,0,-side*.29);
+      if(!far){
+        claspKit(.124*x,.318,.138,.061);
+        lineKit(lining,.009,.012,.15*x,.277,.124,.143*x,.362,.115,.126*x,.396,.055,.149*x,.373,-.095);
+        for(let k=0;k<3;k++)box(web,.211*x,.09+k*.049,0,.016,.026,.17,-.057);
+      }
+    }
+    // Angled shingle flaps with elastic retention, zipper channel and pull.
+    const chestN=lightKit?2:3;
+    for(let k=0;k<chestN;k++){
+      const u=(k-(chestN-1)*.5),x=u*.088;
+      panel(ink,x,.148,.156,.078,.162,.052,-.073,.11*u);
+      panel(web,x,.114,.176,.091,.144,.074,-.053,.106*u);
+      if(!far){
+        box(vest,x,.155,.209,.087,.026,.017,0,.095*u);
+        box(lining,x,.102,.215,.027,.092,.006);
+        box(steel,x,.081,.218,.015,.012,.004);
+        lineKit(rubber,.006,.007,x-.03,.158,.211,x-.021,.237,.157,x+.023,.237,.157,x+.029,.155,.213);
+      }
+    }
+    if(!far){
+      panel(vest,0,.273,.136,.193,.079,.027,-.143);
+      box(lining,0,.306,.151,.157,.007,.007,-.12);
+      box(kitSeam,.061,.296,.156,.007,.023,.006,0,0,-.38);
+      box(rubber,-.021,.272,.151,.104,.035,.007);
+      for(let j=-1;j<=1;j++)box(j?kitSeam:stripe,-.021+j*.021,.272,.157,.011,.023,.005,0,0,-.46);
+      panel(dark,.158*plateWidth,.238,.117,.061,.084,.041,-.08,.29,-.04);
+      for(let k=0;k<4;k++)box(ink,.163*plateWidth,.237+k*.008,.139,.039,.004,.007,0,.23);
+      lineKit(rubber,.009,.009,.16*plateWidth,.27,.125,.184,.338,.093,.168,.373,.021,.143,.326,-.118);
+    }
+    // The pack is visible continuously from the shoulder camera. Width,
+    // depth, top roll, lashings and tools vary by field assignment.
+    const [packW,packH,packD]=[[.292,.352,.116],[.276,.316,.14],[.327,.358,.138],[.214,.318,.075],[.285,.29,.133],[.302,.343,.158],[.268,.344,.112],[.224,.345,.092],[.318,.36,.151]][person];
+    const packZ=-.128-packD*.5,backZ=-.128-packD,topY=.187+packH*.5;
+    panel(lining,0,.19,-.141,packW+.021,packH-.016,.052);
+    panel(person===4||winter?fabric:vest,0,.187,packZ,packW,packH,packD);
+    if(!far){
+      for(const s of [-1,1]){
+        const x=s*packW*.404;
+        lineKit(lining,.009,.009,x,.052,backZ+.004,x*1.11,.128,backZ-.002,x*1.05,.295,backZ+.002,x*.83,topY-.007,backZ+.018);
+        lineKit(web,.023,.016,x,.083,backZ-.008,x,.21,backZ-.009,x*.73,topY-.015,backZ-.004,x*.69,topY+.004,packZ);
+        claspKit(x,.225,backZ-.016,.032);
+        lineKit(lining,.014,.011,x*.83,topY-.05,packZ,x*1.16,.352,-.133,x*1.12,.378,-.077);
+        box(kitSeam,x+.006*s,.273,backZ-.019,.004,.05,.004,0,0,-.19*s);
+      }
+      lineKit(web,.031,.014,-.073,topY-.023,packZ,-.042,topY+.014,packZ,.049,topY+.014,packZ,.074,topY-.024,packZ);
+    }
+    if(person===1||person===5||winter){
+      // Rolled bivouac or thermal liner, cinched at two points.
+      const y=person===5?.037:topY-.006,z=backZ+.013,w=packW*.63;
+      pivot(0,y,z,0,.034,Math.PI/2);
+      skin(person===5?kitSeam:fabric,[[-w,.089,.093],[-w+.012,.118,.11],[-w*.64,.097,.094],[-w*.34,.108,.122],[w*.28,.126,.115],[w*.6,.098,.095],[w*.91,.117,.118],[w,.094,.093]],10,.91,.25);
+      for(const s of [-1,1]){
+        pivot(s*.59*w,y,z,0,0,Math.PI/2);skin(lining,[[-.016,.128,.129],[.016,.128,.129]],10);
+        if(!far)claspKit(s*.59*w,y-.017,z-.064,.029)
+      }
+    }
+    if(lightKit){
+      // Slim hydration bladder and crossed compression cord.
+      panel(fabric,0,.165,backZ,.161,.241,.062);
+      if(person===3){
+        for(const s of [-1,1])lineKit(lining,.008,.008,s*.074,.051,backZ-.025,-s*.071,.115,backZ-.041,s*.067,.184,backZ-.041,-s*.071,.254,backZ-.029);
+      }else{
+        // Weatherproof cover with crossed single sling and a side canister.
+        panel(vest,-.018,.134,backZ-.034,.132,.158,.035,.075,0,-.097);
+        lineKit(web,.031,.019,-.086,.041,backZ-.044,-.029,.129,backZ-.059,.086,.287,backZ-.025);
+        claspKit(.026,.205,backZ-.045,.038);
+        loft(lining,.121,.16,packZ,[[ -.092,.048,.05],[-.083,.072,.074],[.075,.071,.075],[.082,.052,.058]],8,.83);
+        if(!far)box(web,.121,.158,packZ-.031,.072,.05,.018)
+      }
+      lineKit(web,.017,.016,.079,.232,backZ,.118,.335,packZ,.152,.383,-.072,.184,.36,.042,.134,.272,.112);
+    }else if(marine){
+      // Pair of vertically strapped dry cylinders.
+      for(const s of [-1,1]){
+        const x=.059*s;
+        loft(dark,x,.187,backZ,[[ -.148,.058,.054],[-.129,.095,.095],[.106,.096,.094],[.126,.066,.069],[.132,.041,.042]],12,.95);
+        if(!far){
+          box(steel,x,.329,backZ,.029,.039,.034);
+          lineKit(rubber,.012,.013,x,.343,backZ,x,.372,-.169,s*.126,.35,-.072);
+        }
+      }
+      for(let k=0;k<2;k++)box(web,0,.123+k*.115,backZ-.038,.212,.036,.022);
+    }else{
+      const py=person===5?.183:.135,pw=packW*.739;
+      panel(web,0,py,backZ-.017,pw,.162,.071,-.036);
+      if(!far){
+        box(lining,0,py+.059,backZ-.051,pw*.86,.009,.008);
+        box(steel,-pw*.33,py+.055,backZ-.056,.018,.009,.008);
+        lineKit(lining,.006,.007,-pw*.33,py+.054,backZ-.055,-pw*.36,py+.021,backZ-.064);
+        for(let k=0;k<3;k++){
+          const y=py-.043+k*.034;
+          box(vest,0,y,backZ-.055,pw*.91,.021,.007);
+          for(const s of [-1,0,1])box(lining,pw*.244*s,y,backZ-.059,.004,.021,.003);
+        }
+      }
+    }
+    if(plate||person===0||person===4){
+      // Shoulder radio and flexible whip on opposite sides of the silhouette.
+      const side=person===4?-1:1,x=side*(packW*.49+.026);
+      panel(ink,x,.188,packZ,.066,.204,.092);
+      rod(rubber,x,.265,packZ,x+.033*side,plate?.607:.492,packZ-.036,.008);
+      if(!far){
+        box(steel,x,.307,packZ,.026,.038,.031);
+        for(let k=0;k<2;k++)box(web,x,.143+k*.063,packZ-.046,.077,.031,.011);
+      }
+    }
+    if(plate||person===5||winter){
+      const x=packW*-.5;
+      panel(vest,x,.132,packZ,.079,.174,.121,.119);
+      if(!far)box(web,x,.175,packZ-.052,.068,.031,.022,.15);
+    }
+    if(!far){
+      const z=backZ-(lightKit?.036:marine?.053:.009),y=person===5?.293:lightKit?.294:marine?.272:.258;
+      box(lining,0,y,z,.104,.036,.011);
+      for(let j=-1;j<=1;j++)box(j===1?kitSeam:stripe,j*.021,y,z-.007,.011,.024,.005,0,0,.47);
+    }
+    // Anatomical surface in head space, with the eyes centred at y=0.
+    // Each in-game head uses the matching photographic landmarks, including
+    // the scale of the forehead, nose, mouth and jaw of that operator.
+    bone=2;
+    const faceKey=[
+      [218,165,87,225,260,327,126,2.1],
+      [635,157,94,219,252,310,90,-1],
+      [1058,171,94,238,277,333,125,1],
+      [218,601,89,656,695,748,501,-1.5],
+      [648,578,88,641,680,753,522,-1.4],
+      [1065,591,90,652,687,739,513,-1],
+      [225,983,91,1043,1090,1156,864,0],
+      [639,1005,99,1060,1102,1165,894,-2],
+      [1051,980,99,1041,1087,1140,940,0]
+    ][person];
+    function projectFace(u,v){
+      uv[uv.length-2]=u/1254;uv[uv.length-1]=1-v/1254
+    }
+    // Texture islands also follow the curved frame and layered textile mask.
+    function detailed(u,v,gain=1){
+      if(far)return;
+      projectFace(u,v);
+      const q=colors.length-3;
+      colors[q]=colors[q+1]=colors[q+2]=gain
+    }
+    if(far||person===2||person===8){
+      const liner=person===2||person===8||person===7;
+      loft(liner?ink:skinTone,0,0,0,[[-.116,.073,.101,.043,.73],[-.079,.139,.191,.013,.95],[-.037,.158,.194,.01],[.018,.174,.198,.002],[.058,.167,.18,-.006],[.112,.094,.112,-.011]],10,.88);
+      if(!liner&&person!==1){
+       if(person===0||person===4||person===6)loft(beard,0,0,0,[[-.122,.076,.089,.049],[-.104,.123,.153,.029],[-.072,.151,.176,.014],[-.048,.159,.165,.005]],10,.84);
+       for(let j of [-1,1])box(0x352920,.031*j,.002,.097,.034,.007,.009,0,.25*j);
+       pill(skinTone,0,-.034,.099,.028,.046,.038);
       }
     }else{
-      loft(uncovered?skinTone:ink,0,0,0,profile,far?8:14,.84,.08);
-      if(uncovered){
-        loft(beard,0,0,0,[[-.125,.081,.095,.051],[-.092,.144,.17,.028],[-.064,.169,.18,.011],[-.042,.176,.156,.007]],10,.8);
-        box(hair,0,.006,.091,.126,.013,.014);
-      }else{
-        loft(scout?fabric:web,0,0,0,[[-.128,.149,.137,.025,.76],[-.111,.173,.171,.019],[-.098,.171,.164,.023,.68],[-.083,.185,.192,.021],[-.065,.17,.184,.023,.7],[-.041,.173,.216,.021],[-.019,.182,.211,.021],[.001,.132,.171,.032]],12,.86,.2);
-        if(!scout){
-          soft(dark,0,-.058,.111,.108,.084,.045,-.25);
-          for(let i=-1;i<=1;i++)box(ink,i*.024,-.058,.135,.009,.029,.007,-.21,0,i*.17);
-        }else if(!far){
-          for(let i=0;i<3;i++){
-            rod(vest,-.061,-.043-.021*i,.1,.015,-.058-.021*i,.127-.007*i,.004,.004);
-            rod(web,.015,-.058-.021*i,.127-.007*i,.069,-.046-.021*i,.087,.004,.004);
+      // Separate rear and front charts keep the ears and scalp out of the photo.
+      const shape=[
+        [-.121,.021,.043,.051],[-.116,.039,.061,.043],[-.106,.052,.073,.032],
+        [-.095,.061,.085,.02],[-.081,.068,.092,.011],[-.073,.07,.092,.011],[-.068,.072,.092,.011],
+        [-.063,.073,.093,.010],[-.057,.074,.093,.009],[-.051,.075,.095,.008],
+        [-.047,.076,.095,.007],[-.043,.077,.095,.006],[-.039,.078,.095,.006],[-.032,.079,.095,.005],
+        [-.026,.080,.095,.005],[-.019,.082,.095,.004],[-.012,.082,.094,.004],
+        [-.008,.082,.093,.004],[-.005,.082,.093,.004],[-.002,.082,.093,.004],
+        [.002,.082,.093,.004],[.005,.082,.093,.004],[.008,.082,.094,.004],
+        [.012,.082,.096,.004],[.018,.083,.097,.003],[.026,.084,.098,.002],
+        [.036,.085,.098,.001],[.054,.085,.097,-.001],[.067,.083,.095,-.002],
+        [.086,.074,.086,-.005],[.102,.061,.071,-.006],[.115,.04,.051,-.009],[.122,.012,.02,-.011]];
+      const [cx,cy,span,ny,ly,chin,forehead,slope]=faceKey;
+      const mask=person===1||person===7,wide=[1.01,1,1,.976,1.03,.97,1.055,.961,1][person],
+        short=female?.965:person===4?1.055:1,bearded=person===0||person===4||person===6;
+      const bell=(n,w)=>Math.exp(-(n*n)/(w*w));
+      const n=40;
+      pivot(0,0,0);
+      for(const front of [true,false]){
+        const count=front?n:12;
+        for(let i=0;i<shape.length;i++){
+          const [y,w,d,z]=shape[i],base=pos.length/3;
+          for(let j=0;j<=count;j++){
+            const theta=Math.PI*(j/count+(front?-.5:.5)),c=Math.cos(theta);
+            const x=w*Math.sin(theta)*wide,ax=Math.abs(x);
+            const nasal=bell(x,.011+.004*bell(y+.042,.012)),bridge=bell(y+.022,.032);
+            const orbit=bell(ax-.031,.019),eye=orbit*bell(y,.009);
+            const cheek=bell(ax-.043,.023)*bell(y+.023,.021);
+            const lip=bell(x,.024)*bell(y+.069,.011);
+            const brow=orbit*bell(y-.014,.009);
+            const tip=bell(y+.041,.009)*(nasal*.015+.011*bell(ax-.012,.009));
+            const philtrum=bell(ax-.005,.004)*bell(y+.056,.01);
+            const plane=front?(.007*cheek-.0042*eye+.005*lip+.003*brow+.002*philtrum+
+              (.014*nasal*bridge+tip)*(female?.82:1)+.004*bell(x,.025)*bell(y+.101,.007)):0;
+            const zz=z+Math.sign(c)*Math.pow(Math.abs(c),front?.73:1)*d+plane;
+            swatch(front?0xffffff:y<-.055&&bearded?beard:y>.008?hair:skinTone);
+            const Y=y*(y<0?short:1);
+            if(front){organic=255;gloss=.04}
+            add(x,Y,zz,front?(1.04-.15*(1-c)-.065*eye-.16*sat((-y-.099)*50)):.71);
+            if(front){
+              const sy= y>=0?Math.max(forehead,cy-y*span/.066):
+                y>=-.042?cy+(ny-cy)*(-y/.042):y>=-.069?ny+(ly-ny)*((-y-.042)/.027):
+                ly+(chin-ly)*((-y-.069)/.052);
+              let u=x/(wide*.062),abs=Math.abs(u);
+              // Keep the lateral temple and under-chin UVs inside the silhouette.
+              const extent=1.02-.17*sat((-y-.064)*20)-.08*sat((y-.035)*29);
+              if(abs>.59)u=Math.sign(u)*(.59+(extent-.59)*sat((abs-.59)/(.084/.062-.59)));
+              projectFace(cx+span*u,sy+slope*u);
+              if(Math.abs(y)<.009&&ax<.051){
+                const ratio=sat(1.6-Math.abs(y)*145)*sat((.024-Math.abs(ax-.031))/.009);
+                const at=sk.length-4;
+                sk[at]=16;sk[at+1]=2;wt[at]=ratio;wt[at+1]=1-ratio;
+              }
+            }
+            if(i&&j){const a=base+j,b=a-count-1;idx.push(b-1,b,a-1,a-1,b,a)}
           }
         }
       }
+      // Ear concha and hairline transition, visible in profile.
+      for(let a of [-1,1]){
+        pill(skinTone,a*.082,-.018,.006,.023,.062,.043,-.21,.14*a,.13*a,10);
+        if(!mask)rod(bearded?beard:hair,a*.078,.024,.026,a*.076,-.031,.036,.008,.011)
+      }
     }
-    // Patrol helmet, scout cap or assault helmet with folded low-light module.
-    if(scout){
-      loft(fabric,0,0,0,[[.034,.214,.252,-.012,.58],[.056,.219,.253,-.009],[.109,.196,.209,-.013],[.135,.136,.155,-.017],[.145,.067,.082,-.02]],12,.96,.1);
-      soft(vest,0,.043,.119,.169,.019,.118,.094);
-      soft(rubber,0,.082,.102,.074,.038,.012,-.29);
-      box(stripe,0,.084,.11,.032,.007,.006,-.29);
-    }else{
-      loft(style===2?dark:vest,0,0,0,[[.003,.224,.24,-.025,.65],[.049,.239,.273,-.019],[.088,.234,.267,-.021],[.122,.201,.223,-.019],[.149,.143,.153,-.02],[.156,.076,.096,-.021]],12,.92,.18);
-      loft(web,0,0,0,[[.043,.244,.284,-.018],[.066,.243,.283,-.018]],12,.92);
-      soft(dark,0,.052,.094,.201,.028,.091,.04);
-      soft(web,0,.094,.108,.065,.082,.023,-.28);
-      box(ink,0,.091,.12,.042,.044,.017,-.28);box(edge,0,.088,.13,.029,.01,.004,-.28);
-      if(style===2){
-        soft(ink,0,.126,.131,.077,.041,.059,-.23);
+    // The helmet cut, cap, beret, braids and masks are part of the animated
+    // head, with their own silhouettes on both sides of the shoulder camera.
+    bone=2;
+    {
+      const patrol=person===0,scout=person===1,assault=person===2,braided=person===3,
+        veteran=person===4,desert=person===5,diver=person===6,hood=person===7,arctic=person===8,
+        helmet=patrol||assault||desert||arctic,
+        shell=patrol?0x545842:desert?0xb29c74:arctic?0xb6bfbb:0x242a30,
+        band=patrol?0x363c33:desert?0x736243:arctic?0x718084:0x14171a,
+        wrap=scout?0x8b785a:arctic?0xc3ccc9:hood?0x333839:0x24282b,
+        hairBase=veteran?0x84827b:desert?0x352317:diver?0x201b17:0x211918;
+      const sin=Math.sin,cos=Math.cos,exp=Math.exp;
+      // Course-by-course contours allow a continuous front brim, raised ear
+      // cutouts, recessed rear edge and folded cloth with no extra draw calls.
+      function course(n,rows,paint,open=false){
+        pivot(0,0,0);
+        const stride=open?n+1:n;
+        for(let i=0;i<rows;i++){
+          const k=pos.length/3;
+          for(let j=0;j<stride;j++){
+            const a=TAU*j/n;
+            paint(i,j/n,sin(a),cos(a),a);
+            if(i&&j<n){
+              const p=k+j,q=k+(j+1)%stride;
+              idx.push(p-stride,q-stride,p,p,q-stride,q)
+            }
+          }
+        }
+      }
+      function seam(c,points,w,d=w){
+        for(let i=1;i<points.length;i++)rod(c,...points[i-1],...points[i],w,d)
+      }
+      // Close-cropped scalp on Flint, narrow sideburns on Baron and swept
+      // hair gathered into a knot on Vega. Varying hairline follows the ears.
+      if(braided||veteran||diver||desert||scout){
+        const cut=diver?.009:braided?.011:.007,rows=far?4:8;
+        course(far?9:32,rows,(i,t,u,v,a)=>{
+          const f=i/(rows-1),k=Math.sin(f*1.57),
+            temple=exp(-((Math.abs(u)-.79)**2)/.011)*Math.max(v,0),
+            edge=(diver?.025:.009)+.064*v-.038*temple+(diver?.009:0)-.009*cos(a*3),
+            y=edge+(.124+cut-edge)*k,
+            r=Math.sqrt(Math.max(.001,1-(Math.max(0,y-.042)/(.125+cut-.042))**2));
+          swatch(diver?0x4e342b:hairBase);
+          add((.093+cut)*u*r,y,-.007+((v>0&&(veteran||scout||desert))?.083:.112+cut)*v*r,
+            (.65+.38*k)*(diver?.93+random()*.19:.88+random()*.4));
+          if(diver)detailed(216+68*u,917-42*f,.47+.13*v);
+          if(braided)detailed(208+62*u,474-36*f,.62+.16*v);
+        });
+        if(braided){
+          pill(hairBase,0,.108,-.08,.134,.112,.13);
+          pill(ink,0,.139,-.092,.118,.044,.093);
+          pill(hairBase,0,.174,-.098,.15,.099,.136,0,0,.17,12);
+          if(!far){
+            for(let j=0;j<23;j++){
+              const a=TAU*j/14;
+              pill(j%4?0x1d1a19:0x2d2725,.063*cos(a),.175+.035*sin(a)+random()*.019,(j<14?-.072:-.123)+.021*sin(4*a),
+                .046,.049,.068,.32,a,a*.87,6)
+            }
+            for(let a of [-1,1])seam(hairBase,[[a*.066,.039,.068],[a*.078,.012,.053],[a*.071,-.024,.059],[a*.076,-.042,.048]],.004)
+          }
+        }
+        if(desert){
+          pill(hairBase,0,-.03,-.102,.107,.098,.104);
+          if(far)pill(hairBase,.016,-.124,-.117,.064,.175,.075,.26);
+          else{
+            soft(ink,.009,-.066,-.123,.075,.019,.062);
+            for(let i=0;i<7;i++){
+              const sign=i%2?1:-1,r=1-i*.064;
+              pill(i%3?hairBase:0x4a3325,.011*sign+.004*i,-.082-i*.021,-.13+.002*i,.046*r,.058*r,.05*r,.12,-.18,sign*.68,7)
+            }
+            pill(rubber,.033,-.208,-.116,.037,.013,.039);
+            pill(hairBase,.038,-.231,-.113,.03,.04,.028,.26,0,.22)
+          }
+        }
+      }
+      if(helmet){
+        // Rubber edge, ballistic shell, crown and shroud, narrowing behind
+        // the jaw. The lowest row slopes downward over the occipital bone.
+        const rings=far?[[0,.114,.131],[.42,.12,.142],[.79,.09,.105],[1,.007,.008]]:
+          [[0,.108,.125],[.013,.119,.139],[.084,.122,.141],[.098,.12,.14],[.14,.122,.141],[.36,.121,.139],[.52,.115,.133],[.71,.101,.119],[.86,.077,.09],[.96,.046,.053],[1,.007,.008]];
+        course(far?10:24,rings.length,(i,t,u,v,a)=>{
+          const [f,w,d]=rings[i],base=.009+.044*v+.016*u*u-.011*Math.abs(u*v),
+            top=assault?.167:.157,wrinkle=.0012*cos(7*a+8*f);
+          swatch(!far&&i<3?band:shell);
+          add(u*(w+wrinkle),base+(top-base)*f,v*d-.012-f*.011,
+            (!far&&i<2?.58:1)*(.95+.12*random())*(.89+.13*f));
+          if(!far){
+            const R=patrol?214:arctic?1056:assault?1057:1053;
+            const topEdge=patrol||assault?7:arctic?841:423;
+            const span=arctic?85:desert?84:assault?106:102;
+            const V=topEdge+span*(1-f*.96);
+            const broad=u*96*(.93-.47*f),rear=66+u*12;
+            const U=R+((.5+.5*v)*broad+(.5-.5*v)*rear);
+            detailed(U,V,(!far&&i<3?.64:1)*(.79+.17*random())*(.91+.12*f));
+          }
+        });
+        if(!far){
+          if(desert){
+            for(let a of [-1,1]){
+              seam(0x302019,[[a*.069,.064,.077],[a*.074,.021,.062],[a*.066,-.016,.071],[a*.071,-.051,.06],[a*.064,-.083,.053]],.005);
+              seam(0x462d22,[[a*.055,.056,.093],[a*.063,.033,.077],[a*.061,.013,.08]],.003)
+            }
+          }
+          // Seam tapes, recessed side rail, cable guides and adjustment screws.
+          for(const a of [-1,1]){
+            const h=assault?.009:0;
+            seam(band,[[.052*a,.08,.115],[.06*a,.123+h,.076],[.054*a,.148+h,.022],[.041*a,.156+h,-.036],[.037*a,.138+h,-.088],[.041*a,.102,-.129]],.013,.005);
+            seam(shell,[[.104*a,.06,.057],[.124*a,.051,-.011],[.117*a,.04,-.067],[.095*a,-.002,-.105]],.015,.013);
+            soft(band,.119*a,.056,-.009,.022,.032,.111,.106);
+            box(ink,.131*a,.056,-.011,.005,.01,.089,.106);
+            for(let j=-1;j<=1;j++)box(steel,.135*a,.056-j*.003,-.009+.032*j,.005,.012,.011);
+            seam(band,[[.102*a,.073,.053],[.065*a,.075,.11],[.031*a,.081,.127]],.005);
+            rod(band,.103*a,.021,.029,.074*a,-.055,.055,.015,.007);
+            rod(band,.074*a,-.052,.055,.043*a,-.11,.069,.015,.006);
+            box(rubber,a*.073,-.052,.056,.019,.016,.008,0,.54*a);
+            box(steel,a*.073,-.051,.061,.012,.004,.004,0,.54*a)
+          }
+          soft(band,0,.029,-.151,.131,.061,.023,.18);
+          soft(shell,0,.029,-.166,.109,.049,.019,.18);
+          box(ink,0,.03,-.176,.075,.025,.008,.18);
+          for(let a of [-1,1])box(0x939b91,.014*a,.03,-.181,.018,.005,.002,.18);
+          soft(rubber,0,.09,.119,.076,.079,.022,-.38);
+          soft(band,0,.093,.129,.062,.064,.015,-.38);
+          box(ink,0,.09,.14,.035,.046,.006,-.38);
+          box(steel,0,.085,.145,.024,.011,.003,-.38);
+          for(let a of [-1,1])tube(edge,.025*a,.073,.146,.003,.004,6);
+        }
+        if(assault){
+          soft(ink,0,.125,.14,.086,.039,.043,-.18);
+          for(const a of [-1,1]){
+            tube(ink,.036*a,.155,.12,.029,.115,12);
+            if(!far){
+              tube(steel,.036*a,.155,.098,.03,.021,12);
+              tube(dark,.036*a,.155,.143,.033,.018,12);
+              tube(rubber,.036*a,.155,.168,.032,.025,12);
+              tube(0x22444c,.036*a,.155,.182,.022,.003,12);
+              tube(0x19252a,.036*a,.155,.185,.017,.002,12);
+              tube(0x7cb6be,.036*a+.007,.162,.187,.004,.002)
+            }
+          }
+        }
+      }
+      if(scout){
+        loft(0x978364,0,0,0,[[.006,.194,.222,-.017,.63],[.035,.209,.241,-.009],[.066,.209,.246,-.011],[.103,.173,.199,-.017],[.126,.114,.143,-.018],[.136,.031,.049,-.022]],18,.91,.25);
+        // The bill curves around the brow and tapers toward its outer tips.
+        for(const side of [-1,1])course(far?7:18,2,(i,t)=>{
+          const k=(t*2-1)*side,r=k*k;
+          swatch(side<0?0x746143:0x544b38);
+          add(k*(.087-.004*i),.052-r*.026+.003*side-i*.007,.057-r*.041+i*(.128-r*.07),side>0?.67:.93)
+        },true);
+        if(!far){
+          soft(0x66553c,0,.073,.111,.078,.043,.008,-.43);
+          box(0x99805b,0,.075,.117,.042,.006,.003,-.43);
+          box(0x99805b,.013,.081,.115,.005,.02,.003,-.43);
+          pill(0x746544,0,.136,-.023,.023,.012,.023);
+          for(let a of [-1,1])seam(0x675439,[[0,.138,-.023],[.049*a,.124,.018],[.064*a,.098,.059],[.072*a,.046,.084]],.003);
+          soft(0x5b503b,0,.023,-.13,.081,.018,.007);
+          box(steel,.021,.023,-.135,.016,.017,.004)
+        }
+      }
+      if(veteran){
+        // Soft wool falls to the left of the leather sweatband.
+        loft(0x211c1b,0,0,0,[[.025,.189,.23,-.007],[.04,.211,.249,-.01],[.05,.212,.246,-.009]],18,.94);
+        pivot(0,.065,-.003,.07,.01,.27);
+        skin(0x651c24,[[-.031,.176,.20,-.008,.55,-.024],[-.021,.241,.248,-.011,.69,-.024],[-.002,.265,.253,-.013,.99,-.026],[.024,.261,.255,-.011,1.05,-.021],[.058,.207,.212,-.013,.96,-.014],[.077,.15,.147,-.014,1.15,-.006],[.085,.07,.048,-.024,1.04,.012]],22,.91,.17);
+        if(!far){
+          for(let a of [-1,1]){
+            pill(skinTone,.089*a,-.017,-.008,.025,.064,.04,-.13,a*.16,.1*a);
+            pill(skinShadow,.099*a,-.013,-.007,.009,.044,.028,-.13,a*.16,.1*a)
+          }
+          tube(0x331a19,.042,.08,.104,.024,.009,12);
+          tube(0xa9884c,.042,.08,.111,.018,.007,10);
+          tube(0x3d3729,.042,.08,.116,.014,.006,10);
+          for(let a of [-1,1])rod(0xcfb476,.042,.091,.121,.042+a*.009,.074,.121,.004)
+        }
+      }
+      if(hood){
+        // Hood hugs the crown and opens around the eyes before folding into
+        // the shoulders. The dark inner piping follows the aperture.
+        const folds=[[-.185,.172,.16,-.026,.66],[-.145,.13,.137,-.015,.96],[-.133,.142,.14,-.022,.79],
+          [-.096,.107,.133,-.022,.97],[-.022,.113,.141,-.022,.88],[.04,.126,.149,-.019,.85],
+          [.075,.121,.151,-.011,.97],[.102,.116,.141,-.01,1],[.129,.097,.108,-.02,.94],[.151,.065,.072,-.017,1],[.162,.003,.005,-.018,.98]];
+        const line=[[],[]];
+        const N=far?10:24;
+        course(N,folds.length,(i,t)=>{
+          const [y,w,d,z,l]=folds[i],gap=[.69,.68,.63,.53,.65,.7,.24,.035,.001,.001,.001][i],
+            a=gap+t*(TAU-2*gap),crease=.0043*cos(11*a+y*23),
+            X=sin(a)*(w+crease),Y=y+.007*cos(5*a+12*y),Z=z+(d+crease)*cos(a)+.026*(Math.abs(t-.5)**5)*32;
+          swatch(0x323736);add(X,Y,Z,l*(.89+crease*28+random()*.16));
+          if(i<8&&(t===0||t===1))line[+t].push([X,Y,Z])
+        },true);
+        if(!far)for(const l of line)seam(ink,l,.013,.015)
+      }
+      if(scout||hood||arctic||assault){
+        const fold=[[-.16,.099,.092,-.012,.65],[-.143,.108,.113,-.002,.82],[-.125,.092,.118,.011,.96],
+          [-.113,.094,.117,.008,.76],[-.09,.091,.114,.009,.96],[-.082,.09,.109,.01,.71],
+          [-.064,.092,.115,.01,1],[-.048,.095,.112,.009,.77],[-.033,.094,.115,.009,1],
+          [-.022,.091,.112,.009,.86],[-.015,.089,.109,.008,.99]];
+        const rows=far?[fold[0],fold[2],fold[6],fold[10]]:fold;
+        course(far?10:28,rows.length,(i,t,u,v,a)=>{
+          const [y,w,d,z,l]=rows[i],front=Math.max(v,0),nose=exp(-((y+.04)**2)/.00086)*front**9,
+            wrinkle=.0026*sin(u*10-y*45)+.0014*cos(a*9+28*y),rim=i===rows.length-1,
+            edge=rim?.011*front**16-.005*exp(-((Math.abs(u)-.38)**2)/.034)*front:0;
+          swatch(rim&&arctic?0xa3b1ad:rim&&scout?0x705939:rim?dark:wrap);
+          add(u*(w+wrinkle),y+edge+(rim?.001:.008)*sin(u*4+23*y),z+v*(d+wrinkle)+.014*nose,
+            l*(.96+.14*random()+wrinkle*31));
+          if(!far&&(scout||arctic||hood)){
+            const r=sat((-y-.015)/.145),side=Math.min(1,Math.abs(u));
+            const atlasY=scout?199+31*side+123*r:hood?1049+9*side+119*r:1060+7*side+129*r;
+            detailed((scout?635:hood?638:1056)+u*(scout?94:80),atlasY,(.89+.1*v)*(.8+.2*l+wrinkle*21))
+          }
+        });
+        if(assault){
+          loft(0x181b1c,0,0,0,[[-.133,.085,.061,.084],[-.109,.136,.088,.092],[-.058,.149,.085,.102],[-.03,.099,.061,.113],[-.011,.041,.044,.11]],14,.67,.12);
+          loft(dark,0,0,0,[[-.124,.026,.024,.105],[-.102,.04,.028,.126],[-.055,.053,.035,.14],[-.039,.038,.028,.139],[-.024,.022,.018,.138]],8,.77);
+          if(!far){
+            for(let j=-1;j<=1;j++)rod(ink,.011*j,-.053,.158,.007*j,-.098,.144,.003,.004);
+            tube(steel,0,-.034,.157,.007,.004,8);
+            for(let a of [-1,1]){
+              soft(dark,a*.059,-.075,.123,.048,.06,.048,.09,.58*a,-.35*a);
+              for(let j=0;j<4;j++)box(ink,a*.073,-.061-j*.009,.144,.022,.005,.005,0,.65*a);
+              seam(steel,[[.012*a,-.031,.142],[.043*a,-.051,.141],[.047*a,-.098,.133]],.005)
+            }
+          }
+        }
+      }
+      if(assault||arctic){
+        // Balaclava liner fills the narrow seam above the goggles.
+        loft(arctic?0x606766:ink,0,0,0,[[.009,.195,.223,.003],[.035,.211,.231,.001],[.059,.205,.235,-.006]],18,.88);
+      }
+      if(assault||diver||arctic){
+        // Fitted wraparound lens. Amber or cold mirror tint with a dark
+        // reflected horizon and highlights curving around the temples.
+        const levels=far?[0,.24,.68,1]:[0,.055,.11,.16,.25,.4,.49,.52,.59,.72,.84,.89,.95,1],
+          albedo=diver?[0x080b0f,0x162028,0x415564]:arctic?[0x123051,0x327690,0xa5ddee]:[0x23180d,0x724215,0xe99132];
+        course(far?10:28,levels.length,(i,t)=>{
+          const q=levels[i],k=t*2-1,h=Math.abs(k),a=k*1.17,v=cos(a),
+            w=diver?.100:.116,d=diver?.107:.132,
+            y0=(diver?-.023:-.034)+.027*exp(-h*h*65)+.025*h*h,
+            y1=(diver?.023:.047)-.008*h*h,
+            frame=q<=.11||q>=.89||h>.907,
+            lip=q===.055||q===.95||h>.915?.0045:0,
+            b=q<.5?.78+.59*q:q<.56?.72:1;
+          swatch(frame?(arctic?0x828e94:ink):q<.49?albedo[0]:q<.72?albedo[1]:albedo[2]);
+          gloss=frame?.34:.97;
+          add(w*sin(a),y0+(y1-y0)*q,d*v+.007+(frame?lip:.004*sin(q*3.14))+.0015*exp(-h*h*33),b*(.74+.26*v)*(1+.082*cos(11*a)));
+          if(!far){
+            const arch=exp(-h*h*49),qr=sat((q-.095)/.81);
+            const xl=diver?224:arctic?1051:1058;
+            const top=diver?959+3*h:arctic?943+6*h:144+4*h;
+            const bottom=diver?1001-17*arch:arctic?1028-24*arch:205-28*arch;
+            detailed(xl+(diver?93:97)*k,bottom*(1-qr)+top*qr,(frame?.32:1.21)*(.7+.3*v))
+          }
+        },true);
+        if(!far){
+          for(const a of [-1,1]){
+            rod(ink,.085*a,.011,.077,.094*a,.014,-.039,.013,diver?.009:.025);
+            rod(steel,.087*a,.01,.059,.096*a,.011,.021,.005);
+            if(!diver)box(0x9b9992,.101*a,.008,.075,.014,.016,.01,0,1.04*a)
+          }
+        }
+      }
+      if(!hood&&!veteran){
+        const pad=arctic?0x718083:desert||scout?0x594f3d:patrol||veteran?0x3b4438:0x25292c;
+        // Low-profile ear seals, comms cups, hinged mount and cable.
         for(const a of [-1,1]){
-          tube(steel,.035*a,.151,.11,.025,.084);
-          tube(rubber,.035*a,.151,.15,.026,.022);
-          tube(glass,.035*a,.151,.162,.019,.004);
+          pill(rubber,a*.099,-.012,-.013,.048,.117,.089,-.09,0,.06*a,10);
+          if(far)continue;
+          pill(pad,a*.113,-.009,-.012,.056,.101,.082,-.09,0,.06*a,12);
+          soft(band,a*.138,-.011,-.013,.012,.055,.049,-.07);
+          rod(steel,.132*a,.014,.009,.127*a,.05,-.003,.007);
+          rod(steel,.132*a,.008,-.037,.127*a,.05,-.003,.007);
+          box(ink,a*.145,-.003,-.016,.004,.027,.038,-.09);
+          for(let j=-1;j<=1;j++)box(pad,a*.148,-.003-j*.006,-.016,.003,.003,.029);
+          if(!helmet){
+            const padTop=(diver?.136:braided?.141:.146);
+            seam(ink,[[.127*a,.045,-.006],[.109*a,.089,-.021],[.073*a,padTop-.021,-.025],[.038*a,padTop-.005,-.026],[0,padTop,-.026]],.013,.025);
+            box(steel,.119*a,.065,-.014,.013,.026,.017,-.14,.23,-.33*a)
+          }
+        }
+        if(!far&&!arctic&&!assault){
+          const z=scout?.135:.118;
+          seam(ink,[[.127,-.036,.012],[.112,-.049,.066],[.083,-.074,z-.008],[.055,-.082,z]],.006);
+          pill(rubber,.048,-.082,z,.046,.02,.021,0,.26,-.02)
         }
       }
     }
-    for(let a of [-1,1]){
-      if(!uncovered){
-      const depth=.108;
-      soft(ink,a*.046,.005,depth,.105,.062,.038,-.065,a*.33);
-      soft(glass,a*.046,.005,depth+.015,.093,.047,.021,-.085,a*.33);
-      if(!far){
-        box(ally?0x679faa:scout?0xb58153:0x697e8c,a*.046,.013,depth+.026,.074,.008,.003,-.11,a*.33);
-        box(ally?0xd9f5f2:0xffcd91,a*.038,.017,depth+.027,.029,.003,.003,-.11,a*.33,-.03*a);
-      }
-      }else if(!far){
-        rod(vest,.096*a,.023,-.042,.066*a,.036,.092,.014,.016);
-        box(web,a*.06,.044,.115,.05,.013,.012,0,.26*a);
-        box(rubber,a*.07,.04,.114,.008,.013,.01);
-      }
-      soft(dark,a*.11,-.018,-.015,.051,.122,.099,.083);
-      soft(web,a*.133,-.014,-.015,.027,.085,.063);
-      box(stripe,a*.146,-.012,-.014,.006,.048,.035);
-      if(scout)continue;
-      box(steel,a*.115,.067,-.017,.025,.029,.133,.08);
-      rod(rubber,.137*a,-.068,-.021,.059*a,-.10,.083,.017);
-      if(!far){
-        rod(steel,.106*a,.089,.001,.066*a,.136,.016,.014,.045);
-        rod(web,.055*a,.145,.017,.038*a,.151,-.072,.024,.011);
-        for(let j=-1;j<=1;j++)box(ink,.128*a,.067,-.021+.027*j,.007,.014,.018);
-        box(trim,.09*a,.081,.066,.019,.013,.021,0,a*.8);
-      }
-    }
-    rod(ink,.126,-.036,.013,.081,-.079,.132,.009);pill(steel,.073,-.079,.135,.047,.022,.023);
-
-
+    // Layered articulated clothing. Geometry for the elbow extends behind
+    // the forearm pivot and the top of each gaiter wraps the ankle.
     for(let i=0;i<2;i++){
-      const a=i?1:-1;
+      const a=i?1:-1,arm=girth*(lightKit?.94:1),leg=female?.95:winter?1.075:1;
+      const forearmShell=plate||marine,rolled=person===3||person===4;
       bone=3+i*2;
-      loft(fabric,0,0,0,[[-.334,.11,.102],[-.298,.14,.124],[-.274,.129,.124],[-.25,.146,.138],[-.209,.137,.137],[-.139,.148,.159],[-.026,.164,.168],[.038,.14,.141],[.068,.083,.077]],10,.9,.4);
-      loft(stripe,0,0,0,[[-.159,.157,.162],[-.115,.162,.175]],10,.89);
-      soft(web,a*.072,-.075,0,.045,.152,.136,.04,0,-a*.105);
-      soft(ink,a*.095,-.075,0,.023,.101,.089);
-      for(let j=0;j<2;j++)box(stripe,a*.107,-.092+j*.032,0,.007,.018,.067,-.22);
-      bone++;
-      loft(fabric,0,0,0,[[-.31,.085,.086],[-.256,.091,.096],[-.242,.105,.104],[-.205,.101,.107],[-.173,.12,.127],[-.141,.117,.111],[-.076,.137,.142],[.01,.126,.132],[.046,.076,.071]],10,.95,.37);
-      soft(vest,a*.041,-.01,-.029,.063,.12,.079);
-      loft(rubber,0,0,0,[[-.312,.094,.095],[-.263,.106,.11]],10);
-      box(a>0?stripe:steel,a*.047,-.285,0,.013,.023,.047);
+      tailoring(fabric,[[-.339,.099,.105,0,.68],[-.293,.133,.134,0,.75],[-.269,.146,.139],[-.253,.128,.127,.002,.69],[-.244,.14,.131,.001],[-.21,.134,.143,.003,.89],[-.177,.15,.155,.003],[-.142,.141,.149,0,.83],[-.116,.153,.158],[-.068,.154,.17],[-.034,.168,.178],[.003,.174,.161],[.039,.147,.141],[.061,.109,.106],[.073,.054,.054]],arm,.98,.89,14);
+      // Curved shoulder seam and articulated underarm overlay.
       if(!far){
-        soft(web,a*.054,-.133,-.004,.031,.125,.071);
-        for(let j=0;j<3;j++)box(steel,a*.069,-.162+j*.029,-.008,.009,.011,.049);
+        const depth=arm*.081;
+        for(const sign of [-1,1]){
+          const x=a*arm;
+          lineKit(lining,.005,.006,.029*x,.063,sign*.039,.035*x,.038,sign*.065,.037*x,-.003,sign*depth,.033*x,-.06,sign*depth,.029*x,-.121,sign*.079*arm,.033*x,-.157,sign*.073*arm);
+          lineKit(kitSeam,.002,.003,.038*x,.037,sign*.066,.041*x,-.002,sign*(depth+.001),.037*x,-.062,sign*depth);
+        }
+        if(!rolled&&!plate){
+          pivot(0,-.177,.002,.1,.07,-.09*a);
+          skin(web,[[-.012,.153*arm,.153*arm,0,.66],[-.008,.156*arm,.157*arm],[.01,.154*arm,.159*arm],[.014,.152*arm,.153*arm,0,.69]],12,.97,.14)
+        }
+      }
+      if(plate||winter){
+        panel(plate?dark:vest,a*.061,-.04,-.003,.078,.165,.16,-.033,0,-a*.33);
+        if(!far)panel(plate?steel:fabric,a*.083,-.036,-.003,.039,.117,.112,-.054,0,-a*.33);
+      }else panel(vest,a*.066*arm,-.09,-.003,.044,.129,.123,-.08,0,-a*.072);
+      // The small squad patch sits on a dark backing, with a stitched chevron.
+      const patch=plate||winter?.094:.083*arm;
+      if(!far){
+        panel(web,a*(patch-.018),-.093,-.006,.037,.104,.102,-.036,0,-a*.045);
+        rod(lining,a*(patch-.008),-.029,-.055,a*(patch-.008),-.034,.046,.005,.006);
+      }
+      box(lining,a*patch,-.09,-.007,.015,.075,.08,-.036);
+      box(stripe,a*(patch+.008),-.09,-.007,.008,.047,.058,-.036);
+      if(!far){
+        for(let j=-1;j<=1;j+=2)rod(lining,a*(patch+.013),-.073,-.007,a*(patch+.013),-.095,-.007+j*.021,.005,.008);
+        box(lining,a*.075*arm,-.142,.001,.035,.018,.092,-.061);
+        box(web,a*.089*arm,-.144,.001,.013,.018,.094,-.061);
+        box(kitSeam,a*.095*arm,-.143,.017,.006,.011,.039,-.061);
+        lineKit(lining,.004,.004,a*.067*arm,-.055,-.059,a*.051*arm,-.096,-.067,a*.045*arm,-.159,-.067,a*.051*arm,-.194,-.059);
+      }
+      if(rolled)loft(web,0,-.246,0,[[-.034,.145*arm,.15*arm,0,.51],[-.025,.168*arm,.172*arm],[-.014,.16*arm,.161*arm,0,.74],[.011,.169*arm,.17*arm],[.022,.157*arm,.164*arm]],10,.92);
+      bone++;
+      tailoring(rolled?lining:fabric,[[-.306,.079,.085,0,.62],[-.262,.089,.091],[-.248,.108,.112],[-.231,.093,.1,0,.68],[-.215,.115,.116],[-.178,.108,.103,0,.81],[-.153,.115,.113],[-.101,.126,.13],[-.077,.137,.142],[-.051,.121,.127,.003,.68],[-.035,.147,.138],[-.009,.132,.14],[.026,.126,.124],[.048,.099,.091]],arm,.95,rolled?.36:1);
+      panel(forearmShell?dark:vest,a*.044,-.014,-.03,.057,.111,.075,.088,-a*.26,a*.12);
+      loft(rubber,0,-.284,0,[[-.026,.087,.092],[-.015,.103,.104],[.022,.105,.109]],10,.92);
+      if(!far){
+        if(i){
+          panel(ink,a*.048,-.263,0,.026,.046,.057);
+          box(steel,a*.061,-.263,0,.007,.033,.039);
+          box(0x243739,a*.066,-.263,0,.005,.023,.033);
+        }else box(web,a*.043,-.286,0,.013,.026,.044);
+        if(forearmShell||i===1&&person===1){
+          panel(vest,a*.055,-.133,-.004,.038,.151,.088,.04,-a*.03,-a*.082);
+          for(let j=0;j<3;j++)box(rubber,a*.073,-.173+j*.039,-.004,.01,.018,.058,.047,0,-a*.08);
+        }
       }
       bone=7+i*3;
-      loft(fabric,0,0,0,[[-.449,.112,.115],[-.39,.143,.141],[-.374,.159,.17],[-.348,.147,.146],[-.334,.164,.181],[-.304,.158,.156],[-.217,.169,.177],[-.103,.184,.207],[0,.184,.197],[.047,.142,.142]],10,.9,.45);
-      soft(web,a*.076,-.189,0,.071,.168,.156,-.09);
-      soft(fabric,a*.099,-.152,.001,.045,.064,.156,-.09);
-      loft(vest,0,0,0,[[-.292,.176,.186],[-.252,.182,.19]],10);
-      if(i===0){soft(ink,-.117,-.193,0,.056,.197,.099,-.1);soft(steel,-.116,-.079,-.036,.045,.09,.096,-.31)}
-      bone++;
-      loft(fabric,0,0,0,[[-.374,.117,.132],[-.336,.14,.149],[-.311,.115,.127],[-.29,.149,.15],[-.242,.132,.155],[-.167,.147,.177,-.012],[-.082,.141,.149],[-.037,.154,.156],[.008,.149,.16],[.055,.121,.129]],10,.91,.45);
-      loft(vest,0,0,0,[[-.127,.15,.174],[-.094,.155,.173]],10);
-      soft(rubber,0,-.008,.072,.142,.177,.057,.08);
-      soft(web,0,-.007,.098,.116,.132,.029,.08);
-      for(let j=0;j<2;j++)box(dark,0,-.03+j*.037,.113,.082,.009,.008);
-      bone++;
-      loft(dark,0,0,0,[[-.077,.14,.287,.049],[-.039,.141,.291,.05],[-.012,.134,.251,.036],[.037,.13,.15],[.095,.143,.147],[.112,.13,.14]],10,.68,.22);
-      soft(ink,0,-.082,.052,.151,.043,.292);
-      soft(rubber,0,-.039,.138,.14,.067,.11);
+      tailoring(fabric,[[-.451,.124,.119],[-.404,.14,.145],[-.387,.148,.16],[-.376,.135,.152,0,.72],[-.354,.156,.172],[-.338,.144,.147,.001,.6],[-.325,.173,.178],[-.301,.16,.155,0,.81],[-.236,.167,.174],[-.184,.169,.181],[-.112,.178,.195],[0,.186,.202,0,.75],[.039,.15,.157,0,.63]],leg,.93,.81);
+      panel(web,a*.083*leg,-.188,0,.056,.148,.136,-.085,0,-a*.04);
       if(!far){
-        for(let j=0;j<4;j++){
-          rod(web,-.037,j*.021,.098-j*.009,.037,j*.021+.016,.091-j*.009,.009,.013);
-          rod(steel,.037,j*.021,.096-j*.009,-.037,j*.021+.016,.090-j*.009,.009,.013);
+        panel(fabric,a*.105*leg,-.147,.004,.033,.054,.141,-.085,0,-a*.04);
+        box(lining,a*.117*leg,-.187,.013,.013,.038,.023);
+        lineKit(lining,.005,.005,a*.056,-.331,-.061,a*.069,-.193,-.069,a*.078,-.077,-.064);
+      }
+      if(i===0&&!lightKit){
+        panel(lining,-.087,-.155,-.016,.037,.169,.106,-.058);
+        panel(ink,-.119,-.192,0,.051,.171,.094,-.07);
+        box(steel,-.118,-.088,-.035,.041,.076,.078,-.28);
+        if(!far)rod(lining,-.121,-.118,-.026,-.111,-.071,-.021,.034,.057);
+        if(!far)loft(lining,0,-.269,0,[[-.015,.181,.184],[.015,.187,.188]],10,.91);
+      }
+      bone++;
+      tailoring(fabric,[[-.373,.11,.121],[-.342,.117,.145,0,.64],[-.322,.142,.152],[-.298,.118,.124,0,.58],[-.275,.14,.142],[-.264,.121,.139,0,.72],[-.238,.132,.151,-.004],[-.172,.139,.168,-.013],[-.138,.144,.165,-.007],[-.089,.15,.151],[-.057,.13,.148,0,.72],[-.023,.147,.158],[.008,.15,.169],[.052,.12,.117]],leg,.98,.84);
+      if(!lightKit){
+        panel(lining,0,-.007,.069,.135,.171,.051,.074);
+        panel(vest,0,-.009,.089,.106,.128,.041,.088);
+        if(!far){
+          loft(vest,0,-.102,0,[[-.014,.154,.18],[.015,.158,.175]],10,.98);
+          for(let k=0;k<3;k++)box(dark,0,-.039+k*.028,.109,.069,.007,.006);
         }
-        for(let j=0;j<5;j++)box(rubber,0,-.10,-.059+.055*j,.113,.012,.032);
-        box(web,.061*a,.054,-.012,.009,.021,.103);
+      }else if(!far)panel(vest,0,-.017,.069,.126,.151,.024,.082);
+      if(winter)loft(web,0,-.269,0,[[ -.082,.132,.142],[-.034,.143,.155],[.056,.14,.165,-.008],[.077,.149,.174,-.013]],10,.9);
+      bone++;
+      const leather=person===1||person===5?0x705c43:person===4?0x4c3729:dark;
+      loft(leather,0,0,0,[[-.08,.134,.283,.049,.63],[-.053,.14,.288,.05],[-.025,.138,.269,.043],[.002,.129,.21,.024],[.021,.121,.156],[.068,.126,.144],[.109,.135,.147],[.121,.13,.141]],12,.78,.16);
+      loft(ink,0,0,.052,[[-.105,.136,.283,0,.38],[-.09,.146,.294],[-.074,.145,.298],[-.063,.142,.29]],12,.58,.08);
+      if(!far){
+        panel(rubber,0,-.046,.144,.14,.059,.111,.087);
+        panel(rubber,0,-.013,-.06,.114,.115,.036,.12);
+        for(let j=0;j<4;j++){
+          const z=.112-j*.012;
+          rod(lining,-.037,.002+j*.019,z,.037,.014+j*.019,z-.008,.007,.008);
+          rod(web,.037,.002+j*.019,z,-.037,.014+j*.019,z-.008,.007,.008);
+        }
+        for(let j=0;j<5;j++)box(rubber,0,-.1,-.057+.054*j,.127,.012,.036);
+        box(web,.061*a,.057,-.012,.009,.019,.107,-.13);
       }
-    }
-    // The raised carrier straps, toggles and back seams also read from
-    // the shoulder camera when the front rig is obscured.
-    if(!far){
-      bone=1;
-      for(const a of [-1,1]){
-        box(rubber,.098*a,.137,-.284,.006,.159,.009);
-        box(trim,.086*a,.133,-.285,.002,.151,.004);
-        box(rubber,.127*a,.191,-.244,.009,.23,.014);
-        box(steel,.127*a,.124,-.255,.015,.037,.01);
-        box(ink,.034*a,.258,-.262,.015,.037,.004,0,0,.52*a);
-        rod(web,.107*a,.194,-.274,.086*a,.317,-.23,.019,.017);
-        rod(ink,.113*a,.216,-.273,.111*a,.323,-.221,.009,.009);
-        box(dark,.112*a,.217,-.273,.023,.021,.011);
-        // Radio cable curves and the two external clips.
-        rod(steel,.133*a,.314,-.186,.101*a,.382,-.065,.009);
-        soft(vest,.112*a,.34,-.148,.058,.051,.052);
-        bone=2;
-        box(ink,.047*a,.086,-.135,.028,.023,.014,.26,-.24*a);
-        box(trim,.047*a,.085,-.142,.017,.005,.003,.26,-.24*a);
-        bone=1;
-      }
-      box(ink,0,.301,-.252,.131,.014,.01);
-      for(let j=-2;j<=2;j++)box(trim,.019*j,.301,-.258,.009,.004,.003);
     }
     // Precision carbine, optic, buttstock, locking lugs, heat shield, gloves
     bone=13;
@@ -449,6 +862,7 @@ function makeSoldier(scene,variant=0){
     }
     if(!far)pill(web,.048,-.012,.45,.032,.052,.096,-.21);
     const geo=new T.BufferGeometry();
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setAttribute('kit',new T.Uint8BufferAttribute(surface,4,true));
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -517,7 +931,7 @@ function makeSoldier(scene,variant=0){
     soleVertices.setXYZ(index+2,x+dx-tx,0,z+dz-tz);
     soleVertices.setXYZ(index+3,x-dx-tx,0,z-dz-tz);
   }
-  const v=holo?0:variant;
+  const v=style;
   // All immutable attributes stay shared. Only climate colours are private
   // to the actor, including CPU rendering and the freely rotating inspector.
   function form(id,far){
@@ -531,9 +945,9 @@ function makeSoldier(scene,variant=0){
   function outfit(id){
     return bodyKits[id]||(bodyKits[id]=[form(id,false),form(id,true)]);
   }
-  const initial=outfit(style),
-    mat=new T.MeshPhongMaterial({vertexColors:true,specular:0x191b1e,shininess:18,transparent:holo,opacity:holo?.72:1}),
-    mesh=new T.SkinnedMesh(initial[0],mat),root=new T.Group(),b=Array.from({length:style===0?17:16},()=>new T.Bone()),rig=new T.Bone(),
+  const initial=outfit(loadout),
+    mat=new T.MeshPhongMaterial({map:makeSoldier.faceAtlas||null,vertexColors:true,specular:0x191b1e,shininess:18,transparent:holo,opacity:holo?.72:1}),
+    mesh=new T.SkinnedMesh(initial[0],mat),root=new T.Group(),b=Array.from({length:17},()=>new T.Bone()),rig=new T.Bone(),
     shadow=new T.Mesh(soleBuffer,cache.shadow),scan=holo||ally?null:new T.SkinnedMesh(initial[0],cache.scan),
     muzzle=new T.Object3D(),flame=new T.Sprite(new T.SpriteMaterial({map:cache.flash,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})),
     clock={value:0},rimTint={value:new T.Color()},bounceTint={value:new T.Color()},rain={value:0},flashEnergy={value:0};
@@ -551,7 +965,7 @@ function makeSoldier(scene,variant=0){
       const weight=material[k]/255;
       if(weight){
         const luma=ref[i]*.27+ref[i+1]*.62+ref[i+2]*.11;
-        const gain=weight*(zone===4?.87:.72),shade=Math.min(1.72,luma/(style===1?.183:style===0?.105:.067));
+        const gain=weight*(person===8?.1:zone===4?.48:.32),shade=Math.min(1.72,luma/(style===1?.183:style===0?.105:.067));
         c[i]=ref[i]*(1-gain)+gain*dye.r*shade;
         c[i+1]=ref[i+1]*(1-gain)+gain*dye.g*shade;
         c[i+2]=ref[i+2]*(1-gain)+gain*dye.b*shade;
@@ -570,7 +984,7 @@ function makeSoldier(scene,variant=0){
     if(!force&&id===zone&&!!dusk===twilight)return;
     zone=id;twilight=!!dusk;
     const [pigment,rim,fill,water]=climates[id];
-    dye.setHex(pigment);markers.setHex(player?0x55f1dc:0x13eaff);
+    dye.setHex(pigment);markers.setHex(player?0x73a19b:0x3db4be);
     rimTint.value.setHex(rim).multiplyScalar(id===2?.69:twilight?.52:.32);
     bounceTint.value.setHex(fill).multiplyScalar(id===2?.62:twilight?.33:.13);
     rain.value=water;
@@ -586,8 +1000,8 @@ function makeSoldier(scene,variant=0){
   }
   mat.onBeforeCompile=s=>{
     s.vertexShader='attribute vec4 kit; varying vec4 kitSurface; varying vec3 kitCoord;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n kitCoord=position; kitSurface=kit;');
-    Object.assign(s.uniforms,{cloth:{value:cache.camo},kitClock:clock,rimTint,bounceTint,rain,flashEnergy});
-    s.fragmentShader='varying vec4 kitSurface; varying vec3 kitCoord; uniform float kitClock, rain, flashEnergy; uniform vec3 rimTint,bounceTint; uniform sampler2D cloth;\n'+s.fragmentShader
+    Object.assign(s.uniforms,{cloth:{value:cache.camo},gearTile:makeSoldier.gearTile||(makeSoldier.gearTile={value:cache.camo}),kitClock:clock,rimTint,bounceTint,rain,flashEnergy});
+    s.fragmentShader='varying vec4 kitSurface; varying vec3 kitCoord; uniform float kitClock, rain, flashEnergy; uniform vec3 rimTint,bounceTint; uniform sampler2D cloth,gearTile;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
         vec2 weave=vec2(kitCoord.x-.66*kitCoord.z, kitCoord.y+.36*kitCoord.z);
         float terrain=texture2D(cloth,weave*1.67).r;
@@ -600,13 +1014,23 @@ function makeSoldier(scene,variant=0){
         float skinMask=smoothstep(.8,1.,kitSurface.a);
         float hairMask=kitSurface.a*(1.-skinMask);
         float textile=kitSurface.r;
+        // Material-specific close detail from four square swatches.
+        float grainValue=.5;
+        if(fade>.01 && skinMask<.5){
+          vec2 quadrant=textile>.76?vec2(0.,.5):textile>.1?vec2(.5):kitSurface.g>.36?vec2(0.):vec2(.5,0.);
+          vec2 panelUV=quadrant+.009+.482*fract(weave*3.35);
+          grainValue=texture2D(gearTile,panelUV).r;
+          float contrast=(grainValue-.49)*1.46;
+          diffuseColor.rgb*=max(.18,1.+contrast*fade);
+          diffuseColor.rgb+=vec3(.12,.118,.105)*max(contrast-.09,0.)*fade;
+        }
         float film=rain*(.51+.49*smoothstep(.54,.8,fiber))*(1.-skinMask*.71);
         diffuseColor.rgb*=1.+fade*(pores-.51)*(.28*textile+.21*skinMask+hairMask);
         diffuseColor.rgb*=1.-.25*film*textile;
-        totalEmissiveRadiance+=kitSurface.b*diffuseColor.rgb*.43;
+        totalEmissiveRadiance+=kitSurface.b*diffuseColor.rgb*.185;
       `)
       .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
-        float lacquer=kitSurface.g;
+        float lacquer=clamp(kitSurface.g+fade*(grainValue-.5)*.32,0.,1.);
         material.specularColor=vec3(.006+.23*lacquer*lacquer+.037*film+.016*skinMask);
         material.specularShininess=12.+lacquer*68.+film*33.;
         float rimLight=1.-abs(dot(normal,normalize(vViewPosition)));
@@ -618,7 +1042,7 @@ function makeSoldier(scene,variant=0){
         float waterLight=1.+.1*rain*sin(kitClock*2.+normal.y*2.);
         totalEmissiveRadiance+=edgeTint*edge*(.066+.54*lacquer*lacquer+.14*film)*waterLight;
         totalEmissiveRadiance+=mix(bounceTint*.032,rimTint*.27,horizon)*optic;
-        totalEmissiveRadiance+=vec3(.035,.013,.008)*skinMask*(.37+edge);
+        totalEmissiveRadiance+=vec3(.011,.005,.003)*skinMask*(.37+edge);
         totalEmissiveRadiance+=vec3(.28,.115,.034)*flashEnergy*max(0.,normal.y+.18)*(.45+.55*lacquer);
        `);
     if(holo){
@@ -631,6 +1055,8 @@ function makeSoldier(scene,variant=0){
         #include <opaque_fragment>`);
     }
   };
+  // A newly decoded atlas can be attached even after entering a match.
+  (makeSoldier.materials||(makeSoldier.materials=new Set())).add(mat);
   mat.customProgramCacheKey=()=>holo?'kitHolo':'kitSoldier';
   const lod=new T.LOD(),farMesh=new T.SkinnedMesh(initial[1],mat);
   root.add(lod,shadow,rig);rig.add(...b);
@@ -640,7 +1066,7 @@ function makeSoldier(scene,variant=0){
   farMesh.receiveShadow=mesh.receiveShadow;farMesh.visible=false;
   lod.addLevel(mesh,0);lod.addLevel(farMesh,15,.14);
   lod.update=function(camera){
-    this.levels[1].distance=9.1*Math.abs(camera.projectionMatrix.elements[5])/camera.zoom;
+    this.levels[1].distance=(player?9.1:4.8)*Math.abs(camera.projectionMatrix.elements[5])/camera.zoom;
     T.LOD.prototype.update.call(this,camera);
     if(scan&&scan.visible)scan.geometry=farMesh.visible?farMesh.geometry:mesh.geometry;
   };
@@ -790,7 +1216,7 @@ function makeSoldier(scene,variant=0){
       }
       start.set(a*.092,-.01,0).applyQuaternion(pelvis.quaternion).add(pelvis.position);
       pole.set(a*(.2+c*.22+vault*.31)+vx*.084*free-.69*slidePose*(1-i),-.04+slidePose+.38*vault,1);solve(7+3*i,.423,.419);
-      start.set(a*.225,.338,.009).applyQuaternion(chest.quaternion).add(chest.position);
+      start.set(a*(female?.209:.225),.338,.009).applyQuaternion(chest.quaternion).add(chest.position);
       end.set(i?.036:-.03,i?-.063:-.069,i?.421-(pump?.092*rack:0):.201).applyQuaternion(gun.quaternion).add(gun.position);
       if(i){
         end.lerp(magCenter,reach);
@@ -818,5 +1244,5 @@ function makeSoldier(scene,variant=0){
       flame.scale.set(size,size,1);flame.material.rotation=fire*2.79+seed;flame.material.opacity=fire;
     }
   }
-  setRegion(0,false);update(0,{});return {root,update,muzzle,setRegion};
+  setRegion(0,false);update(0,{});return {root,update,muzzle,setRegion,person};
 }

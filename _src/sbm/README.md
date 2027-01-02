@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.5.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.0
 
 Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
@@ -13,7 +13,11 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 05 · Buz Limanı | Tersane, yük vinci ve silo |
 | 06 · Safran | Meydan, çarşı ve kemer |
 
-Menüde operatörü ve silahı üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
+Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** ile ekipmanını incele. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar.
+
+Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
+
+Menüde silahı da üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
 
 Dokunmatik çubuğu ileri iterek koş. Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
 
@@ -37,4 +41,4 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 
 İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
 
-test.cjs çevrimdışı dosyayı, harita erişimini, model verilerini, kamera çarpışmasını, silahları, siper aşmayı, kayıt geçişini, kontrol yerleşimini ve 18 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.
+test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, kamera çarpışmasını, silahları, siper aşmayı, kayıt geçişini, kontrol yerleşimini ve 18 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.

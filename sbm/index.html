@@ -277,8 +277,60 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 #nav button{min-height:34px}
 @media(orientation:landscape) and (max-width:510px){#operator,#gear{padding:0 .46rem}#start{font-size:1.3rem;padding:0 .4rem}#gear b,#operator b,#region b{font-size:1.24rem}#region{width:10.8rem}}
 @media(orientation:portrait) and (max-height:605px){#logo{width:68vw;top:42%}footer{bottom:max(2vh,env(safe-area-inset-bottom))}#nav{bottom:calc(max(2vh,env(safe-area-inset-bottom)) + 12.2rem)}}
+/* Dossier art shares the facial atlas with the rig. */
+.idPhoto{display:block;width:100%;aspect-ratio:1;background-image:var(--dossier);background-size:300% 300%;background-position:var(--px) var(--py);background-repeat:no-repeat;pointer-events:none;flex-shrink:0}
+#operator .idPhoto{width:3.55rem;border-radius:2px;box-shadow:0 0 0 1px #c7d5df50}
+#operator{padding:0 1.15rem 0 .74rem;gap:.85rem}
+#drawer[data-kind="operator"] .panel{padding:1.1rem 1.55rem 1.5rem;width:min(62rem,94vw,131vh);background:linear-gradient(132deg,#1c2e39,#0d1a22 72%);overflow-x:hidden}
+#drawer[data-kind="operator"] #heading{margin-bottom:.85rem}
+.teamSheet{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr auto;grid-template-areas:"face cards" "face apply";gap:.85rem 1.1rem}
+.dossier{grid-area:face;width:100%;height:100%;position:relative;isolation:isolate;background:radial-gradient(circle at 50% 41%,#364a57,#081119 70%);min-width:0;overflow:hidden;border-radius:3px;box-shadow:0 0 0 1px #a2d4e53b}
+.roster{grid-area:cards;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.portraitTile{display:flex;width:100%;align-self:start;isolation:isolate;align-items:flex-end;position:relative;min-width:0;aspect-ratio:1;overflow:hidden;border-radius:2px;border:1px solid #93b9cc4a;padding:0;background:#14232c}
+.portraitTile .idPhoto{position:absolute;inset:0;z-index:-1;transform:scale(1.023);filter:saturate(.86);transition:filter .2s}
+.portraitTile b{width:100%;display:block;padding:.9em 0 .35em;font:800 1.12rem/1.06 BC;letter-spacing:.095em;text-align:center;color:#ebf1f3;background:linear-gradient(#07131a00,#030d16dd 75%)}
+.portraitTile.on{outline:2px solid var(--hot);outline-offset:-2px}
+.portraitTile.on .idPhoto{filter:saturate(1.07)}
+.portraitTile.on:after{content:'';position:absolute;right:0;top:0;background:var(--hot);clip-path:polygon(0 0,100% 0,100% 100%);width:1.35rem;height:1.35rem}
+.portraitTile.on b{color:#ffca77}
+#fileArt,.dossier #spin{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:grid;align-items:center;justify-items:center}
+#fileArt{container-type:size}
+#fileArt .idPhoto{position:absolute;width:102%;width:max(102cqh,102cqw);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%)}
+#fileArt:after{content:'';position:absolute;inset:0;background:linear-gradient(#020b1126,transparent 21%,transparent 57%,#041119aa 82%,#030c13ed)}
+#fileLabel{position:absolute;inset:auto auto 5.2% 5.8%;pointer-events:none;text-shadow:0 2px 4px #05101890}
+#fileRole{color:var(--hot);font:700 1.07rem BC;letter-spacing:.14em;margin-bottom:.4rem}
+#fileName{display:block;font:800 3.7rem/.94 BC;letter-spacing:.045em}
+#fileTools{position:absolute;top:.78rem;right:.78rem;display:flex;gap:.42rem}
+#fileTools button{position:static;font:700 1.14rem BC;letter-spacing:.08em;min-height:32px;padding:.55em .86em;background:#061019cc}
+#fileTip{position:absolute;bottom:.71rem;left:.91rem;display:flex;align-items:center;gap:.4rem;color:#c4dae9;font:700 1.02rem BC;letter-spacing:.08em;pointer-events:none}
+.teamSheet #equip{grid-area:apply;height:3.74rem;font-size:1.58rem}
+@media(orientation:landscape) and (max-height:490px){
+ #drawer[data-kind="operator"] .panel{width:min(94vw,144vh);padding:.6rem 1rem 1rem}
+ #drawer[data-kind="operator"] #heading{margin-bottom:.6rem}
+ #drawer[data-kind="operator"] h2{font-size:1.76rem}
+ .teamSheet{grid-template-columns:1.28fr 1fr;gap:.6rem .84rem}
+ .roster{gap:.43rem}.teamSheet #equip{height:max(32px,3.15rem)}
+ #fileName{font-size:2.75rem}.portraitTile b{font-size:1rem}
+}
+@media(max-width:720px) and (orientation:landscape){#operator .idPhoto{width:2.84rem}#operator{gap:.55rem;padding:0 .7rem}}
+@media(max-width:580px) and (orientation:landscape){#operator .idPhoto{display:none}}
+@media(orientation:portrait){
+ #drawer[data-kind="operator"] .panel{width:min(92vw,51.5vh,525px);padding:.9rem 1.15rem 1.1rem}
+ .teamSheet{grid-template-areas:"face" "cards" "apply";grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:.87rem}
+ .dossier{height:auto;aspect-ratio:1.19}.roster{gap:.61rem}.portraitTile{aspect-ratio:1.24}
+ .portraitTile .idPhoto{margin:auto 0}.portraitTile b{font-size:1.2rem}
+ .teamSheet #equip{height:4rem}
+ #operator .idPhoto{width:2.82rem}#operator{padding:0 .28rem;gap:.46rem}
+ #fileName{font-size:3rem}
+}
+@media(orientation:portrait) and (max-width:375px){#operator .idPhoto{display:none}}
+@media(orientation:portrait) and (max-height:680px){
+ .teamSheet{gap:.52rem}.dossier{aspect-ratio:1.3}.portraitTile{aspect-ratio:1.35}
+ #drawer[data-kind="operator"] #heading{margin-bottom:.48rem}
+}
 
 </style></head><body>
+<img id="faces" alt="" decoding="async" src="dossier.jpg?v=060" hidden><img id="weave" alt="" decoding="async" fetchpriority="low" src="weave.jpg?v=060" hidden>
 <canvas id="view"></canvas>
 <section class="fill" id="home"><img alt="" id="cover" src="cover.jpg?v=050" fetchpriority="high"><div id="embers"></div>
 <header><button id="rank" aria-label="Kariyer"><svg viewBox="0 0 50 54"><path d="M25 2L47 14V39L25 52L3 39V14Z" fill="#091c24" stroke="#edc083" stroke-width="2"/><path d="M10 22L25 13L40 22V29L25 20L10 29ZM10 33L25 24L40 33V39L25 31L10 39Z" fill="#edc083"/></svg><span><strong id="lvl"></strong><i><b id="xp"></b></i><small id="points"></small></span></button>
@@ -310,7 +362,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=050b"></script><!--
+<script src="play.js?v=060"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors

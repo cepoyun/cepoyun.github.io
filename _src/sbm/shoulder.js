@@ -7,63 +7,73 @@ function toggleView(){
  if(state==='play')notice(prefs.third?'OMUZ ÜSTÜ  •  TPS':'BİRİNCİ ŞAHIS  •  FPS')
 }
 function operatorIn(scene,i){
- const actor=locker[i]||(locker[i]=makeSoldier(scene,i));
+ const actor=locker[i]||(locker[i]=makeSoldier(scene,i%3,i,prefs.gun));
  if(actor.root.parent!==scene)scene.add(actor.root);
  actor.root.visible=true;
  actor.setRegion(prefs.region,prefs.dusk);
  return actor
 }
 function dress(){
- if(hero)hero.root.visible=false;
+ if(hero){hero.root.visible=false;hero.root.removeFromParent()}
  hero=operatorIn(world,prefs.operator);hero.root.visible=false;
  hero.root.position.set(0,0,0);hero.root.rotation.set(0,0,0);
  hero.update(0,{player:true,gun:prefs.gun})
 }
 function inspectOperators(){
- const cards=personnel.map(([k,desc])=>'<button class="glass"><strong>'+k+'</strong><small>'+desc+'</small></button>').join('');
- dialog('operator','OPERATÖR SEÇ','<div class="inspector crew"><div class="rack">'+cards+'</div><div class="armory"><canvas id="spin" aria-label="Döndürülebilir operatör modeli"></canvas><div id="tip">'+icon('move')+' SÜRÜKLE</div><button id="focusMode" class="glass">TAM BOY</button><button class="main" id="equip"></button></div></div>');
- const spin=$('spin'),ctx=spin.getContext('2d'),buttons=$('content').querySelectorAll('.rack button');
- const bench=new T.Scene(),lens=new T.PerspectiveCamera(28,1,.04,9);
- const key=new T.DirectionalLight(0xffecd6,3.45),rim=new T.DirectionalLight(0x9adaff,5.95);
- key.position.set(3,5,5);rim.position.set(-2,2,-3);
- bench.background=new T.Color(0x243442);bench.userData.showcase=true;
- bench.add(key,rim,new T.HemisphereLight(0xddefff,0xcebeb1,2.27));
- let index=prefs.operator,actor,yaw=.48,drag=0,scheduled=0,at=0,zoom=true;
+ const cards=personnel.map(([name,role],i)=>'<button class="portraitTile" aria-label="'+name+' · '+role+'">'+mugshot(i)+'<b>'+name+'</b></button>').join('');
+ dialog('operator','OPERATÖR SEÇ','<div class="teamSheet"><div class="dossier"><div id="fileArt"></div><canvas hidden id="spin" aria-label="Döndürülebilir operatör modeli"></canvas><div id="fileLabel"><div id="fileRole"></div><strong id="fileName"></strong></div><div id="fileTools"><button class="glass" id="switchArt">3B MODEL</button><button class="glass" id="focusMode" hidden>TAM BOY</button></div><div id="fileTip" hidden>'+icon('move')+' SÜRÜKLE</div></div><div class="roster">'+cards+'</div><button class="main" id="equip"></button></div>');
+ const spin=$('spin'),ctx=spin.getContext('2d'),buttons=$('content').querySelectorAll('.portraitTile');
+ const bench=new T.Scene(),lens=new T.PerspectiveCamera(26,1,.04,9);
+ const key=new T.DirectionalLight(0xffebce,2.58),rim=new T.DirectionalLight(0xb6daff,4.1);
+ key.position.set(-3,4,5);rim.position.set(2,3,-4);
+ bench.background=new T.Color(0x273844);bench.userData.showcase=true;
+ bench.add(key,rim,new T.HemisphereLight(0xe5f3ff,0xc8b19e,1.78));
+ let index=prefs.operator,actor,yaw=.29,drag=null,scheduled=0,at=0,model=false,zoom=true;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
- function schedule(){if(!scheduled)scheduled=requestAnimationFrame(display)}
+ function schedule(){if(model&&!scheduled)scheduled=requestAnimationFrame(display)}
  function display(now){
   scheduled=0;
-  if(panel!=='operator'||!spin.clientWidth||!actor)return;
-  if(!drag&&!renderer.cpu&&!quiet&&now-at<48&&at>0){schedule();return}
+  if(panel!=='operator'||!model||!spin.clientWidth||!actor)return;
+  if(!drag&&!renderer.cpu&&!quiet&&now-at<42&&at>0){schedule();return}
   const dt=at?Math.min(.075,(now-at)/1000):0;at=now;
-  const r=Math.min(1.65,devicePixelRatio||1,1024/spin.clientWidth),w=Math.round(spin.clientWidth*r),h=Math.round(spin.clientHeight*r);
+  const r=Math.min(2,devicePixelRatio||1,1080/spin.clientWidth,1040/spin.clientHeight),w=Math.round(spin.clientWidth*r),h=Math.round(spin.clientHeight*r);
   if(spin.width!==w||spin.height!==h){spin.width=w;spin.height=h}
   if(field.width!==w||field.height!==h)renderer.setSize(w,h,false);
   lens.aspect=w/h;lens.updateProjectionMatrix();
-  lens.position.set(0,zoom?1.386:.93,zoom?Math.max(2.19,1.92/lens.aspect):4.19);
+  lens.position.set(0,zoom?1.515:.935,zoom?Math.max(1.81,1.46/lens.aspect):4.76);
   actor.root.rotation.y=yaw;actor.update(dt,{player:true,inspect:true,time:quiet?0:now*.001,gun:prefs.gun});
   renderer.clear();renderer.render(bench,lens);ctx.drawImage(field,0,0,w,h);
-  const g=ctx.createRadialGradient(w*.5,h*.4,h*.15,w*.5,h*.45,Math.max(w*.58,h*.73));
-  g.addColorStop(0,'#b6deff04');g.addColorStop(1,'#021018bd');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  const g=ctx.createRadialGradient(w*.48,h*.4,h*.15,w*.48,h*.45,Math.max(w*.62,h*.75));
+  g.addColorStop(0,'#c9e2ff02');g.addColorStop(1,'#021018cb');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   if(!renderer.cpu&&!quiet)schedule()
  }
  function select(i){
-  index=i;yaw=.48;at=0;
+  index=i;yaw=.29;at=0;
   buttons.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
-  $('equip').textContent=personnel[i][0]+' İLE OYNA';
+  const [name,role]=personnel[i];
+  $('equip').textContent=name+' İLE OYNA';
+  $('fileName').textContent=name;
+  $('fileRole').textContent='0'+(i+1)+'   /   '+role.toLocaleUpperCase('tr-TR');
+  $('fileArt').innerHTML=mugshot(i);
+  $('switchArt').textContent=model?'PORTRE':'3B MODEL';
+  show('fileArt',!model);show('spin',model);show('focusMode',model);show('fileTip',model);show('fileLabel',!model);
+  if(actor){actor.root.removeFromParent();actor=null}
+  if(!model)return;
   try{
-   graphics();if(actor)actor.root.removeFromParent();
-   actor=operatorIn(bench,i);actor.root.position.set(0,0,0);actor.root.rotation.set(0,yaw,0);schedule()
-  }catch(e){console.error(e);$('tip').textContent='ÖN İZLEME YÜKLENEMEDİ'}
+   graphics();actor=operatorIn(bench,i);actor.root.position.set(0,0,0);actor.root.rotation.set(0,yaw,0);schedule()
+  }catch(e){console.error(e);$('fileTip').textContent='ÖN İZLEME YÜKLENEMEDİ'}
  }
  spin.onpointerdown=e=>{spin.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}};
- spin.onpointermove=e=>{if(drag?.id!==e.pointerId)return;yaw+=(e.clientX-drag.x)*.017;drag.x=e.clientX;schedule()};
- spin.onlostpointercapture=()=>drag=0;
+ spin.onpointermove=e=>{if(drag?.id!==e.pointerId)return;yaw+=(e.clientX-drag.x)*.016;drag.x=e.clientX;schedule()};
+ spin.onlostpointercapture=()=>drag=null;
  buttons.forEach((b,i)=>b.onclick=()=>select(i));
+ $('switchArt').onclick=()=>{model=!model;select(index)};
  $('focusMode').onclick=()=>{zoom=!zoom;$('focusMode').textContent=zoom?'TAM BOY':'YAKIN PLAN';schedule()};
  $('equip').onclick=()=>{prefs.operator=index;save();refresh();close()};
- window.addEventListener('resize',schedule);
- endInspection=()=>{window.removeEventListener('resize',schedule);cancelAnimationFrame(scheduled);actor?.root.removeFromParent();endInspection=()=>{}};
+ const changed=()=>{if(panel==='operator'&&!$('faces').naturalWidth&&!model){model=true;select(index)}else schedule()};
+ window.addEventListener('resize',schedule);window.addEventListener('sbm-material',changed);
+ endInspection=()=>{window.removeEventListener('resize',schedule);window.removeEventListener('sbm-material',changed);cancelAnimationFrame(scheduled);actor?.root.removeFromParent();endInspection=()=>{}};
+ if($('faces').complete&&!$('faces').naturalWidth)model=true;
  select(index)
 }
 

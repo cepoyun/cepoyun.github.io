@@ -24,7 +24,12 @@ const types=[
 {name:'SON SİNYAL',sub:'Daralan alanda son kalan sen ol.',ic:'aim',tip:'11 rakip birbiriyle de savaşır. Turkuaz çemberin dışında can kaybedersin. Yeşil artı işaretli çantalar can ve cephane verir, yetenek süreni kısaltır.'}];
 const maps=['SARP ADA','KIZIL VADİ','NEON MERKEZ','KAYIP TAPINAK','BUZ LİMANI','SAFRAN'],points=[['RADAR','BATI RIHTIMI','DOĞU GEÇİDİ'],['KÖPRÜ','MADEN','SU KULESİ'],['KAVŞAK','METRO','PASAJ'],['SUNAK','ŞELALE','TAÇ KAPI'],['VİNÇ','TERSANE','SİLO'],['MEYDAN','ÇARŞI','KEMER']],diffs=['ACEMİ','NORMAL','USTA'];
 const prefs={game:0,region:2,operator:2,third:true,gun:0,diff:1,dusk:false,sound:true,quality:1,assist:true,auto:false,stabilize:false,sensitivity:100,controls:100,left:false,xp:0,wins:0,rounds:0,frags:0,best:0,layouts:{}};
-const personnel=[['ATLAS','Devriye'],['ROOK','Keşif'],['ONYX','Taarruz']];
+const personnel=[
+ ['ATLAS','Devriye'],['ROOK','Keşif'],['ONYX','Taarruz'],
+ ['VEGA','İz sürücü'],['BARON','Tim lideri'],['KAYA','Çöl keşfi'],
+ ['FLINT','Deniz piyadesi'],['ASH','Sızma'],['FROST','Dağcı']
+];
+function mugshot(i){return '<span class="idPhoto" aria-hidden="true" style="--px:'+(i%3*50)+'%;--py:'+Math.floor(i/3)*50+'%"></span>'}
 function profile(get){
  const saved=get('sbm_5');
  if(saved)return JSON.parse(saved);
@@ -33,6 +38,7 @@ function profile(get){
  return old
 }
 try{Object.assign(prefs,profile(key=>localStorage.getItem(key)))}catch{}
+if(!Number.isInteger(prefs.operator)||!personnel[prefs.operator])prefs.operator=2;
 function save(){try{localStorage.setItem('sbm_5',JSON.stringify(prefs))}catch{}}
 const S=makeAudio();
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,state='home',panel='',editing=false;
@@ -49,7 +55,7 @@ function refresh(){
  $('maptitle').textContent=place;$('region').dataset.map=prefs.region;
  $('region').setAttribute('aria-label','Harita seç · '+place);
  $('gear').innerHTML=icon('rifle')+'<span><small>TEÇHİZAT</small><b>'+guns[prefs.gun].name+'</b></span>';
- $('operator').innerHTML=icon('pilot')+'<span><small>OPERATÖR</small><b>'+personnel[prefs.operator][0]+'</b></span>';
+ $('operator').innerHTML=mugshot(prefs.operator)+'<span><small>OPERATÖR</small><b>'+personnel[prefs.operator][0]+'</b></span>';
  $('viewmode').textContent=prefs.third?'TPS':'FPS';
  $('viewmode').setAttribute('aria-label',prefs.third?'Kamera · Omuz üstü (TPS)':'Kamera · Birinci şahıs (FPS)');
  $('viewmode').title=prefs.third?'Omuz üstü • Birinci şahsa geç':'Birinci şahıs • Omuz üstüne geç';
@@ -75,7 +81,7 @@ function settings(back=close){
  })
 }
 function guide(back=close){
- let g=types[prefs.game];dialog('guide','SAHA KILAVUZU','<div class="flow"><h3 class="hot">'+g.name+'</h3><p>'+g.tip+'</p><h3>Yankı · Q</h3><p>Kopyan son dört saniyedeki hareketlerini tekrarlar. Yakındaki rakipler ona yönelir. Tarama, rakipleri sis ve duvarların ardından gösterir.</p><h3>Sis · G</h3><p>Baktığın yöne sis bombası gönder. Bulut altı saniye boyunca görüşü keser. Yankı ile birlikte kullan.</p><h3>Siper aşma</h3><p>Alçak bir sipere doğru ilerlerken zıpla. Uygun bir geçiş varsa karakter siperin üstünden atlar.</p><h3>Kamera · V</h3><p>TPS ile operatörünü omuz üstünden gör. Nişan alınca görüntü silahın hizasına geçer. FPS ile daima birinci şahısta oyna. Kamerayı menüden veya maç sırasında Ayarlar’dan değiştirebilirsin.</p><h3>Kontroller</h3><p>'+(touch?'Çubuğu sonuna dek iterek koş. Boş alanda sürükleyerek bak. Mermi simgesini basılı tutarak ateş et, sürükleyerek nişan al. Haritayı büyütmek için ona dokun. Ayarlar menüsünde düğmeleri taşıyabilirsin.':'WASD hareket, Shift koşu, C kayma, boşluk zıplama. Sol tık ateş, sağ tık nişan, R şarjör, F veya 1–4 silah, M harita, P duraklatma.')+'</p>'+(location.protocol.startsWith('http')?'<a class="glass btn cold" href="Strikebound.zip" download="Strikebound.zip">ÇEVRİMDIŞI KOPYAYI İNDİR</a><p>ZIP dosyasını çıkar ve içindeki Strikebound.html dosyasını tarayıcıyla aç. Kariyerini taşımak için seviye simgesinden yedek kodu al.</p>':'')+'<p class="build">STRIKEBOUND MOBILE · 0.5.0 &nbsp; / &nbsp; BOTLARLA TEK OYUNCULU</p></div>',back)
+ let g=types[prefs.game];dialog('guide','SAHA KILAVUZU','<div class="flow"><h3 class="hot">'+g.name+'</h3><p>'+g.tip+'</p><h3>Yankı · Q</h3><p>Kopyan son dört saniyedeki hareketlerini tekrarlar. Yakındaki rakipler ona yönelir. Tarama, rakipleri sis ve duvarların ardından gösterir.</p><h3>Sis · G</h3><p>Baktığın yöne sis bombası gönder. Bulut altı saniye boyunca görüşü keser. Yankı ile birlikte kullan.</p><h3>Siper aşma</h3><p>Alçak bir sipere doğru ilerlerken zıpla. Uygun bir geçiş varsa karakter siperin üstünden atlar.</p><h3>Kamera · V</h3><p>TPS ile operatörünü omuz üstünden gör. Nişan alınca görüntü silahın hizasına geçer. FPS ile daima birinci şahısta oyna. Kamerayı menüden veya maç sırasında Ayarlar’dan değiştirebilirsin.</p><h3>Kontroller</h3><p>'+(touch?'Çubuğu sonuna dek iterek koş. Boş alanda sürükleyerek bak. Mermi simgesini basılı tutarak ateş et, sürükleyerek nişan al. Haritayı büyütmek için ona dokun. Ayarlar menüsünde düğmeleri taşıyabilirsin.':'WASD hareket, Shift koşu, C kayma, boşluk zıplama. Sol tık ateş, sağ tık nişan, R şarjör, F veya 1–4 silah, M harita, P duraklatma.')+'</p>'+(location.protocol.startsWith('http')?'<a class="glass btn cold" href="Strikebound.zip" download="Strikebound.zip">ÇEVRİMDIŞI KOPYAYI İNDİR</a><p>ZIP dosyasını çıkar ve içindeki Strikebound.html dosyasını tarayıcıyla aç. Kariyerini taşımak için seviye simgesinden yedek kodu al.</p>':'')+'<p class="build">STRIKEBOUND MOBILE · 0.6.0 &nbsp; / &nbsp; BOTLARLA TEK OYUNCULU</p></div>',back)
 }
 const stat=(t,v)=>'<div><b>'+v+'</b>'+t+'</div>';
 function career(){

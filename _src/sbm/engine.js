@@ -33,8 +33,8 @@ function graphics(){
 }
 function init(){
  graphics();
- actors=Array.from({length:11},(_,i)=>makeSoldier(world,i%3));
- friends=Array.from({length:3},()=>makeSoldier(world,4));ghost=makeSoldier(world,3);
+ actors=Array.from({length:11},(_,i)=>makeSoldier(world,i%3,i%9));
+ friends=Array.from({length:3},(_,i)=>makeSoldier(world,4,[3,5,7][i]));ghost=makeSoldier(world,3);
  fx=makeEffects(world);ready=true
 }
 function loadRegion(){
@@ -174,7 +174,7 @@ function updateCamera(dt){
  camera.fov=mix((W/H<1.16?78:62)+p.run*4+p.duck*3,guns[p.gun].zoom*(W/H<1.16?1.27:1),p.aim);
  updateShoulder(dt,roll);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  arms.update(dt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
- vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
+ vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
 }
 function tick(dt){
  if(state!=='play'||dt<=0)return;
