@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 3.0 • Cep Oyun</title>
+<title>Son Çember 4.0 • Cep Oyun</title>
 <meta name="description" content="Liman 09, Kızıl Vadi, Kar Sınırı ve Gece Pazarı’nda 16 savaşçı, daralan bir alan ve tek kazanan. Bu 3D hayatta kalma oyununda son kişi sen ol.">
 <style>
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
@@ -246,6 +246,82 @@ em{font-style:normal;color:var(--gold)}
 @media(max-height:720px){#pad{width:min(29cqw,17cqh);bottom:calc(var(--low) + 13%)}#fire{bottom:calc(var(--low) + 14%);width:min(21cqw,12cqh)}#aim{bottom:calc(var(--low) + 30%)}#swap{bottom:calc(var(--low) + 34%)}}
 @media(max-height:560px){#pad{bottom:calc(var(--low) + 16%)}#fire{bottom:calc(var(--low) + 16%)}#aim{bottom:calc(var(--low) + 34%)}#swap{bottom:calc(var(--low) + 37%)}}
 #hud #notice{top:24%;font-size:clamp(13px,3.9cqw,16px)}
+#onActions{display:grid;grid-template-columns:1.48fr 1fr;gap:8px}
+#onActions button{font-size:clamp(17px,5.6cqw,26px);letter-spacing:.5px;gap:6px}
+#onActions #play{background:linear-gradient(110deg,#1c3744,#0c202d);border:1px solid #91aebe9e;border-radius:4px;color:#fff;font-size:clamp(14px,4cqw,19px);clip-path:none}
+#onActions #play i,#onActions #play:after{display:none}
+#onActions svg,#onLobby .primary svg{stroke-width:2;width:22px}
+#onLobby{z-index:7;background:#020d15bc;display:flex;overflow-y:auto;padding:var(--safe) 4% var(--low);overscroll-behavior:contain;scrollbar-width:none}
+#onLobby,#onLobby *{touch-action:pan-y}
+#onFrame{width:min(100%,395px);margin:auto;background:linear-gradient(128deg,#152d39 0,#07141e 62%);border:1px solid #d4eff035;box-shadow:0 12px 58px #0007;animation:onRise .18s ease-out}
+#onTop{border-top:3px solid var(--gold);position:relative;padding:14px 18px;height:clamp(92px,16cqh,151px);display:flex;justify-content:flex-end;align-items:flex-start;flex-direction:column;background:linear-gradient(20deg,#05121c 5%,#06141e91 60%,#06141e4a),var(--photo) center 45%/cover}
+#onTop div{font-size:14px;color:var(--gold);letter-spacing:2.2px;display:flex;align-items:center;gap:6px}
+#onTop .bars,#onTop .bars:before,#onTop .bars:after{height:13px;width:4px}
+#onTitle{font-size:clamp(29px,9.4cqw,41px);letter-spacing:.6px;line-height:1.1;margin-top:5px;text-shadow:1px 1px 4px #0006;transform:skewX(-5deg)}
+#onClose{position:absolute;right:12px;top:10px;background:#030e17a3}
+#onForm,#onWait,#onScores{padding:clamp(13px,4.6cqw,21px)}
+#onFrame label,#onFrame .onDivider{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:1.45px;color:#bcdae7}
+#onFrame p{font:13px/1.36 Arial,sans-serif;color:#c3d4db;margin:7px 0 0}
+#onFrame input{min-width:0;width:100%;font:17px Arial,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto;background:#061119b2;border:1px solid #a2c5d065;border-radius:4px;padding:0 11px;color:#fff;min-height:45px;outline:none}
+#onFrame input:focus,#onFrame button:focus-visible{border-color:var(--gold);outline:1px solid var(--gold)}
+#onFrame input::placeholder{color:#9bb2be;opacity:1}
+#onNick{margin-top:5px}
+#onFrame .primary{margin-top:17px;font-size:clamp(19px,5.7cqw,24px);height:clamp(50px,7cqh,62px);letter-spacing:1px}
+#onFrame .onHint{margin-top:8px;text-align:center;text-wrap:balance}
+#onFrame .onDivider{margin:18px 0 12px}
+#onFrame .onDivider:before,#onFrame .onDivider:after{content:"";height:1px;flex:1;background:#ccf2ff30}
+#onJoinRow,#onTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#onFrame #onCode{letter-spacing:2px;font:20px Bar,Arial;text-align:center;text-transform:uppercase}
+#onFrame #onCode::placeholder{font-size:16px;letter-spacing:1.5px}
+#onFrame .secondary{font-size:16px;letter-spacing:1px;background:#18323e8c}
+#onFrame #onJoin{color:#ffe4a5;border-color:#ffc85c80}
+#onFrame .secondary svg{width:19px}
+#onCreate{margin:9px 0 2px}
+#onBoard{width:100%;color:var(--gold);font-size:16px;letter-spacing:1.25px;min-height:44px;margin-bottom:-9px}
+#onBoard i{display:flex}#onBoard svg{width:19px}
+#onFrame #onMessage:not(:empty){padding:11px 16px;background:#312719;color:#ffda89;font:14px/1.4 Arial,sans-serif;border-left:3px solid var(--gold);overflow-wrap:anywhere}
+#onFrame .onRow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#onSearch{font-size:clamp(16px,4.3cqw,20px);letter-spacing:.7px;display:flex;align-items:center;gap:9px}
+#onSearch:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ice);animation:onPulse 1.5s ease-in-out infinite}
+#onClock{font-size:31px;letter-spacing:1.3px;color:var(--gold)}
+#onBar{height:5px;background:#fff2;margin:8px 0 17px;overflow:hidden}
+#onBar i{display:block;height:5px;background:var(--gold);transform-origin:left;transition:transform .25s linear}
+#onPrivate{background:#06101791;border:1px solid #a2c5d03d;padding:11px 14px;margin-bottom:15px}
+#onPass{display:block;font-size:clamp(24px,6cqw,30px);letter-spacing:3.6px;color:var(--gold);user-select:text;-webkit-user-select:text}
+#onFrame #onLink{font-size:14px;margin-top:8px}
+#onFrame #onShare{max-width:130px;letter-spacing:.5px}
+#onCounts{font-size:15px;color:#cae3ee;letter-spacing:1px}
+#onRoster,#onLeaders{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#onRoster{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:29cqh;margin:8px 0 13px}
+#onRoster b{background:#233b465e;padding:9px;color:#e5eff2;border-left:2px solid #87b8c9}
+#onRoster b.me{color:#ffdc8e;border-color:var(--gold)}
+#onRoster b,#onLeaders span{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onExit,#onBack{margin-top:16px}
+#onTabs{margin-bottom:12px}
+#onTabs button{min-height:43px;color:#b6cdd8;font-size:16px;letter-spacing:.8px;border-bottom:2px solid #fff2}
+#onTabs [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#ffc65810}
+#onFrame .onScoreRow{display:grid;grid-template-columns:22px minmax(0,1fr) 12% 16% 17%;gap:3px;color:#b0ccd9;text-align:right;padding:8px 2px;font-size:14px}
+#onFrame .onScoreRow :nth-child(-n+2){text-align:left}
+#onLeaders{max-height:42cqh}
+#onLeaders .onScoreRow{border-top:1px solid #fff2;color:#e6f2f7;line-height:24px}
+#onLeaders .onScoreRow:first-child,#onLeaders .onScoreRow span:last-child{color:var(--gold)}
+#onLeaders p{padding:17px 0;text-align:center}
+@keyframes onRise{from{opacity:.6;transform:translateY(7px)}}
+@keyframes onPulse{50%{box-shadow:0 0 0 5px #8eedef24}}
+@media(max-height:680px){
+ #onTop{height:80px;padding:10px 14px}#onTitle{font-size:29px}
+ #onForm,#onWait,#onScores{padding:12px}
+ #onFrame .onDivider{margin:12px 0 8px}
+ #onFrame .primary{margin-top:10px}
+ #onFrame p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#onFrame,#onSearch:before{animation:none}}
+#onActions button,#stats span{white-space:nowrap}
+@media(max-width:375px){#stats{font-size:13px;gap:.95em;letter-spacing:.4px}}
+
+#onlineStatus{position:absolute;right:62px;top:calc(var(--safe) + 6px);background:#06202ce6;border:1px solid #8deed665;padding:5px 7px;border-radius:4px;font-size:13px;letter-spacing:.25px;color:#acffe4}
+@media(max-width:385px){#onlineStatus{font-size:11px;letter-spacing:0;padding:5px 4px}#meters .chip{padding:4px 5px;gap:4px}}
+@media(max-width:339px){#onlineStatus{top:calc(var(--safe) + 40px);left:14px;right:auto}#hud:has(#onlineStatus:not([hidden])) #zone{top:calc(var(--safe) + 68px)}#hud:has(#onlineStatus:not([hidden])) #perspective:not(.control){top:calc(var(--safe) + 98px)}}
 </style>
 </head>
 <body>
@@ -259,7 +335,7 @@ em{font-style:normal;color:var(--gold)}
 <button id="pause" class="square" aria-label="Duraklat" data-icon="pause"></button>
 <button id="perspective" aria-label="Kamerayı değiştir"></button>
 <button id="swap" aria-label="Silah değiştir" hidden data-icon="swap"><span id="spare"></span></button>
-<div id="notice"></div>
+<div hidden id="onlineStatus"></div><div id="notice"></div>
 <div id="pad"><div id="thumb"></div></div>
 <button id="fire" class="round" aria-label="Ateş" data-icon="fire"></button>
 <button id="aim" class="round" aria-label="Nişan" data-icon="aim"></button>
@@ -270,7 +346,7 @@ em{font-style:normal;color:var(--gold)}
 </section>
 <section id="cover">
 <div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ DÜZENİ</button><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">HAYATTA KAL　/　3.0</div></div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">HAYATTA KAL　/　4.0</div></div>
 <div id="dock">
 <div id="stats"><span><i data-icon="person"></i>TEK OYUNCU</span><span><i data-icon="enemy"></i>15 RAKİP</span></div>
 <div id="routes" role="group" aria-label="Haritanı seç">
@@ -292,6 +368,52 @@ em{font-style:normal;color:var(--gold)}
 <footer><button id="cancel">İPTAL</button><button id="reset">SIFIRLA</button><button id="mirror">AYNALA</button><button id="apply">KAYDET</button></footer>
 </div>
 <div id="layoutStatus" role="status"></div>
+<section id="onLobby" role="dialog" aria-modal="true" aria-labelledby="onTitle" hidden>
+ <div id="onFrame">
+  <header id="onTop">
+   <div><i class="bars"></i> SON ÇEMBER</div>
+   <h2 id="onTitle"></h2>
+   <button id="onClose" class="square" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  </header>
+  <div id="onForm">
+   <label for="onNick">OYUNCU ADI</label>
+   <input id="onNick" type="text" placeholder="Takma adın" maxlength="15" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false">
+   <p>Takma adın ve skorların herkese görünür.</p>
+   <button id="onQuick" class="primary"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 .01 0M2 20a6 6 0 0 1 12 0M17 8q4 4 0 8M20 5q7 7 0 14"/></svg>HIZLI MAÇ BUL</button>
+   <p class="onHint">30 saniye içinde eşleş. Boş yerleri botlar doldurur.</p>
+   <div class="onDivider">ÖZEL ODA</div>
+   <div id="onJoinRow">
+    <input aria-label="Oda kodu" id="onCode" maxlength="6" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ODA KODU">
+    <button id="onJoin" class="secondary">KODLA KATIL</button>
+   </div>
+   <button id="onCreate" class="secondary"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>ÖZEL ODA KUR</button>
+   <button id="onBoard"><i data-icon="cup"></i>SIRALAMA</button>
+  </div>
+  <div id="onWait" hidden>
+   <div class="onRow"><b id="onSearch">EŞLEŞME</b><span id="onClock"></span></div>
+   <div id="onBar"><i></i></div>
+   <div id="onPrivate" hidden>
+    <div class="onRow">
+     <div><label>ODA KODU</label><strong id="onPass"></strong></div>
+     <button id="onShare" class="secondary"><svg viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 1-.01 0M18 2a3 3 0 1 1-.01 0M18 16a3 3 0 1 1-.01 0M9 10l6-4M9 14l6 4"/></svg>DAVET ET</button>
+    </div>
+    <input id="onLink" readonly aria-label="Davet bağlantısı" hidden>
+   </div>
+   <div id="onCounts" class="onRow"></div>
+   <div id="onRoster"></div>
+   <p id="onFill"></p>
+   <button class="secondary" id="onExit">ODADAN AYRIL</button>
+  </div>
+  <div id="onScores" hidden>
+   <div id="onTabs"><button id="onWeek">BU HAFTA</button><button id="onAll">TÜM ZAMANLAR</button></div>
+   <div class="onScoreRow"><span>#</span><span>OYUNCU</span><span>MAÇ</span><span>ELEME</span><span>ZAFER</span></div>
+   <div id="onLeaders"></div>
+   <p>Önce zafer, sonra eleme sayısı dikkate alınır. En az iki gerçek oyuncuyla oynanan maçlar sayılır.</p>
+   <button class="secondary" id="onBack">LOBİYE DÖN</button>
+  </div>
+  <div id="onMessage" role="status"></div>
+ </div>
+</section>
 </main>
 <script src="port/motor.js"></script>
 <script>
@@ -2500,6 +2622,197 @@ let spruce=null;const regions=['harbor','canyon','ice','bazaar'],resources=['lim
 let current=Number.isInteger(save.arena)&&regions[save.arena]?save.arena:2,loaded=-1,changing=false,resourceId=0,optic,fp=save.fp!==false
 let rounds=0,landed=0,headshots=0,recordRange=0,spare=null,swapLeft=0,camKick=0,sideKick=0,jolt=0,footPhase=0,hintAt=0
 const sparks=[],hits=[],flashes=[],pending=[]
+// Online transport. Only commands cross the wire. Damage, loot and ranking live on the server.
+const arenaURL='https://cepoyun-son-cember.heartytangerine512.chatgpt.site'
+let net=null
+function profileKey(){
+ if(!/^[A-Za-z0-9_-]{20,72}$/.test(save.cemberId||'')){
+  save.cemberId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+  persist()
+ }
+ return save.cemberId
+}
+async function api(path,body){
+ let controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),path==='tick'?3500:8000)
+ try{
+  let r=await fetch(arenaURL+'/'+path,{method:'POST',body:JSON.stringify(body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,keepalive:path==='leave'})
+  let data=await r.json()
+  if(!r.ok||data.error){let e=new Error(data.error||'Sunucuya ulaşılamıyor.');e.status=r.status;throw e}
+  return data
+ }catch(e){
+  if(e.status)throw e
+  throw Error('Maç sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene.')
+ }finally{clearTimeout(alarm)}
+}
+const sessionData=o=>({room:o.room,token:o.token})
+function stopOnline(leave=false){
+ let o=net;net=null
+ if(!o)return
+ clearTimeout(o.timer)
+ if(leave)api('leave',sessionData(o)).catch(()=>{})
+ $('onlineStatus').hidden=true
+}
+function quitOnline(){stopOnline(true);home()}
+function lostOnline(o){
+ if(o!==net)return
+ stopOnline(true);clearInput();cancelAnimationFrame(raf);sfx.stop();state='over';$('hud').hidden=true
+ panel('Bağlantı kesildi','<p>Bu maça yeniden bağlanılamadı. Yeni bir odaya katılabilir veya tek oyunculu devam edebilirsin.</p>',[['LOBİYE DÖN',openLobby],['ANA MENÜ',home]])
+}
+function onlinePause(){
+ if(!net||!['pause','play'].includes(state))return
+ state='pause';cancelAnimationFrame(raf);clearInput();sfx.stop()
+ panel('Maç sürüyor',row('Kalan',remaining)+row('Eleme',frags)+'<p>Çevrimiçi maç durmaz. Menü açıkken rakiplerin seni görebilir.</p>',[['MAÇA DÖN',resume],['SES　'+(save.mute?'KAPALI':'AÇIK'),()=>{save.mute=!save.mute;sound();onlinePause()}],['NİŞAN DESTEĞİ　'+(save.assist?'AÇIK':'KAPALI'),()=>{save.assist=!save.assist;persist();onlinePause()}],['MAÇTAN AYRIL',()=>panel('Maçtan ayrıl?','<p>Bu maçta elenmiş sayılacaksın.</p>',[['MAÇA DÖN',resume],['AYRIL',quitOnline]])]])
+}
+const nap=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function beginOnline(r){
+ state='connecting';$('cover').hidden=$('hud').hidden=true
+ panel('Maç hazırlanıyor','<p>Harita ve oyuncular eşitleniyor…</p>',[],mapNames[r.map])
+ try{
+  if(current!==r.map||!atlas||$('play').disabled||$('play').onclick!==start)select(r.map)
+  let until=performance.now()+8500
+  while($('play').disabled&&performance.now()<until)await nap(45)
+  if($('play').disabled||$('play').onclick!==start)throw Error('Harita yüklenemedi. Tekrar dene.')
+  await nap(24)
+  if(!scene)init();else changeLevel()
+  let slot=r.slot,[x,z]=slot?map.spawnPoints[slot-1]:[0,60]
+  let a=slot===0?0:slot===1?atan2(-x,z-60):atan2(-x,z)
+  let input={seq:0,x,z,yaw:a,pitch:-.019}
+  let initial=await api('tick',{...sessionData(r),input})
+  if(initial.slot!==slot||!initial.game?.u?.[slot])throw Error('Maç başlatılamadı.')
+  net={...sessionData(r),slot,names:r.nicks,seq:0,trigger:0,action:0,acts:[],history:new Map(),rev:-1,last:performance.now(),ping:0,retry:0,frame:0}
+  start()
+  receiveGame(net,initial,true)
+  if(net){$('onlineStatus').hidden=false;pump(net)}
+ }catch(e){stopOnline(true);throw e}
+}
+function sendAction(kind,index=-1){
+ if(!net||state!=='play'||net.acts.length>=4)return
+ let last=net.acts.at(-1);if(last?.kind===kind)return
+ net.acts.push({kind,index,id:++net.action})
+ if(kind==='heal'||kind==='reload'){ads=false;$('aim').classList.remove('on')}
+ net.next=0;urgent()
+}
+function urgent(){
+ if(!net||net.busy||state!=='play')return
+ clearTimeout(net.timer);net.timer=setTimeout(pump,12,net)
+}
+function netFire(){
+ if(p.cd>0||reload>0||med>0||swapLeft||p.dead||!p.ammo)return
+ p.cd=guns[p.gun].delay;flash=.077;kick()
+ const h=(target&&save.assist)?target:null
+ if(h)tracer(p,h.x,h.duck?.9:1.25,h.z)
+ else{
+  cam.getWorldDirection(dir)
+  let x=cam.position.x,y=cam.position.y,z=cam.position.z
+  let k=wall(x,z,y,x+dir.x*105,z+dir.z*105,y+dir.y*105)
+  if(dir.y<0)k=min(k,-y/(dir.y*105))
+  tracer(p,x+dir.x*105*k,y+dir.y*105*k,z+dir.z*105*k)
+  if(k<1)impact(x+dir.x*105*k,y+dir.y*105*k,z+dir.z*105*k,null,false)
+ }
+}
+function makeInput(o){
+ const active=state==='play',seq=++o.seq
+ let ax=yaw,ay=pitch
+ if(active&&save.assist&&target&&!target.dead){
+  let dx=target.x-p.x,dz=target.z-p.z
+  let a=wrap(atan2(dx,-dz)-yaw),b=atan2((target.duck?.83:1.26)-(crouch?1.14:1.605),hypot(dx,dz))-pitch
+  if(abs(a)<.095&&abs(b)<.11){ax+=a;ay+=b*.8}
+ }
+ const item={seq,x:p.x,z:p.z,yaw:ax,pitch:ay,duck:crouch,ads,fire:active&&(fireDown||keys.has('Space')),trigger:o.trigger,act:o.acts[0]||null}
+ o.history.set(seq,item);if(o.history.size>24)o.history.delete(o.history.keys().next().value)
+ return item
+}
+async function pump(o){
+ if(o!==net||o.busy||!['play','pause'].includes(state))return
+ o.busy=true
+ const started=performance.now()
+ try{
+  let update=await api('tick',{...sessionData(o),input:makeInput(o)})
+  if(o!==net)return
+  o.ping=Math.round(performance.now()-started);o.retry=0;o.last=performance.now()
+  receiveGame(o,update,false)
+ }catch(e){
+  if(o!==net)return
+  if(e.status===410||e.status===403||performance.now()-o.last>10500)return lostOnline(o)
+  o.retry++;display('onlineStatus','YENİDEN BAĞLANIYOR…')
+ }finally{
+  o.busy=false
+  if(o===net&&['play','pause'].includes(state)){
+   let rate=state==='pause'?550:fireDown||keys.has('Space')||o.acts.length?92:p.speed>.15?128:165
+   let after=o.retry?min(1450,240*o.retry):max(10,rate-performance.now()+started)
+   o.timer=setTimeout(pump,after,o)
+  }
+ }
+}
+function receiveGame(o,r,first){
+ if(net!==o||r.rev<=o.rev)return
+ o.rev=r.rev
+ let g=r.game,me=g.u[o.slot]
+ time=g.t;remaining=g.remaining
+ if(first){yaw=me.yaw;pitch=me.pitch;p.yaw=yaw}
+ for(let j=0;j<16;j++){
+  let i=j===0?o.slot:j===o.slot?0:j,u=units[j],v=g.u[i]
+  if(first){
+   u.server=i;u.x=v.x;u.z=v.z;u.yaw=v.yaw;u.fireSeq=v.fireSeq;u.nick=o.names[i]||'';u.recoil=u.hurt=0
+   u.model.root.position.set(v.x,0,v.z);u.model.root.rotation.y=-v.yaw
+  }
+  if(!v.hp&&!u.dead){u.dead=true;u.died=time;u.x=v.x;u.z=v.z}
+  if(!first&&v.hp<u.hp){
+   u.hurt=.26
+   if(j===0){
+    damage=.52
+    const by=g.u[v.hitter]
+    shotFrom=by?atan2(by.x-v.x,v.z-by.z):null
+   }
+  }
+  u.hp=v.hp;u.gun=v.gun;u.netPose=v
+  if(j!==0){
+   u.speed=v.speed;u.duck=v.duck
+   if(v.fireSeq>u.fireSeq&&v.impact)tracer(u,...v.impact)
+   u.fireSeq=v.fireSeq
+  }
+ }
+ const sent=o.history.get(me.seq)
+ if(sent){
+  const dx=me.x-sent.x,dz=me.z-sent.z,e=hypot(dx,dz)
+  if(e>2.5||blocked(p.x,p.z)){p.x=me.x;p.z=me.z}
+  else if(e>.24){let nx=p.x+dx*.48,nz=p.z+dz*.48;if(!blocked(nx,nz)){p.x=nx;p.z=nz}}
+  for(let k of o.history.keys())if(k<=me.seq)o.history.delete(k)
+ }
+ if(!first&&me.reload>0&&reload<=0)sfx.reload()
+ if(!first&&me.hits>landed){
+  lethal=me.frags>frags;hit=.17;sfx.hit(lethal)
+  if(lethal)note('RAKİP ELENDİ   +1',1.2)
+ }
+ if(me.reload||me.med){ads=false;$('aim').classList.remove('on')}
+ reload=me.reload;med=me.med;p.ammo=me.ammo;p.reserve=me.reserve;meds=me.meds;p.armor=me.armor
+ if(spare?.gun!==me.spare?.gun||first){spare=me.spare;refreshSlots()}else spare=me.spare
+ frags=me.frags;rounds=me.shots;landed=me.hits;headshots=me.heads;recordRange=me.range
+ while(o.acts.length&&o.acts[0].id<=me.act){
+  let a=o.acts.shift()
+  if(a.kind==='pick'&&!g.items[a.index]){sfx.pickup();note(lootTypes[items[a.index].type]+' ALINDI',1)}
+ }
+ items.forEach((l,i)=>{l.active=!!g.items[i];if(!l.active)l.o.visible=false})
+ rad=g.rad;next=g.next;shrinking=g.shrinking;phase=g.phase
+ let alive=g.u.slice(0,o.names.length).filter(v=>v.hp>0).length
+ display('onlineStatus','● '+alive+' OYUNCU   •   '+(remaining-alive)+' BOT')
+ if(first)note(mapNames[current]+'  •  '+o.names.length+' oyuncu, '+(16-o.names.length)+' bot',2.7)
+ if(me.rank||g.done){
+  rank=me.rank||remaining+1
+  info=me.killer>=0?(o.names[me.killer]||'BOT')+' TARAFINDAN ELENDİN':'MAÇ TAMAMLANDI'
+  clearInput();if(rank===1)sfx.win();else sfx.lose()
+  if(state==='pause'||document.hidden){result();return}
+  state='finish';endAt=gameClock+.86
+ }
+}
+function remotePose(u,dt){
+ let v=u.netPose
+ if(!v||u.dead)return
+ let k=1-exp(-dt*13)
+ u.x=mix(u.x,v.x,k);u.z=mix(u.z,v.z,k)
+ u.yaw+=wrap(v.yaw-u.yaw)*k
+}
+
 function select(index){
  if(changing)return
  current=index
@@ -2523,7 +2836,7 @@ function select(index){
   function readyImage(){
    if(token!==resourceId||++ready<(b?3:2))return
    atlas=a;sky=s;spruce=b;save.arena=index;persist()
-   $('playText').textContent='MAÇA BAŞLA';$('play').disabled=false;$('play').onclick=start
+   $('playText').textContent='TEK OYUNCU';$('play').disabled=false;$('play').onclick=start
   }
   a.onload=s.onload=readyImage;if(b){b.onload=readyImage;b.onerror=bad;b.src=assets[3]}
   a.src=assets[0];s.src=assets[1]
@@ -2581,6 +2894,7 @@ function refreshSlots(){
  $('swap').hidden=!spare
 }
 function swapGun(){
+ if(net)return sendAction('swap')
  if(!spare||state!=='play'||med||swapLeft)return
  let old={gun:p.gun,ammo:p.ammo,reserve:p.reserve}
  Object.assign(p,spare);spare=old;reload=0;swapLeft=.32;p.cd=.32;ads=false;$('aim').classList.remove('on')
@@ -2601,7 +2915,7 @@ function showPanelStats(){
  panel('İstatistikler',row('Tamamlanan maç',save.games)+row('Zafer',save.wins)+row('Toplam eleme',save.kills)+row('Tek maçta en çok eleme',save.best)+row('En uzak eleme',(save.range||0)+' m')+levels+'<p>İstatistiklerin ve tuş düzenin bu tarayıcıya kaydedilir.</p>',[['GERİ',home]])
 }
 function howTo(back){
- panel('Son kişi ol','<p>15 rakip de birbiriyle çatışır. Mavi çemberin içinde kal. Mini haritadaki kesik çizgi bir sonraki güvenli alanı gösterir.</p><p><strong>Hareket</strong>　Kumandayla ilerle, boş alanda kaydırarak bak. Göz simgesiyle kamerayı değiştir.</p><p><strong>Çatışma</strong>　Ateşe basılı tutup sürükle. Dürbünle yaklaş, çömelerek siper al. Mermi sayısına dokunarak şarjörü değiştir.</p><p><strong>Ekipman</strong>　Kasaya yaklaş ve AL düğmesine dokun. İkinci silahı alınca değiştirme düğmesi çıkar. + ile iyileş.</p><p>Ana menüde veya molada <strong>Tuş Düzeni</strong> ile düğmeleri sürükle, boyut ve opaklığı ayarla. Solak kullanım için Aynala’ya dokun ve kaydet.</p><p>Bilgisayarda WASD ile ilerle, fareyle sürükle. Boşluk ateş, V kamera, Q nişan, E al, X silah, R doldur, C çömel, H iyileşme.</p>',[['ANLADIM',back]])
+ panel('Son kişi ol','<p><strong>Online</strong>　Aynı haritada hızlı maç ara veya özel oda kurup kodu paylaş. Otuz saniye içinde katıl. Boş yerleri botlar doldurur. Online maçta mola veremezsin.</p><p>15 rakip de birbiriyle çatışır. Mavi çemberin içinde kal. Mini haritadaki kesik çizgi bir sonraki güvenli alanı gösterir.</p><p><strong>Hareket</strong>　Kumandayla ilerle, boş alanda kaydırarak bak. Göz simgesiyle kamerayı değiştir.</p><p><strong>Çatışma</strong>　Ateşe basılı tutup sürükle. Dürbünle yaklaş, çömelerek siper al. Mermi sayısına dokunarak şarjörü değiştir.</p><p><strong>Ekipman</strong>　Kasaya yaklaş ve AL düğmesine dokun. İkinci silahı alınca değiştirme düğmesi çıkar. + ile iyileş.</p><p>Ana menüde veya molada <strong>Tuş Düzeni</strong> ile düğmeleri sürükle, boyut ve opaklığı ayarla. Solak kullanım için Aynala’ya dokun ve kaydet.</p><p>Bilgisayarda WASD ile ilerle, fareyle sürükle. Boşluk ateş, V kamera, Q nişan, E al, X silah, R doldur, C çömel, H iyileşme.</p>',[['ANLADIM',back]])
 }
 // Muzzle climb, impacts and transient aim feedback
 function kick(){
@@ -2943,6 +3257,7 @@ const row=(a,b)=>'<div class="row">'+a+'<em>'+b+'</em></div>'
 $('profile').onclick=showPanelStats
 function clearInput(){keys.clear();tap=false;fireDown=false;stickX=stickY=0;lookId=fireId=stickId=null;$('thumb').style.transform='none'}
 function pause(){
+ if(net)return onlinePause()
  if(state!=='play'&&state!=='pause')return
  state='pause';cancelAnimationFrame(raf);clearInput();sfx.stop()
  panel('Mola',row('Kalan',remaining)+row('Eleme',frags),[['DEVAM ET',resume],['TUŞ DÜZENİ',edit],['SES　'+(save.mute?'KAPALI':'AÇIK'),()=>{save.mute=!save.mute;sound();pause()}],['NİŞAN DESTEĞİ　'+(save.assist?'AÇIK':'KAPALI'),()=>{save.assist=!save.assist;persist();pause()}],['NASIL OYNANIR?',()=>guide(pause)],['MAÇTAN AYRIL',()=>panel('Maçtan ayrıl?','<p>Bu maç istatistiklerine eklenmeyecek.</p>',[['MAÇA DÖN',resume],['AYRIL',home]])]])
@@ -2950,11 +3265,12 @@ function pause(){
 $('pause').onclick=pause
 function resume(){clearInput();$('overlay').hidden=$('cover').hidden=true;$('hud').hidden=false;layout();state='play';sfx.unlock();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
 function result(){
+ const onlineGame=!!net;stopOnline()
  state='over';clearInput();$('hud').hidden=true
  save.games++;save.kills+=frags;save.best=max(save.best,frags);save.range=max(save.range||0,recordRange);save.results=Array.from({length:4},(_,i)=>save.results?.[i]||0)
  if(rank===1){save.wins++;save.results[current]++}persist()
  let duration=floor(time/60)+':'+String(floor(time%60)).padStart(2,'0')
- panel(rank===1?'Son kişi sensin!':'#'+rank+' <em>/ 16</em>',row('Eleme',frags)+row('Hayatta kalma',duration)+row('İsabet',Math.round(100*landed/max(1,rounds))+'%')+row('Kafa vuruşu',headshots)+row('En uzak eleme',recordRange+' m'),[['YENİ MAÇ',start],['ANA MENÜ',home]],rank===1?'ZAFER　/　'+mapNames[current]:info)
+ panel(rank===1?'Son kişi sensin!':'#'+rank+' <em>/ 16</em>',row('Eleme',frags)+row('Hayatta kalma',duration)+row('İsabet',Math.round(100*landed/max(1,rounds))+'%')+row('Kafa vuruşu',headshots)+row('En uzak eleme',recordRange+' m'),[[onlineGame?'ONLİNE LOBİ':'YENİ MAÇ',onlineGame?openLobby:start],['ANA MENÜ',home]],rank===1?'ZAFER　/　'+mapNames[current]:info)
 }
 function note(text,duration=1.6){$('notice').textContent=text;msgUntil=time+duration}
 function init(){
@@ -3005,7 +3321,7 @@ function start(){
   }))
   return
  }
- $('play').disabled=false;$('playText').textContent='MAÇA BAŞLA'
+ $('play').disabled=false;$('playText').textContent='TEK OYUNCU'
  recovery=stance=sway=rounds=landed=headshots=recordRange=camKick=sideKick=footPhase=swapLeft=jolt=0
  hits.length=sparks.length=0;spare=null;refreshSlots();setView();placePod()
  let sp=map.spawnPoints
@@ -3263,13 +3579,14 @@ function findTarget(){
   if(u===p||u.dead)continue
   let d=distance(p,u)
   if(d>86)continue
-  let v=project.set(u.x,1.19,u.z).project(cam)
+  let v=project.set(u.x,net&&u.duck?.86:1.19,u.z).project(cam)
   if(v.z>1||v.z<0)continue
   let off=hypot(v.x*W/H,v.y),gate=(save.assist?.078:.006)+min(.25,.72/d)
   if(off<gate&&off<best&&clear(p,u)&&wall(cam.position.x,cam.position.z,cam.position.y,u.x,u.z,1.19)>=1){best=off;target=u}
  }
 }
 function shoot(){
+ if(net)return netFire()
  if(p.cd>0||reload>0||med>0||swapLeft||p.dead)return
  if(!p.ammo){if(!p.reserve&&spare?.ammo)swapGun();else loadGun();return}
  let gun=guns[p.gun];p.ammo--;p.cd=gun.delay;flash=.077;kick()
@@ -3297,17 +3614,20 @@ function shoot(){
  if(!p.ammo&&p.reserve>0)loadGun()
 }
 function loadGun(){
+ if(net)return sendAction('reload')
  if(!p||state!=='play'||reload||med||p.ammo===guns[p.gun].cap)return
  if(!p.reserve){note('Mühimmat kasası bul');return}
  reload=guns[p.gun].load;ads=false;$('aim').classList.remove('on');sfx.reload()
 }
 function heal(){
+ if(net){if(!meds||p.hp===100)return note(!meds?'İlk yardım çantası bul':'Canın dolu');return sendAction('heal')}
  if(state!=='play'||med||reload)return
  if(!meds||p.hp===100){note(!meds?'İlk yardım çantası bul':'Canın dolu');return}
  med=2.2;ads=false;$('aim').classList.remove('on')
 }
 function collect(){
  if(!near||state!=='play'||med||swapLeft)return
+ if(net)return sendAction('pick',items.indexOf(near))
  if(near===pod)return claim()
  let n=near.type
  if(n===0){if(p.armor===100){note('Zırhın dolu');return}p.armor=100}
@@ -3329,6 +3649,7 @@ function ring(dt){
  let out=hypot(p.x,p.z)>rad
  display('timer',(out?'ALAN DIŞI':shrinking?'DARALIYOR':'ÇEMBER')+'  '+max(0,ceil(t-time))+' sn')
  $('zone').style.color=out?'#ff866f':'#88ecee'
+ if(net)return
  for(let u of units)if(!u.dead&&(hypot(u.x,u.z)>rad||time>165))hurt(u,dt*(time>153?24:3+i*.65),null)
 }
 function tick(dt){
@@ -3336,8 +3657,8 @@ function tick(dt){
  stance+=((crouch?1:0)-stance)*(1-exp(-dt*15));sway+=(clamp(stickX+keys.has('KeyD')-keys.has('KeyA'),-1,1)-sway)*(1-exp(-dt*9));camKick*=exp(-dt*13);sideKick*=exp(-dt*15);jolt*=exp(-dt*5)
  if(state!=='play')return
  for(let u of units){u.cd=max(0,u.cd-dt);u.hurt=max(0,u.hurt-dt);u.recoil*=exp(-dt*17)}
- if(reload>0&&(reload=max(0,reload-dt))===0){let n=min(guns[p.gun].cap-p.ammo,p.reserve);p.reserve-=n;p.ammo+=n}
- if(med>0&&(med=max(0,med-dt))===0){p.hp=min(100,p.hp+65);meds--;sfx.pickup()}
+ if(!net&&reload>0&&(reload=max(0,reload-dt))===0){let n=min(guns[p.gun].cap-p.ammo,p.reserve);p.reserve-=n;p.ammo+=n}
+ if(!net&&med>0&&(med=max(0,med-dt))===0){p.hp=min(100,p.hp+65);meds--;sfx.pickup()}
  let x=stickX+keys.has('KeyD')-keys.has('KeyA'),z=stickY+keys.has('KeyS')-keys.has('KeyW')
  yaw+=(keys.has('ArrowRight')-keys.has('ArrowLeft'))*dt*2.19
  let s=dt*(med?1.3:crouch?2.3:ads?2.8:6.1)/max(1,hypot(x,z))
@@ -3347,16 +3668,17 @@ function tick(dt){
  camera();findTarget()
  if((fireDown||keys.has('Space'))&&target&&save.assist){
   let u=target,a=cam.position,dx=u.x-a.x,dz=u.z-a.z,k=1-exp(-dt*6)
-  let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2(1.28-a.y,hypot(dx,dz))-pitch
+  let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2((net&&u.duck?.87:1.28)-a.y,hypot(dx,dz))-pitch
   if(abs(yAdjust)>.004)yaw+=yAdjust*k
   if(abs(pAdjust)>.009)pitch+=pAdjust*k
   camera()
  }
  p.yaw=yaw
+ if(net&&tap){net.trigger++;urgent()}
  if(fireDown||tap||keys.has('Space'))shoot()
  tap=false
  for(let u of units)if(u!==p&&!u.dead&&state==='play'){
-  bot(u,dt)
+  if(net)remotePose(u,dt);else bot(u,dt)
   if(u.speed>1.6&&time>(u.nextStep||0)){
    u.nextStep=time+1.34/u.speed
    let d=distance(p,u)
@@ -3368,7 +3690,7 @@ function tick(dt){
   let d=distance(l,p);l.o.visible=l.active&&d<27&&((l.x-p.x)*sin(yaw)-(l.z-p.z)*cos(yaw)>-4)
   if(l.active&&d<2.65&&(!near||d<distance(near,p))&&wall(p.x,p.z,1,l.x,l.z,.25)>=1)near=l
  }
- updatePod()
+ if(!net)updatePod()
  if(near)display('pick',near===pod?'İKMALİ AL':'AL　•　'+lootTypes[near.type])
  $('pick').hidden=!near
  if(time>=msgUntil&&$('notice').textContent)$('notice').textContent=''
@@ -3501,6 +3823,7 @@ function overlay(dt){
  let b=point(u.x,2.08,u.z)
  if(b){
   let [x,y]=b
+  if(net&&u.nick)tag(u.nick,x,y-15,'#ffe299',14)
   line(x-4,y-3,x,y,'#ff5239',2.8);line(x+4,y-3,x,y,'#ff5239',2.8)
   if(u.hp<100){line(x-14,y-8,x+14,y-8,'#210802',4);line(x-14,y-8,x-14+.28*u.hp,y-8,'#ff7252',2)}
  }
@@ -3565,7 +3888,7 @@ function draw(dt){
   if(!model.root.visible)continue
   model.root.position.set(u.x,0,u.z);model.root.rotation.y=-u.yaw
   if(!hero)model.setLOD(d>(soft?17:quality<.85?20:30))
-  model.update(dt,u.speed,hero?pitch:0,u.recoil,u.gun,u.dead,hero&&crouch,hero?!!reload:time<(u.brain?.reload||0),u.hurt)
+  model.update(dt,u.speed,hero?pitch:net?u.netPose?.pitch||0:0,u.recoil,u.gun,u.dead,hero?crouch:!!net&&!!u.duck,hero?!!reload:net?!!u.netPose?.reload:time<(u.brain?.reload||0),u.hurt)
  }
  let a=H*.69*61/cam.fov,w=a*sky.width/sky.height
  $('stage').style.backgroundSize=w+'px '+a+'px'
@@ -3626,7 +3949,173 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('blur',()=>{if(state==='play')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()})
+window.addEventListener('pagehide',e=>{if(!e.persisted&&net)stopOnline(true)})
 window.addEventListener('contextmenu',e=>e.preventDefault())
+// The countdown is cosmetic. Only an active room response can start a match.
+const showNetworkLobby=(()=>{
+ const box=$('onLobby'),nick=$('onNick'),code=$('onCode'),solo=$('play')
+ const rail=document.createElement('div'),online=document.createElement('button')
+ rail.id='onActions';online.id='onlineStart';online.className='primary'
+ online.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9a14 14 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M11 18a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></svg>ONLİNE OYNA'
+ solo.before(rail);rail.append(online,solo)
+ $('stats').innerHTML='<span>'+icon('person')+'16 KİŞİLİK MAÇ</span><span>'+icon('enemy')+'SON KALAN KAZANIR</span>'
+ const msg=(s='')=>{display('onMessage',s);if(s)$('onMessage').scrollIntoView({block:'nearest'})}
+ const valid=/^[A-HJ-NP-Z2-9]{6}$/
+ let run=0,poll,clock,room,endAt,locked=false,roster='',fail=0
+ function page(id,m=current){
+  for(let name of ['onForm','onWait','onScores'])$(name).hidden=name!==id
+  display('onTitle',id==='onScores'?'SIRALAMA':mapNames[m])
+  $('onTop').style.setProperty('--photo',$('map'+m).style.backgroundImage)
+  $('onClose').setAttribute('aria-label',id==='onWait'?'Odadan ayrıl':'Kapat')
+  box.scrollTop=0;msg()
+ }
+ function busy(flag){
+  locked=flag
+  for(let id of ['onNick','onCode','onQuick','onJoin','onCreate','onBoard'])$(id).disabled=flag
+ }
+ function stop(){
+  run++;clearInterval(clock);clearTimeout(poll);room=null;roster='';fail=0;busy(false)
+ }
+ function open(invite=''){
+  stop();home();state='lobby'
+  $('cover').inert=true;box.hidden=false;page('onForm')
+  nick.value=save.nick||nick.value||'Kartal'+(1000+floor(random()*9000))
+  code.value=valid.test(invite)?invite:''
+  if(code.value)msg('Davet kodun hazır. Adını kontrol edip Kodla Katıl’a dokun.')
+ }
+ function hide(){
+  stop();box.hidden=true;$('cover').inert=false;state='menu'
+ }
+ function credentials(s){return {room:s.room,token:s.token}}
+ function drop(s){if(s?.token)api('leave',credentials(s)).catch(()=>{})}
+ function close(){
+  drop(room);hide();home()
+ }
+ function renderClock(){
+  const ms=clamp(endAt-performance.now(),0,30000)
+  display('onClock','00:'+String(ceil(ms/1000)).padStart(2,'0'))
+  $('onBar').firstElementChild.style.transform='scaleX('+ms/30000+')'
+  display('onSearch',!ms?'MAÇ HAZIRLANIYOR':room?.code?'ÖZEL ODA':'OYUNCULAR BEKLENİYOR')
+ }
+ function addText(el,tag,text,style=''){
+  let entry=document.createElement(tag);entry.textContent=text;entry.className=style;el.append(entry);return entry
+ }
+ function renderTeam(s){
+  const n=s.nicks.length
+  const stamp=JSON.stringify([s.nicks,s.slot])
+  if(stamp===roster)return
+  roster=stamp
+  const list=$('onRoster'),counts=$('onCounts')
+  list.replaceChildren();counts.replaceChildren()
+  addText(counts,'span',n+' OYUNCU');addText(counts,'span',(16-n)+' BOT')
+  s.nicks.forEach((name,i)=>addText(list,'b',(s.slot===i?'Sen • ':'')+name,s.slot===i?'me':''))
+  display('onFill',n===1?'Başka oyuncu katılmazsa 15 botla oynarsın. Bu maç sıralamaya girmez.':n<16?'Maç başladığında boş yerleri botlar doldurur.':'Oda doldu. Herkes hazır.')
+ }
+ async function check(s,id){
+  if(id!==run)return
+  if(!s||s.status==='closed'||!Array.isArray(s.nicks)||!mapNames[s.map]){
+   stop();sfx.stop();page('onForm');msg('Oda kapandı. Yeniden maç arayabilirsin.');return
+  }
+  if(s.status==='active'){
+   hide();const next=run
+   try{await beginOnline(s)}
+   catch(e){if(next===run){drop(s);open();msg(e.message||'Maç açılamadı. Tekrar dene.')}}
+   return
+  }
+  if(!room){
+   page('onWait',s.map)
+   $('onPrivate').hidden=!s.code
+   display('onPass',s.code||'')
+   $('onLink').hidden=true
+   clock=setInterval(renderClock,225)
+  }
+  if(fail)msg()
+  fail=0;room=s;endAt=performance.now()+s.wait;renderClock();renderTeam(s)
+  poll=setTimeout(()=>refresh(id),clamp(s.wait+45,280,1650+random()*400))
+ }
+ async function refresh(id){
+  if(id!==run||!room)return
+  try{
+   const s=await api('lobby',credentials(room))
+   if(id===run)check({...room,...s},id)
+  }catch(e){
+   if(id!==run)return
+   if(++fail>=3){drop(room);stop();sfx.stop();page('onForm');msg(e.message||'Bağlantı kesildi. Tekrar dene.');return}
+   msg('Bağlantı yenileniyor…');poll=setTimeout(()=>refresh(id),1000)
+  }
+ }
+ async function join(mode){
+  if(locked||room)return
+  let name=nick.value.trim().normalize('NFC').replace(/ +/g,' ')
+  if(!/^[A-Za-zÇçĞğİıÖöŞşÜü0-9 _-]{2,15}$/.test(name)||!/[A-Za-zÇçĞğİıÖöŞşÜü0-9]/.test(name)){
+   nick.focus();msg('Adın 2–15 karakter olmalı. Harf, sayı, boşluk, kısa çizgi veya alt çizgi kullan.');return
+  }
+  let pass=mode==='code'?code.value.toUpperCase().trim():''
+  if(mode==='code'&&!valid.test(pass)){code.focus();msg('Davetindeki 6 karakterli oda kodunu gir.');return}
+  const id=++run
+  nick.value=name;nick.blur();code.blur()
+  save.nick=name;persist();sfx.unlock();busy(true);msg('Lobiye bağlanılıyor…')
+  try{
+   let s=await api('join',{profile:profileKey(),nick:name,map:current,mode,code:pass})
+   if(run!==id){drop(s);return}
+   await check(s,id)
+  }catch(e){if(id===run){stop();sfx.stop();page('onForm');msg(e.message||'Lobiye ulaşılamadı. Tekrar dene.')}}
+ }
+ async function share(){
+  if(!room?.code)return
+  const link=new URL(location.href),id=run
+  link.hash='oda='+room.code
+  const text='Son Çember • '+mapNames[room.map]+'\nOda kodu '+room.code
+  if(navigator.share)try{await navigator.share({title:'Son Çember',text,url:link.href});return}
+  catch(e){if(e.name==='AbortError'||id!==run)return}
+  try{await navigator.clipboard.writeText(text+'\n'+link.href);if(id===run)msg('Davet bağlantısı kopyalandı.')}
+  catch{if(id===run){
+   const input=$('onLink');input.value=link.href;input.hidden=false;input.focus();input.select()
+   msg('Bağlantıyı kopyalayıp arkadaşlarınla paylaş.')
+  }}
+ }
+ async function board(period){
+  const id=++run,list=$('onLeaders')
+  page('onScores');list.replaceChildren();addText(list,'p','Sıralama yükleniyor…')
+  $('onWeek').setAttribute('aria-pressed',String(period==='week'))
+  $('onAll').setAttribute('aria-pressed',String(period==='all'))
+  try{
+   const result=await api('scores',{period})
+   if(id!==run)return
+   list.replaceChildren();list.scrollTop=0
+   if(!result.list.length)addText(list,'p','Henüz sıralamaya giren oyuncu yok.')
+   result.list.forEach((score,i)=>{
+    const line=addText(list,'div','','onScoreRow')
+    for(let item of [i+1,score.nick,score.games,score.kills,score.wins])addText(line,'span',item)
+   })
+  }catch(e){if(id===run){list.replaceChildren();addText(list,'p',e.message||'Sıralama yüklenemedi. Tekrar dene.')}}
+ }
+ online.onclick=()=>{if(state==='menu'&&!changing)open()}
+ $('onQuick').onclick=()=>join('quick')
+ $('onCreate').onclick=()=>join('create')
+ $('onJoin').onclick=()=>join('code')
+ $('onExit').onclick=$('onClose').onclick=close
+ $('onShare').onclick=share
+ $('onBoard').onclick=$('onWeek').onclick=()=>board('week')
+ $('onAll').onclick=()=>board('all')
+ $('onBack').onclick=()=>{run++;page('onForm')}
+ nick.onkeydown=e=>{if(e.key==='Enter')nick.blur()}
+ code.onkeydown=e=>{if(e.key==='Enter')join('code')}
+ code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z0-9]/g,'')}
+ window.addEventListener('keydown',e=>{if(!box.hidden&&e.key==='Escape'){$('onScores').hidden?close():$('onBack').click()}})
+ function invited(){
+  let pass=new URLSearchParams(location.hash.slice(1)).get('oda')?.toUpperCase()
+  if(pass&&valid.test(pass)&&state==='menu'){
+   open(pass)
+   try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+  }
+ }
+ window.addEventListener('hashchange',invited)
+ invited()
+ return open
+})()
+function openLobby(){showNetworkLobby()}
+
 })()
 
 
