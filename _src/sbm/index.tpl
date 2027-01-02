@@ -90,7 +90,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 </style></head><body>
 <img id="faces" alt="" decoding="async" src="dossier.jpg?v=060" hidden><img id="weave" alt="" decoding="async" fetchpriority="low" src="weave.jpg?v=060" hidden>
 <canvas id="view"></canvas>
-<section class="fill" id="home"><img alt="" id="cover" src="cover.jpg?v=050" fetchpriority="high"><div id="embers"></div>
+<section class="fill" id="home" data-watch1="watch-1.mp3?v=092" data-watch2="watch-2.mp3?v=092"><img alt="" id="cover" src="cover.jpg?v=050" fetchpriority="high"><div id="embers"></div>
 <header><button id="rank" aria-label="Kariyer"><svg viewBox="0 0 50 54"><path d="M25 2L47 14V39L25 52L3 39V14Z" fill="#091c24" stroke="#edc083" stroke-width="2"/><path d="M10 22L25 13L40 22V29L25 20L10 29ZM10 33L25 24L40 33V39L25 31L10 39Z" fill="#edc083"/></svg><span><strong id="lvl"></strong><i><b id="xp"></b></i><small id="points"></small></span></button>
 <button id="joinRoom" class="glass" aria-label="Çevrim içi"><span data-i="team"></span>ÇEVRİM İÇİ</button><button class="square push" id="light" aria-label="Aydınlatma"></button><button class="square" id="help" aria-label="Kılavuz" data-i="help"></button><button class="square" id="sound" aria-label="Ses"></button><button class="square" id="full" aria-label="Tam ekran" data-i="full"></button><button class="square" id="settings" aria-label="Ayarlar" data-i="settings"></button></header>
 <div id="logo"><svg viewBox="0 0 719 163" role="img" aria-label="STRIKEBOUND MOBILE"><defs>
@@ -120,4 +120,4 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=091"></script><!--LICENSES--></body></html>
+<script src="play.js?v=092"></script><!--LICENSES--></body></html>

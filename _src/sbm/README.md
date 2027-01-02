@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.1
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.2
 
 ## Çevrim içi takım maçı
 
@@ -15,6 +15,12 @@ Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur
 Kişisel skor, kariyer TP’sinden ve takım skorundan ayrıdır. Her eleme 100, asist 50, kafadan eleme ek 25, verdiğin her 10 hasar 1, kontrol ettiğin her tam saniye 2, her veri 150 puan kazandırır. Hasar rakibin kalan canıyla sınırlıdır. Bir pompalı atışı birden fazla saçma isabet etse de tek isabet sayılır. Çevrim içi maçta elemeden önceki son beş saniye içinde aynı rakibe hasar veren takım arkadaşları asist alır.
 
 Odadaki tüm oyuncular skora göre sıralanır. Eşitlikte sırasıyla çok eleme, çok hasar, az ölüm ve katılım sırası kullanılır. Kendi satırın **SEN** etiketiyle gösterilir. Ayrılanların maç içindeki skorları tabloda kalır.
+
+## Menü müziği
+
+Ana menüde ilk dokunuştan sonra **İlk Işık** ve **Gece Nöbeti** sırayla çalar. Bu oyun için Sound ile üretilen iki özgün enstrümantal kayıt 48’er saniyedir. Ses düzeyleri dengelenmiştir. Parçalar 2,4 saniyede birbirine geçer. **Ayarlar → Menü müziği** ile başlangıçtaki %30 düzeyini değiştir. Sıfıra çektiğinde yalnızca müzik kapanır. **Sonraki** düğmesi diğer parçaya geçer. Seçilen ses düzeyi bu tarayıcıda saklanır.
+
+Maç yüklenirken, oyun duraklatıldığında, sonuç ekranında ve sayfa arka plandayken menü müziği çalmaz. Ana menüye dönünce kaldığın yerden devam eder. Doğrudan maça başlarsan müzik indirilmez. Çevrimdışı ZIP iki parçayı da içerir.
 
 ## Jiroskop
 
@@ -64,6 +70,7 @@ npm test
 Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde oluşur. GitHub Pages için dist içeriğini deponun kökündeki sbm dizinine kopyala. Eski yanki ve veyra bağlantıları bu dizine yönlendirir. Sürüm parametreleri index.tpl, theme.css, build.cjs ve test.cjs içinde eşleşmeli.
 
 - arena.js sekiz ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
+- music.js, watch-1.mp3 ve watch-2.mp3 ile menü müziğini yönetir.
 - footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
 - room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.

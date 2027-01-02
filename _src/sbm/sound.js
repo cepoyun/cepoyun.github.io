@@ -199,6 +199,12 @@ function makeAudio(){
   }
   beds()
  }
+ let menuPlayer;
+ function menu(active,next=false,hidden=false){
+  if(!ctx||!ctx.decodeAudioData)return;
+  if(!menuPlayer)menuPlayer=makeMenuMusic(ctx,master);
+  menuPlayer(active&&on?clip(prefs.musicVolume/100):0,next,hidden)
+ }
  let current=0;
  function shot(id=0,volume=1,pan=0){
   if(!ctx||!on)return;
@@ -260,5 +266,5 @@ function makeAudio(){
  }
  function pass(pan){if(ctx&&on)play(cueBuffer('pass'),.38,pan||white(),1+white()*.08,true)}
  function impact(region,d){if(ctx&&on)play(cueBuffer(region===4||region===2||region===7?'tin':'rock'),.35/(1+d*.09),white()*.15,1+white()*.14,true)}
- return {unlock,enable,ambient,shot,step,cue,helicopter,pass,impact}
+ return {unlock,enable,menu,ambient,shot,step,cue,helicopter,pass,impact}
 }

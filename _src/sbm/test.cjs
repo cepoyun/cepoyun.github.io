@@ -54,11 +54,18 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=091">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=092">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
- const expected=web.replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=091"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+ for(const track of ['watch-1.mp3','watch-2.mp3']){
+  const mp3=binary(track);
+  assert.ok(mp3.length>100000&&binary('dist/'+track).equals(mp3));
+  assert.ok(web.includes(track+'?v=092'));
+  assert.ok(embedded.includes('data:audio/mpeg;base64,'+mp3.toString('base64')));
+ }
+ assert.doesNotMatch(embedded,/watch-[12]\.mp3/);
+ const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=092"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -187,7 +194,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
- if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'gyro','room','report','online');
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','room','report','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);

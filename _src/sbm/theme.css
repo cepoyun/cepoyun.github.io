@@ -226,3 +226,9 @@
 @media(orientation:portrait),(max-width:535px){#joinRoom{position:absolute;left:0;top:calc(100% + .92rem);margin:0}}
 #gyroStatus{font-size:1.12rem;color:var(--cold);margin:0 .65rem}
 #gyroCal{min-height:3.5rem}
+
+.menuTrack{border-left:2px solid var(--cold);background:linear-gradient(105deg,#14323e,#081a24)}
+.menuTrack small{color:var(--cold);font:700 .98rem BC;letter-spacing:.11em}
+.menuTrack h3{margin-top:.22rem}
+#musicNext{min-height:3.35rem;gap:.68em}
+#musicNext svg{width:1.16em;height:1.16em;color:var(--hot)}

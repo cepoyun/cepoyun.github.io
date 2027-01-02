@@ -67,21 +67,21 @@ function newGame(){
 }
 function begin(){
  if(state==='load'||state==='play')return;
- unlock();close();state='load';show('loading',true);show('result',false);$('loadtext').textContent=maps[prefs.region]+'   /   '+(match?'ÇEVRİM İÇİ':types[prefs.game].name);
+ state='load';unlock();close();show('loading',true);show('result',false);$('loadtext').textContent=maps[prefs.region]+'   /   '+(match?'ÇEVRİM İÇİ':types[prefs.game].name);
  if(touch&&!document.fullscreenElement&&document.fullscreenEnabled)full();
  if(!touch){show('play',true);lockPointer()}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
  try{
  if(!ready)init();resize(true);newGame();show('home',false);show('loading',false);state='play';gyroStart();if(m.online)onlineReady();if(state!=="play")return;S.ambient(true);frameId=requestAnimationFrame(frame)
  }catch(e){
- console.error(e.stack||e);gyroStop();onlineLeave();state='home';show('loading',false);show('play',false);show('home',true);document.exitPointerLock?.();
+ console.error(e.stack||e);gyroStop();onlineLeave();state='home';syncMusic();show('loading',false);show('play',false);show('home',true);document.exitPointerLock?.();
  dialog('error','3B SAHNE AÇILAMADI','<p>Bu sayfayı WebGL destekli güncel bir tarayıcıda aç. Telefonunda uygulama içi görünüm kullanıyorsan bağlantıyı Chrome ile açmayı dene.</p>')
  }
  }))
 }
 function pause(){if(state!=='play')return;state='pause';gyroStop();cancelAnimationFrame(frameId);resetInput();S.ambient(false);document.exitPointerLock?.();pauseMenu()}
 function resume(){if(state!=='pause')return;close();resetInput();state='play';gyroStart();lastFrame=0;unlock();S.ambient(true);if(!touch)lockPointer();frameId=requestAnimationFrame(frame)}
-function home(){state='home';gyroStop();onlineLeave();cancelAnimationFrame(frameId);S.ambient(false);resetInput();close();document.exitPointerLock?.();show('play',false);show('home',true);show('result',false);refresh()}
+function home(){state='home';gyroStop();onlineLeave();cancelAnimationFrame(frameId);S.ambient(false);resetInput();close();document.exitPointerLock?.();show('play',false);show('home',true);show('result',false);refresh();syncMusic()}
 function finish(win,reason){
  if(state!=='play')return;
  state='result';gyroStop();resetInput();document.exitPointerLock?.();S.ambient(false);S.cue(win?'win':'lose');show('play',false);results(win,reason)
