@@ -51,7 +51,7 @@ function loadRegion(){
 }
 function playerAt(pt){
  return {...pt,hp:100,y:0,vy:0,vx:0,vz:0,ground:true,yaw:.012,pitch:-.014,speed:0,gun:prefs.gun,
- ammo:guns.map(g=>g.cap),reserve:guns.map(g=>g.cap*4),aim:0,run:0,kick:0,sx:0,sy:0,lift:0,recoilSide:0,bob:0,step:0,slide:0,duck:0,slideReady:0,
+ ammo:guns.map(g=>g.cap),reserve:guns.map(g=>g.cap*4),aim:0,run:0,kick:0,sx:0,sy:0,lift:0,recoilSide:0,bob:0,gait:.23,stepAt:-2,impact:0,weight:0,sprint:0,blocked:0,slide:0,duck:0,slideReady:0,
  lastHurt:-99,lastShot:-99,shootIn:0,reload:0,swap:0,cool:0,fog:0,hurt:0,hit:0,kill:0,head:0,eye:1.62,air:0,vault:null,vaultWeight:0,lean:0,shock:0,ally:true,shield:0}
 }
 function newGame(){
@@ -86,28 +86,72 @@ function finish(win,reason){
 }
 function message(s,duration=2){m.msg=s;m.msgTill=m.time+duration}
 function notice(s,duration=1.2){m.notice=s;m.noticeTill=m.time+duration}
+// Only a ground contact advances the sound. A landing replaces the
+// adjacent heel strike, so vaults and short jumps never double-trigger.
+function land(hardness){
+ p.impact=clamp(hardness);
+ p.air=-.059*p.impact;
+ p.stepAt=m.time;
+ p.gait=p.gait<.5?.5:0;
+ S.step(p.speed,true,p.impact,p.gait===0?-1:1)
+}
+function groundCycle(dt,distance,lateral){
+ const grounded=p.ground&&p.slide<=0&&p.duck<.38;
+ p.weight=smooth(p.weight,grounded?clamp(p.speed/2.35):0,17,dt);
+ if(grounded&&distance>.00001&&p.speed>.08){
+  const sideRatio=Math.abs(lateral)/p.speed;
+  const next=p.gait+distance/strideMeters(p.speed,sideRatio);
+  if(Math.floor(2*next)!==Math.floor(2*p.gait)&&p.speed>.35&&m.time-p.stepAt>.145){
+   p.stepAt=m.time;S.step(p.speed,false,0,next>=1?-1:1)
+  }
+  p.gait=next%1
+ }
+ p.bob=p.gait*tau
+}
 function movement(dt){
  if(p.vault){vaultTick(dt);return}
  let ix=stick.x+(held.KeyD?1:0)-(held.KeyA?1:0),iy=-stick.y+(held.KeyW?1:0)-(held.KeyS?1:0);
- let len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len}
- const run=iy>.73&&(stick.y<-.8||held.ShiftLeft||held.ShiftRight)&&!ads&&!firing&&m.time-p.lastShot>.24&&!p.reload;
- const speed=run?6.75:mix(4.45,2.52,p.aim);
- let vx=(Math.cos(p.yaw)*ix+Math.sin(p.yaw)*iy)*speed,vz=(Math.sin(p.yaw)*ix-Math.cos(p.yaw)*iy)*speed;
+ const busy=ads||firing||tapFire||m.time-p.lastShot<.25||p.reload>0||p.swap>0||p.slide>0;
+ if(sprintLock&&(busy||iy<-.17||held.KeyX||m.largeMap))setSprintLock(false);
+ if(sprintLock)iy=1;
+ const len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len}
+ const forward=iy>.61&&!busy&&!held.KeyX;
+ const boost=forward&&(stickBoost||sprintLock);
+ // Keep steering analog. The edge of the stick smoothly opens the run.
+ const edge=clamp((-stick.y-.69)/.29);
+ const run=forward?(held.ShiftLeft||held.ShiftRight||boost?1:edge*edge*(3-2*edge)):0;
+ const cruise=held.KeyX?1.72:mix(4.2,2.42,p.aim);
+ const speed=boost?8.15:mix(cruise,6.25,run);
+ const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
+ let vx=(cy*ix+sy*iy)*speed,vz=(sy*ix-cy*iy)*speed;
  p.slide=Math.max(0,p.slide-dt);p.duck=smooth(p.duck,p.slide>0?1:0,16,dt);
  if(p.slide>0){let v=4+p.slide*8.7;vx=Math.sin(p.slideYaw)*v;vz=-Math.cos(p.slideYaw)*v}
- p.vx=smooth(p.vx,vx,p.ground?17:6,dt);p.vz=smooth(p.vz,vz,p.ground?17:6,dt);
+ // Retain momentum through turns but brake quickly before a shot or reversal.
+ const braking=p.vx*vx+p.vz*vz<=0||Math.hypot(vx,vz)<p.speed-.06;
+ const response=!p.ground?4.25:braking?19.5:p.slide?17:boost?8.25:12.8;
+ p.vx=smooth(p.vx,vx,response,dt);p.vz=smooth(p.vz,vz,response,dt);
+ if(!len&&!sprintLock&&!p.slide&&p.ground&&Math.abs(p.vx)+Math.abs(p.vz)<.05)p.vx=p.vz=0;
  p.vy-=16.1*dt;let floor=0;
  for(const b of map.blocks)if(b.h<=p.y+.08&&Math.abs(b.x-p.x)<b.w*.5+.31&&Math.abs(b.z-p.z)<b.d*.5+.31)floor=Math.max(floor,b.h);
  p.y+=p.vy*dt;
- if(p.y<=floor){if(!p.ground&&p.vy< -3){p.air=-.095;S.step(true)}p.y=floor;p.vy=0;p.ground=true}else p.ground=false;
- p.lean=smooth(p.lean,(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5,9,dt);
- const x=p.x,z=p.z;move(p,p.vx*dt,p.vz*dt,.31,p.y+.045);p.speed=Math.hypot(p.x-x,p.z-z)/dt;
- p.air=smooth(p.air,0,12,dt);p.run=smooth(p.run,run&&p.speed>4.5?1:0,12,dt);
- if(p.ground&&p.slide<=0){p.bob+=p.speed*dt*1.85;p.step+=p.speed*dt;if(p.step>1.84){p.step-=1.84;S.step(run)}}
- p.eye=p.y+1.62-.67*p.duck+(prefs.stabilize?.2:1)*(p.air+.024*Math.sin(p.bob*2)*clamp(p.speed/4)*(1-.7*p.aim)+.0038*Math.sin(m.time*2.9)*(1-p.aim));
+ if(p.y<=floor){if(!p.ground&&p.vy< -3)land(-p.vy/7);p.y=floor;p.vy=0;p.ground=true}else p.ground=false;
+ const x=p.x,z=p.z;move(p,p.vx*dt,p.vz*dt,.31,p.y+.045);
+ // Feed actual motion back into the pose, especially when grazing a wall.
+ p.vx=(p.x-x)/dt;p.vz=(p.z-z)/dt;
+ p.speed=Math.hypot(p.vx,p.vz);
+ const lateral=cy*p.vx+sy*p.vz,advance=sy*p.vx-cy*p.vz;
+ p.blocked=sprintLock&&p.ground&&advance<.5?p.blocked+dt:0;
+ if(p.blocked>.22)setSprintLock(false);
+ p.lean=smooth(p.lean,clamp(lateral/5,-1,1),9,dt);
+ p.run=smooth(p.run,run*clamp((p.speed-3.8)/2.1),10,dt);
+ p.sprint=smooth(p.sprint,boost?clamp((p.speed-5.8)/2.15):0,busy?16:10,dt);
+ groundCycle(dt,p.speed*dt,lateral);
+ p.air=smooth(p.air,0,14,dt);
+ const bob=p.weight*(.010+.004*p.run+.002*p.sprint)*(.84*Math.sin(p.bob*2-.86)+.16*Math.sin(p.bob*4+.25));
+ p.eye=p.y+1.62-.67*p.duck+(prefs.stabilize?.18:1)*(p.air+bob*(1-.91*p.aim)+.0031*Math.sin(m.time*2.9)*(1-p.aim));
  if(m.time-p.lastHurt>5)p.hp=Math.min(100,p.hp+dt*11.5);
  p.sx*=Math.exp(-dt*12);p.sy*=Math.exp(-dt*12);
- if(m.time>=m.traceAt){m.trace.push({t:m.time,x:p.x,z:p.z,y:p.y,yaw:p.yaw,v:p.speed,duck:p.duck,pitch:p.pitch,fire:m.time-p.lastShot<.08});
+ if(m.time>=m.traceAt){m.trace.push({t:m.time,x:p.x,z:p.z,y:p.y,yaw:p.yaw,v:advance,strafe:lateral,gait:p.gait,sprint:p.sprint,air:!p.ground,duck:p.duck,pitch:p.pitch,fire:m.time-p.lastShot<.08});
  if(m.trace.length>84)m.trace.shift();m.traceAt=m.time+.05}
 }
 function useEcho(){
@@ -124,7 +168,9 @@ function updateEcho(dt){
  const a=path[0],b=path[1]||a,f=clamp((t-a.t)/Math.max(.001,b.t-a.t));
  e.x=mix(a.x,b.x,f);e.z=mix(a.z,b.z,f);e.y=mix(a.y,b.y,f);e.yaw=a.yaw+wrap(b.yaw-a.yaw)*f;
  ghost.root.visible=dist(p,e)>.84;ghost.root.position.set(e.x,e.y,e.z);ghost.root.rotation.y=pi-e.yaw;
- ghost.update(dt,{time:m.time,walk:a.v,pitch:a.pitch,slide:a.duck,fire:a.fire?1:0})
+ const stride=(b.gait-a.gait+1.5)%1-.5;
+ ghost.update(dt,{time:m.time,walk:mix(a.v,b.v,f),strafe:mix(a.strafe,b.strafe,f),
+  gait:(a.gait+stride*f+1)%1,sprint:mix(a.sprint,b.sprint,f),airborne:a.air,pitch:a.pitch,slide:a.duck,fire:a.fire?1:0})
 }
 function useSmoke(){
  if(p.hp<=0||p.fog>0||smoke)return;
@@ -169,11 +215,11 @@ function updateCamera(dt){
  camera.position.y=mix(p.eye,.57,fall);
  const feel=prefs.stabilize?.18:1;
  p.shock*=Math.exp(-dt*11);
- const roll=feel*(p.duck*.055+p.lean*.022*(1-p.aim*.8)+Math.sin(p.bob)*.006*clamp(p.speed/4)*(1-p.aim)+p.vaultWeight*.102+p.shock);
+ const roll=feel*(p.duck*.055+p.lean*.012*(1-p.aim*.8)+Math.sin(p.bob-.23)*.003*p.weight*(1-p.aim)+p.vaultWeight*.102+p.shock);
  camera.rotation.set(p.pitch+p.lift+fall*.16-feel*(p.vaultWeight*.078-p.air*.118),-p.yaw-p.recoilSide,roll+fall*.23,'YXZ');
- camera.fov=mix((W/H<1.16?78:62)+p.run*4+p.duck*3,guns[p.gun].zoom*(W/H<1.16?1.27:1),p.aim);
+ camera.fov=mix((W/H<1.16?78:62)+(p.run*2.35+p.sprint*2.1)*(prefs.stabilize?.36:1)+p.duck*3,guns[p.gun].zoom*(W/H<1.16?1.27:1),p.aim);
  updateShoulder(dt,roll);camera.updateProjectionMatrix();camera.updateMatrixWorld();
- arms.update(dt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
+ arms.update(dt,{time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
  vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
 }
 function tick(dt){

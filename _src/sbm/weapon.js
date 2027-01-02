@@ -870,7 +870,10 @@ function makeWeapons(scene,camera){
   const aim=clamp(q)*(1-sw)*(1-smooth(r*8)),hip=1-aim,run=sprint*hip*(1-proximity*.78);
   phase=Number.isFinite(s.bob)?s.bob:phase+dt*(7+v*3.7+run*3.9);
   step+=((s.ground===false?0:v)*(1-sl)-step)*(1-Math.exp(-dt*14));swX+=((s.swayX||0)-swX)*(1-Math.exp(-dt*12));swY+=((s.swayY||0)-swY)*(1-Math.exp(-dt*12));
-  let side=sin(phase),up=.74*cos(phase*2)+.26*cos(phase*4+.33),bob=step*(1+run*.8)*move;
+  const dash=(s.sprint||0)*hip*(1-proximity);
+  // The forearm trails the heel contact and damps the secondary bounce.
+  const side=.87*sin(phase-.26)+.13*sin(phase*3-.47);
+  const up=.87*cos(phase*2-1.04)+.13*cos(phase*4-.36),bob=step*(.72+run*.43+dash*.19)*move;
   const reach=smooth(r/.21)-smooth((r-.80)/.19);
   const cycles=pump?Math.max(1,Math.min(7,7-(s.rounds??4))):1;
   const feed=clamp((r-.17)/.63)*cycles,feedT=feed%1;
@@ -884,11 +887,11 @@ function makeWeapons(scene,camera){
   trigger.rotation.x=gripT*.28;
   let kick=(.5*clamp(k)+.92*recoil)*(pump?1.65:id===2?1.46:id===1?.77:1),press=kick*(.33+.67*hip);
   const portrait=clamp((1.38-camera.aspect)*1.06),zoom=clamp((camera.fov-63)/20);
-  const px=161-87*portrait-16*drift*move-42*proximity+3*land+12*rack+6*sin(t*1.34)+9*side*bob-10*swX-16*run-21*sl+35*reach+13*roll-8*cycle;
-  const py=(pump?-160:-177)-24*zoom-(15*rise+34*land)*move+11*proximity-8*rack+3.3*sin(t*2.42)+5*up*bob+10*swY-27*run-6*sl+105*reach-4*remove+7*pull-7*cycle;
+  const px=161-87*portrait-16*drift*move-42*proximity+3*land+12*rack+6*sin(t*1.34)+9*side*bob-10*swX-16*run-23*dash-21*sl+35*reach+13*roll-8*cycle;
+  const py=(pump?-160:-177)-24*zoom-(15*rise+34*land)*move+11*proximity-8*rack+3.3*sin(t*2.42)+5*up*bob+10*swY-24*run-15*dash-6*sl+105*reach-4*remove+7*pull-7*cycle;
   const pz=-377-58*portrait+14*rise+14*land+43*proximity+10*rack+(id===2?-49:id===1?26:0)+9*side*bob-83*reach;
   rig.position.set(hip*px+4*press,mix(py,-model.H,aim)+6*press-274*sw+6*seat,mix(pz,id===2?-336:pump?-317:-268,aim)+29*press-18*sw+14*cycle).multiplyScalar(.001);
-  rig.rotation.set((.02-.375*proximity-(.055*rise+.085*land)*move+up*bob*.016+swY*.05-.19*run+.005*reach-.035*remove)*hip+.069*press-.32*sw-.036*cycle,(.154+.23*proximity-.073*portrait+.014*drift+.018*side*bob-.045*swX+.26*run+.505*reach)*hip+(.006+.016*rollKick)*press,(-.138+.39*proximity+(-.072*drift+.05*rise)*move-.12*rack+.013*sin(t*1.7)+.042*side*bob+.061*swX+.28*sl+.23*run-.455*reach+.046*roll)*hip+(.028+.056*rollKick)*press-.49*sw+.083*cycle,'YXZ');
+  rig.rotation.set((.02-.375*proximity-(.055*rise+.085*land)*move+up*bob*.016+swY*.05-.19*run+.005*reach-.035*remove)*hip+.069*press-.32*sw-.036*cycle,(.154+.23*proximity-.073*portrait+.014*drift+.018*side*bob-.045*swX+.22*run+.11*dash+.505*reach)*hip+(.006+.016*rollKick)*press,(-.138+.39*proximity+(-.072*drift+.05*rise)*move-.12*rack+.013*sin(t*1.7)+.042*side*bob+.061*swX+.28*sl+.19*run+.116*dash-.455*reach+.046*roll)*hip+(.028+.056*rollKick)*press-.49*sw+.083*cycle,'YXZ');
   rig.visible=model.g.visible=!(id===2&&aim>=.93);
   inv.copy(rig.quaternion).invert();
   if(!pump){

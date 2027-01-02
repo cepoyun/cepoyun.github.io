@@ -325,6 +325,38 @@ const fieldDisplay=(()=>{
     outline(count?'ŞARJÖR DEĞİŞTİR':'SİLAH DEĞİŞTİR',cx,y-15,13,'#ffbc72')
   }
  }
+ function paceIndicator(){
+  const fast=p.sprint>.32,running=p.run>.35,lit=fast||sprintLock,tint=lit?'#ffbd71':aqua;
+  if(!touch){
+   if(lit){
+    panel(15,mini+20,100,21,dark,4);
+    path([24,mini+31,28,mini+27,32,mini+31,32,mini+34,28,mini+30,24,mini+34],tint);
+    label(sprintLock?'OTO DEPAR':'DEPAR',73,mini+31,12,tint,'center',800)
+   }
+   return
+  }
+  const b=pos.sprint,x=b.x/U,y=b.y/U,r=b.r/U;
+  if(lit||running){
+   const f=lit?1:clamp(p.run)*.58;
+   arc(x,y,r+2,-pi*.5,tau*f-pi*.5,tint,2)
+  }
+  const size=Math.min(11,r*.49),tagY=y+r+size*.8;
+  let clear=tagY<height-45;
+  for(const key in pos){
+   const q=pos[key];
+   if(key!=='sprint'&&Math.hypot(Math.max(0,Math.abs(q.x/U-x)-18),q.y/U-tagY)<q.r/U+size*.5){clear=false;break}
+  }
+  if(clear)outline(sprintLock?'OTO DEPAR':'DEPAR',x,tagY,size,lit?tint:pale,r*2.2);
+  if(joyPointer===null||stick.y>-.38||p.aim>.22)return;
+  const a=pointers.get(joyPointer);
+  if(!a)return;
+  const jx=a.x/U,jy=a.y/U,R=pos.joy.r/U,col=stickBoost?tint:running?aqua:pale;
+  for(let k=0;k<2;k++){
+   const top=jy-R*(.82+.13*k);
+   path([jx-8,top+4,jx,top,jx+8,top+4],null,ink,3.2);
+   path([jx-8,top+4,jx,top,jx+8,top+4],null,col,1.8)
+  }
+ }
  function action(k,t,txt,hotkey){
   const el=btn[k],badge=$('cd-'+k),active=t>0,remaining=active?String(Math.ceil(t)):'';
   el.classList.toggle('busy',active);
@@ -356,7 +388,7 @@ const fieldDisplay=(()=>{
   effects();
   if(!m.dead){
     worldMarkers();aimOverlay();
-    footer();
+    footer();paceIndicator();
     action('echo',p.cool,'YANKI','Q');action('smoke',p.fog,'SİS','G');
     if(m.time<m.noticeTill&&m.notice)banner(m.notice,cy+((m.active&&m.ops)?105:53),pale,portrait?185:242);
     if(m.time<m.msgTill&&m.msg&&(!m.team||dist(p,flag)>flag.r))banner(m.msg,m.team?101:84,aqua,portrait?184:270);

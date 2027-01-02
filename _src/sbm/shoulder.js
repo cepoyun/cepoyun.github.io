@@ -21,31 +21,43 @@ function dress(){
 }
 function inspectOperators(){
  const cards=personnel.map(([name,role],i)=>'<button class="portraitTile" aria-label="'+name+' · '+role+'">'+mugshot(i)+'<b>'+name+'</b></button>').join('');
- dialog('operator','OPERATÖR SEÇ','<div class="teamSheet"><div class="dossier"><div id="fileArt"></div><canvas hidden id="spin" aria-label="Döndürülebilir operatör modeli"></canvas><div id="fileLabel"><div id="fileRole"></div><strong id="fileName"></strong></div><div id="fileTools"><button class="glass" id="switchArt">3B MODEL</button><button class="glass" id="focusMode" hidden>TAM BOY</button></div><div id="fileTip" hidden>'+icon('move')+' SÜRÜKLE</div></div><div class="roster">'+cards+'</div><button class="main" id="equip"></button></div>');
+ dialog('operator','OPERATÖR SEÇ','<div class="teamSheet"><div class="dossier"><div id="fileArt"></div><canvas hidden id="spin" aria-label="Döndürülebilir operatör modeli"></canvas><div id="fileLabel"><div id="fileRole"></div><strong id="fileName"></strong></div><div id="fileTools"><button class="glass" id="switchArt">3B MODEL</button><button class="glass" id="focusMode" hidden>TAM BOY</button></div><div id="fileTip" hidden>'+icon('move')+' SÜRÜKLE</div><div id="motions" role="group" aria-label="Hareket ön izlemesi" hidden><button aria-pressed="true">DURUŞ</button><button>YÜRÜ</button><button>KOŞ</button><button>DEPAR</button></div></div><div class="roster">'+cards+'</div><button class="main" id="equip"></button></div>');
  const spin=$('spin'),ctx=spin.getContext('2d'),buttons=$('content').querySelectorAll('.portraitTile');
  const bench=new T.Scene(),lens=new T.PerspectiveCamera(26,1,.04,9);
  const key=new T.DirectionalLight(0xffebce,2.58),rim=new T.DirectionalLight(0xb6daff,4.1);
  key.position.set(-3,4,5);rim.position.set(2,3,-4);
  bench.background=new T.Color(0x273844);bench.userData.showcase=true;
  bench.add(key,rim,new T.HemisphereLight(0xe5f3ff,0xc8b19e,1.78));
- let index=prefs.operator,actor,yaw=.29,drag=null,scheduled=0,at=0,model=false,zoom=true;
+ let index=prefs.operator,actor,yaw=.29,drag=null,scheduled=0,at=0,model=false,zoom=true,motion=0;
+ const speeds=[0,1.72,6.25,8.15],modes=$('motions').querySelectorAll('button');
+ function selectMotion(i){
+  motion=i;
+  modes.forEach((button,n)=>button.setAttribute('aria-pressed',i===n));
+  schedule()
+ }
+ modes.forEach((button,i)=>button.onclick=()=>selectMotion(i));
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function schedule(){if(model&&!scheduled)scheduled=requestAnimationFrame(display)}
  function display(now){
   scheduled=0;
   if(panel!=='operator'||!model||!spin.clientWidth||!actor)return;
-  if(!drag&&!renderer.cpu&&!quiet&&now-at<42&&at>0){schedule();return}
+  const moving=motion!==0&&!zoom,animate=moving||(!renderer.cpu&&!quiet);
+  if(!drag&&animate&&now-at<(renderer.cpu?65:40)&&at>0){schedule();return}
   const dt=at?Math.min(.075,(now-at)/1000):0;at=now;
   const r=Math.min(2,devicePixelRatio||1,1080/spin.clientWidth,1040/spin.clientHeight),w=Math.round(spin.clientWidth*r),h=Math.round(spin.clientHeight*r);
   if(spin.width!==w||spin.height!==h){spin.width=w;spin.height=h}
   if(field.width!==w||field.height!==h)renderer.setSize(w,h,false);
   lens.aspect=w/h;lens.updateProjectionMatrix();
-  lens.position.set(0,zoom?1.515:.935,zoom?Math.max(1.81,1.46/lens.aspect):4.76);
-  actor.root.rotation.y=yaw;actor.update(dt,{player:true,inspect:true,time:quiet?0:now*.001,gun:prefs.gun});
+  // Center the full body above the controls even on a short landscape screen.
+  const footRoom=zoom?1:clamp(1-($('motions').offsetHeight+9)/spin.clientHeight,.7,.9);
+  lens.position.set(0,zoom?1.515:.93-1.09*(1-footRoom)/footRoom,
+    zoom?Math.max(1.81,1.46/lens.aspect):4.64/footRoom);
+  actor.root.rotation.y=yaw;actor.update(dt,{player:true,inspect:!moving,time:quiet&&!moving?0:now*.001,
+   walk:moving?speeds[motion]:0,gun:prefs.gun});
   renderer.clear();renderer.render(bench,lens);ctx.drawImage(field,0,0,w,h);
   const g=ctx.createRadialGradient(w*.48,h*.4,h*.15,w*.48,h*.45,Math.max(w*.62,h*.75));
   g.addColorStop(0,'#c9e2ff02');g.addColorStop(1,'#021018cb');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  if(!renderer.cpu&&!quiet)schedule()
+  if(animate)schedule()
  }
  function select(i){
   index=i;yaw=.29;at=0;
@@ -56,7 +68,7 @@ function inspectOperators(){
   $('fileRole').textContent='0'+(i+1)+'   /   '+role.toLocaleUpperCase('tr-TR');
   $('fileArt').innerHTML=mugshot(i);
   $('switchArt').textContent=model?'PORTRE':'3B MODEL';
-  show('fileArt',!model);show('spin',model);show('focusMode',model);show('fileTip',model);show('fileLabel',!model);
+  show('fileArt',!model);show('spin',model);show('focusMode',model);show('fileTip',model&&zoom);show('motions',model&&!zoom);show('fileLabel',!model);
   if(actor){actor.root.removeFromParent();actor=null}
   if(!model)return;
   try{
@@ -67,8 +79,8 @@ function inspectOperators(){
  spin.onpointermove=e=>{if(drag?.id!==e.pointerId)return;yaw+=(e.clientX-drag.x)*.016;drag.x=e.clientX;schedule()};
  spin.onlostpointercapture=()=>drag=null;
  buttons.forEach((b,i)=>b.onclick=()=>select(i));
- $('switchArt').onclick=()=>{model=!model;select(index)};
- $('focusMode').onclick=()=>{zoom=!zoom;$('focusMode').textContent=zoom?'TAM BOY':'YAKIN PLAN';schedule()};
+ $('switchArt').onclick=()=>{model=!model;selectMotion(0);select(index)};
+ $('focusMode').onclick=()=>{zoom=!zoom;at=0;selectMotion(0);show('motions',!zoom);show('fileTip',zoom);$('focusMode').textContent=zoom?'TAM BOY':'YAKIN PLAN';schedule()};
  $('equip').onclick=()=>{prefs.operator=index;save();refresh();close()};
  const changed=()=>{if(panel==='operator'&&!$('faces').naturalWidth&&!model){model=true;select(index)}else schedule()};
  window.addEventListener('resize',schedule);window.addEventListener('sbm-material',changed);
@@ -88,7 +100,7 @@ function updateShoulder(dt,roll){
  p.obstruction=clamp((1.1-focus)*1.6);
  m.third=hero.root.visible=false;
  if(!prefs.third||m.dead||p.aim>.62){p.boom=undefined;return}
- const narrow=W/H<1.15,back=(narrow?2.4:2.2)+.35*p.run,side=narrow?clamp(W/H,.45,.63):.68;
+ const narrow=W/H<1.15,back=(narrow?2.4:2.2)+.28*p.run+.29*p.sprint,side=narrow?clamp(W/H,.45,.63):.68;
  const x=-back*dx+cy*side,y=.39-back*dy+.094*p.duck,z=-back*dz+sy*side;
  let safe=1;
  for(let r=-1;r<=1;r++){
@@ -111,7 +123,7 @@ function updateShoulder(dt,roll){
  camera.fov+=ratio*3.6;
  m.third=hero.root.visible=true;hero.root.position.set(p.x,p.y,p.z);hero.root.rotation.y=pi-yaw;
  const pace=clamp(p.speed/Math.max(.01,Math.hypot(p.vx,p.vz)));
- hero.update(dt,{time:m.time,player:true,gun:p.gun,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,
+ hero.update(dt,{time:m.time,player:true,gun:p.gun,gait:p.gait,sprint:p.sprint,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,
   pitch:angle,slide:p.duck,lean:clamp(p.lean,-1,1),focus:!!(p.aim>.05||firing||m.time-p.lastShot<.65),fire:clamp(1-(m.time-p.lastShot)*12),
   hit:p.hurt,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.obstruction*.52,p.swap?Math.sin(p.swap/.44*pi):0),
   airborne:!p.ground,vault:p.vaultWeight})

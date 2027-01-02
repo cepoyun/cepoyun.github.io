@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=062">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=070">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  const expected=web.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=062"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=070"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -200,7 +200,7 @@ function scenario(files,body){
  const run=new Function(...Object.keys(deps),"'use strict';\n"+source(files)+'\nreturn ('+body+')()');
  return run(...Object.values(deps))
 }
-scenario(['soldiers','weapon','evac','sound','ui','control','engine','hud','lobby','traversal','shoulder','init','effects'],function(){
+scenario(['soldiers','weapon','evac','footsteps','sound','ui','control','engine','hud','lobby','traversal','shoulder','init','effects'],function(){
  init();
  assert.equal($('start').onclick,begin);
  assert.ok($('maptitle').textContent.length>0);
@@ -236,7 +236,7 @@ scenario(['soldiers','weapon','evac','sound','ui','control','engine','hud','lobb
  console.log('PASS touch layout bounds, career code, 4 loadouts, characters and extraction craft')
 });
 
-scenario(['soldiers','weapon','evac','effects','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
+scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
  init();bots=[];m={time:1.1,dead:0};map={blocks:[]};p=playerAt({x:0,z:0});p.pitch=p.yaw=0;
  assert.equal(personnel.length,9);
  assert.equal(new Set(personnel.map(a=>a[0])).size,9);
@@ -281,9 +281,95 @@ scenario(['soldiers','weapon','evac','effects','sound','ui','control','engine','
  console.log('PASS legacy profile, nine operators, face UVs, LOD, 36 weapon/ADS combinations and shoulder camera collision')
 });
 
+// Locomotion, audible contacts and camera motion share actual world displacement.
+scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
+ state='play';layout();resetInput();
+ m={time:1,traceAt:0,trace:[],largeMap:false};map={blocks:[]};
+ p=playerAt({x:0,z:20});p.yaw=0;
+ const hits=[];S.step=(speed,land,force,side)=>hits.push({t:m.time,speed,land,side});
+ function advance(n){for(let i=0;i<n;i++){m.time+=1/60;movement(1/60)}}
+ function near(speed){assert.ok(Math.abs(p.speed-speed)<.02,'Unexpected speed '+p.speed)}
+ stick.y=-.4;advance(60);near(1.68);
+ assert.equal(hits.length,2);
+ stick.y=-1;advance(60);near(6.25);
+ assert.ok(p.run>.98);
+ stickBoost=true;advance(60);near(8.15);
+ assert.ok(p.sprint>.98);
+ assert.ok(hits.length>=8);
+ for(let i=1;i<hits.length;i++){
+  assert.ok(hits[i].t-hits[i-1].t>.145);
+  assert.equal(hits[i].side,-hits[i-1].side);
+ }
+ resetInput();advance(30);near(0);
+ const stopped=hits.length;
+ advance(60);assert.equal(hits.length,stopped);
+ held.KeyX=held.KeyW=true;advance(45);near(1.72);
+ held.KeyX=false;held.ShiftLeft=true;advance(45);near(6.25);
+ resetInput();press('sprint');advance(45);near(8.15);
+ press('aim');advance(30);near(0);assert.ok(!sprintLock);
+ resetInput();press('sprint');press('fire');assert.ok(!sprintLock);
+ resetInput();press('sprint');press('slide');assert.ok(!sprintLock);
+ const sliding=hits.length;
+ advance(25);assert.equal(hits.length,sliding);
+ advance(35);
+ p=playerAt({x:0,z:2});p.yaw=0;
+ map.blocks=[{x:0,z:0,w:12,d:1,h:3,x0:-6,x1:6,z0:-.5,z1:.5}];
+ press('sprint');advance(60);near(0);assert.ok(!sprintLock);
+ const wallHits=hits.length,phase=p.gait;
+ held.KeyW=true;advance(60);near(0);
+ assert.equal(p.gait,phase);assert.equal(hits.length,wallHits);
+ map.blocks=[];press('jump');advance(42);
+ assert.ok(!p.ground);assert.equal(hits.length,wallHits);
+ advance(8);assert.ok(p.ground);
+ assert.equal(hits.length,wallHits+1);assert.ok(hits.at(-1).land);
+ console.log('PASS walk, run, sprint, contact timing, braking, wall, slide and landing')
+});
+
+// Exercise the actual decoder, gain and non-repeating surface banks without speakers.
+{
+ const prefs={region:0,footVolume:60},played=[];
+ class AudioContext {
+  constructor(){this.state='running'}
+  createBuffer(count,length,rate){
+   const samples=new Float32Array(length);return {samples,rate,getChannelData:()=>samples}
+  }
+  createGain(){return {disconnect:noop,gain:{},connect:noop}}
+  createDynamicsCompressor(){return {threshold:{},knee:{},ratio:{},attack:{},release:{},connect:noop}}
+  createBufferSource(){
+   return {disconnect:noop,playbackRate:{},connect(node){this.node=node},start(){
+    if(this.loop)return;
+    played.push({buf:this.buffer,gain:this.node.gain.value});
+    this.onended()
+   }}
+  }
+ }
+ const audio=new Function('window','prefs',source(['footsteps','sound'])+';return makeAudio()')({AudioContext},prefs);
+ audio.unlock();
+ for(let i=0;i<6;i++){
+  prefs.region=i;
+  const buffers=new Set();
+  for(let j=0;j<36;j++){
+   audio.step(j%2?2.4:6.25);
+   const {buf,gain}=played.at(-1);
+   assert.notEqual(buf,played.at(-2)?.buf);
+   assert.equal(buf.rate,16000);
+   const rms=gain*Math.sqrt(buf.samples.reduce((a,x)=>a+x*x,0)/(.25*buf.rate));
+   assert.ok(rms>.005&&rms<.032);
+   buffers.add(buf)
+  }
+  assert.equal(buffers.size,6)
+ }
+ prefs.footVolume=0;
+ const n=played.length;
+ audio.step(8.15);audio.step(1,true,1);audio.cue('slide');audio.cue('vault');
+ assert.equal(played.length,n);
+ audio.shot(0);assert.equal(played.length,n+1);
+ console.log('PASS six surface mixes, step variation, volume and independent mute')
+}
+
 // Drive actual gameplay input through complete 60 Hz matches, including AI,
 // objective changes and post-match accounting. No teleporting or HP overrides.
-scenario(['arena','soldiers','weapon','evac','effects','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
+scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
  init();
  assert.equal(maps.length,6);
  assert.ok(arms.previewModel().isGroup);

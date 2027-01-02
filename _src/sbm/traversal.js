@@ -21,7 +21,7 @@ function tryVault(){
   if(Math.abs(b.x-(p.x+length*dx*i/18))<b.w/2+.34&&Math.abs(b.z-(p.z+length*dz*i/18))<b.d/2+.34)return false
  }
  p.vault={x:p.x,z:p.z,dx,dz,height,length,duration:.45+.077*length,t:0};
- p.ground=false;p.run=0;p.slideReady=m.time+.8;S.cue('vault');return true
+ p.ground=false;p.run=p.sprint=p.weight=0;p.slideReady=m.time+.8;S.cue('vault');return true
 }
 function vaultTick(dt){
  const a=p.vault;a.t+=dt;
@@ -34,6 +34,6 @@ function vaultTick(dt){
  p.eye=p.y+1.62-.47*p.vaultWeight;p.vy=(p.y-y)/dt;
  if(f>=1){
   p.vault=null;p.ground=true;p.vy=p.y=p.vaultWeight=0;p.vx=2.45*a.dx;p.vz=2.45*a.dz;
-  p.air=-.09;S.step(true)
+  land(.72);p.bob=p.gait*tau
  }
 }

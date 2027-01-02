@@ -1,6 +1,6 @@
 const fs=require('fs'),esbuild=require('esbuild'),cp=require('child_process');
 const read=p=>fs.readFileSync(p,'utf8');
-const files=['arena','soldiers','weapon','evac','effects','sound','ui','control','software','engine','combat','mode','hud','lobby','traversal','shoulder','init'];
+const files=['arena','soldiers','weapon','evac','effects','footsteps','sound','ui','control','software','engine','combat','mode','hud','lobby','traversal','shoulder','init'];
 const entry="import * as lib from 'three';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';const THREE={...lib,BufferGeometryUtils:{mergeGeometries}},T=THREE;\n";
 const code=entry+files.map(k=>read(k+'.js')).join('\n');
 const out=esbuild.buildSync({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,write:false,minify:true,target:'es2020',legalComments:'none',format:'iife'}).outputFiles[0].text;
@@ -19,5 +19,5 @@ fs.copyFileSync('maps.jpg','dist/maps.jpg');
 fs.copyFileSync('cover.jpg','dist/cover.jpg');
 fs.writeFileSync('dist/play.js',out);
 fs.writeFileSync('dist/index.html',html);
-fs.writeFileSync('dist/Strikebound.html',html.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=062"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
+fs.writeFileSync('dist/Strikebound.html',html.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=070"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
 cp.execFileSync('zip',['-9q','Strikebound.zip','Strikebound.html'],{cwd:'dist'});fs.unlinkSync('dist/Strikebound.html');

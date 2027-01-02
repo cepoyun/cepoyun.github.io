@@ -1,6 +1,11 @@
 let W=innerWidth,H=innerHeight,U=1,portrait=false;
 const ui=$('play'),held={},pos={},stick={x:0,y:0},pad=$('pad'),pointers=new Map(),btn={};
-const labels={joy:'Hareket',fire:'Ateş',aim:'Nişan',jump:'Zıpla',slide:'Kay',reload:'Şarjör',swap:'Silah',smoke:'Sis',echo:'Yankı',pause:'Duraklat'};
+const labels={joy:'Hareket',sprint:'Otomatik depar',fire:'Ateş',aim:'Nişan',jump:'Zıpla',slide:'Kay',reload:'Şarjör',swap:'Silah',smoke:'Sis',echo:'Yankı',pause:'Duraklat'};
+paths.sprint='M18 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 10l3.5-3.3 5 1 3.4 4 4.2-1.2M13.5 7.7l-4 5.7 5 2.8-.8 5.4M9.5 13.4 6.3 18 2 16';
+let sprintLock=false,stickBoost=false,lastForward=-Infinity;
+function setSprintLock(on){
+ sprintLock=!!on;btn.sprint.classList.toggle('active',sprintLock)
+}
 let firing=false,tapFire=false,ads=false,joyPointer=null,mouseFire=false,mouseAim=false,touchAim=false,draft=null,finishEdit,selected,drag;
 pad.style.padding='env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
 for(const [k,label] of Object.entries(labels)){
@@ -27,11 +32,24 @@ function layout(){
  function l(k,x,y,r){button(k,edge+x*U,floor-y*U,r)}
  function r(k,x,y,b){button(k,W-edge-x*U,floor-y*U,b)}
  if(portrait){
-  l('joy',84,153,57);l('smoke',48,267,24);l('echo',120,262,26);r('fire',76,194,37);r('aim',39,277,26);r('jump',36,116,23);r('slide',100,89,23);r('reload',158,128,23);r('swap',161,207,22)
+  l('joy',84,153,57);l('smoke',32,295,24);l('echo',141,295,26);r('fire',76,194,37);r('aim',39,277,26);r('jump',36,116,23);r('slide',100,89,23);r('reload',158,128,23);r('swap',161,207,22)
  }else{
   l('joy',109,123,60);l('echo',214,155,27);l('smoke',217,85,24);r('fire',103,147,38);r('aim',45,208,25);r('jump',40,97,23);r('slide',103,68,23);r('reload',169,83,23);r('swap',187,153,22)
  }
  button('pause',W-edge-34*U,top+33*U,19);
+ // Follow the saved stick location unless the runner has its own placement.
+ // Older layouts can have a utility button in the space above the stick.
+ const j=pos.joy,R=23*U*prefs.controls/100,gap=j.r+R+21*U;
+ let sxRun=j.x,syRun=j.y-gap;
+ if(changes.sprint?.x===undefined){
+  for(const a of [0,.72,-.72,1.29,-1.29,1.85,-1.85,2.52,-2.52,Math.PI]){
+   const x=j.x+Math.sin(a)*gap*(prefs.left?-1:1),y=j.y-Math.cos(a)*gap;
+   if(x<R+sx+3||x>W-R-sx-3||y<top+R+3||y>H-bottom-R-3||(x<144*U+R&&y<126*U+R))continue;
+   if(Object.keys(pos).some(k=>k!=='sprint'&&Math.hypot(x-pos[k].x,y-pos[k].y)<R+pos[k].r+3*U))continue;
+   sxRun=x;syRun=y;break
+  }
+ }
+ button('sprint',prefs.left?W-sxRun:sxRun,syRun,23);
  if(editing){const q=changes[selected]||{};$('bartext').textContent=labels[selected]+'  •  %'+Math.round(100*(q.scale||1))+'  •  Düğmeyi sürükle'}
 }
 function editStart(back){
@@ -85,11 +103,16 @@ function updateInput(){
  btn.fire.classList.toggle('active',firing);btn.aim.classList.toggle('active',ads)
 }
 function joy(x,y){
- let a=pos.joy,d=Math.hypot(x,y),v=clamp((d/(a.r*.88)-.06)/.94)/Math.max(d,.001);
+ const a=pos.joy,d=Math.hypot(x,y),travel=d/a.r,forward=-y/Math.max(d,.001);
+ const amount=clamp((travel-.075)/.885),v=amount*(.69+.31*amount)/Math.max(d,.001);
+ // Hysteresis keeps a thumb moving around the outer edge from switching gaits.
+ stickBoost=forward>(stickBoost?.66:.74)&&-y/a.r>(stickBoost?1.04:1.22);
+ if(sprintLock&&joyPointer!==null&&(travel<.19||forward<-.22))setSprintLock(false);
  stick.x=x*v;stick.y=y*v;$('knob').style.transform='translate('+stick.x*a.r*.58+'px,'+stick.y*a.r*.58+'px)'
 }
 function resetInput(){
  for(const k in held)delete held[k];pointers.clear();joyPointer=null;mouseFire=mouseAim=touchAim=firing=tapFire=ads=false;
+ sprintLock=stickBoost=false;lastForward=-Infinity;
  for(const el of Object.values(btn))el.classList.remove('active');
  if(pos.joy){joy(0,0);btn.joy.style.left=pos.joy.x+'px';btn.joy.style.top=pos.joy.y+'px'}
 }
@@ -99,10 +122,12 @@ function press(name){
  if(state!=='play')return;
  if(name==='map'){resetInput();m.largeMap=!m.largeMap;return}
  if(m.largeMap||!p||p.hp<=0)return;
+ if(sprintLock&&['aim','fire','reload','slide','swap'].includes(name))setSprintLock(false);
  switch(name){
+ case 'sprint':setSprintLock(!sprintLock);break;
  case 'fire':tapFire=true;break;
  case 'aim':touchAim=!touchAim;updateInput();break;
- case 'jump':if(p.ground&&p.slide<=0&&!tryVault()){p.vy=6.55;p.ground=false;S.step(true)}break;
+ case 'jump':if(p.ground&&p.slide<=0&&!tryVault()){p.vy=6.55;p.ground=false}break;
  case 'slide':if(p.ground&&m.time>=p.slideReady){p.slide=.58;p.slideReady=m.time+1.6;p.slideYaw=p.speed>.45?Math.atan2(p.vx,-p.vz):p.yaw;touchAim=mouseAim=false;updateInput();S.cue('slide')}break;
  case 'reload':reload();break;
  case 'swap':switchGun((p.gun+1)%guns.length);break;
@@ -147,7 +172,9 @@ ui.addEventListener('pointermove',e=>{
 function release(e){
  const a=pointers.get(e.pointerId);if(!a)return;pointers.delete(e.pointerId);
  if(a.key==='joy'){joyPointer=null;joy(0,0);btn.joy.style.left=pos.joy.x+'px';btn.joy.style.top=pos.joy.y+'px'}
- btn[a.key]?.classList.remove('active');updateInput()
+ if(a.key!=='sprint')btn[a.key]?.classList.remove('active');
+ else if(e.type==='pointercancel')setSprintLock(false);
+ updateInput()
 }
 for(const k of ['pointerup','pointercancel','lostpointercapture'])ui.addEventListener(k,release);
 ui.oncontextmenu=e=>e.preventDefault();
@@ -171,7 +198,13 @@ window.addEventListener('keydown',e=>{
  if(state!=='play'||editing)return;
  if(k==='KeyV'){toggleView();return}
  if(k==='KeyM'){press('map');return}
- if(m.largeMap||!keys[k]&&!/^(Digit[1234]|Key[WASD]|ShiftLeft|ShiftRight)$/.test(k))return;
- e.preventDefault();held[k]=true;if(keys[k])press(keys[k]);else if(k.startsWith('Digit')&&p.hp>0)switchGun(+k.slice(-1)-1)
+ if(m.largeMap||!keys[k]&&!/^(Digit[1234]|Key[WASDX]|ShiftLeft|ShiftRight)$/.test(k))return;
+ e.preventDefault();
+ if(k==='KeyW'&&!held.KeyW&&p.hp>0){
+  if(e.timeStamp-lastForward<300){press('sprint');lastForward=-Infinity}
+  else lastForward=e.timeStamp
+ }
+ if(k==='KeyS'){setSprintLock(false);lastForward=-Infinity}
+ held[k]=true;if(keys[k])press(keys[k]);else if(k.startsWith('Digit')&&p.hp>0)switchGun(+k.slice(-1)-1)
 });
 window.addEventListener('keyup',e=>{delete held[e.code]});window.addEventListener('blur',resetInput);layout();

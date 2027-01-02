@@ -1,4 +1,4 @@
-// STRIKEBOUND MOBILE • Original, locally synthesised effects. No audio requests or music.
+// STRIKEBOUND MOBILE • Original boot Foley and locally synthesised effects. No streaming.
 // Render the transients, shock waves and exterior reflections once, then reuse
 // AudioBuffers. A burst only costs one lifetime-limited voice per shot.
 function makeAudio(){
@@ -88,10 +88,6 @@ function makeAudio(){
    case 'tin':a=samples(.26);clack(a,0,.35,.92);knock(a,0,1230,81,.115,.18,.003);break;
    case 'pass':a=samples(.24);noise(a,0,.23,.88,6900,1155,.026);knock(a,.003,615,1812,.12,.09,.021);break;
    case 'rock':a=samples(.29);noise(a,0,.095,.82,5970,260);for(let k=1;k<10;k++)noise(a,.016*k,.074,.26/k,6800,750);break;
-   case 'wet':a=samples(.4);knock(a,.004,80,159,.33,.17,.012);noise(a,.003,.25,.69,3240,102,.024);for(let k=0;k<11;k++){let t=.028+Math.abs(white())*.19;knock(a,t,945+white()*550,625+white()*285,.033,.035,.004);noise(a,t,.072,.09,7200,1900)}break;
-   case 'leaf':a=samples(.35);noise(a,.004,.226,.73,1550,118,.016);knock(a,.005,92,82,.24,.16,.015);for(let k=0;k<15;k++)noise(a,.139*Math.abs(white()),.048,.137,5920,1540);break;
-   case 'ice':a=samples(.37);noise(a,.003,.336,.92,2630,220,.025);for(let k=0;k<18;k++)noise(a,.115*Math.abs(white()),.051,.126,6880,2400);knock(a,.005,73,104,.31,.20,.028);break;
-   case 'pave':a=samples(.28);knock(a,0,95,227,.39,.13,.017);noise(a,0,.156,.64,2350,86);clack(a,.029,.26,.52);break;
    case 'click':a=samples(.076);clack(a,0,.26,1.7);break;
    case 'empty':a=samples(.12);clack(a,0,.44,.94);clack(a,.025,.28,1.15);break;
    case 'swap':a=samples(.4);noise(a,0,.34,.33,2000,132,.058);clack(a,.123,.57,.64);clack(a,.251,.34,1.1);break;
@@ -119,13 +115,6 @@ function makeAudio(){
     knock(a,.194,66,181,.57,1.05,.073);
     knock(a,.085,rising?1142:98,rising?-930:883,.23,.81,.148);
     noise(a,.175,1.1,.27,6721,1550);break
-   }
-   case 'foot':case 'run':{
-    a=samples(.273);const r=key==='run';
-    knock(a,.004,72,r?124:88,.48,.131,.021);
-    noise(a,0,.118,.57,922,51,.003);
-    noise(a,.027,.219,r?.39:.27,3597,502,.019);
-    for(let j=0;j<7;j++)noise(a,.038+Math.abs(white())*.101,.028,.1,6490,2012);break
    }
    default:return null
   }
@@ -220,11 +209,41 @@ function makeAudio(){
   const far=volume<.61;
   play(cache.get((far?'f':'g')+id),volume*(id===1?.78:.94),pan,1+white()*.041-(far?.055:0),true)
  }
- function step(run=false){
-  if(!ctx||!on)return;
-  side=-side;
-  const key=prefs.region===2?'wet':prefs.region===3?'leaf':prefs.region===4?'ice':prefs.region===5?'pave':run?'run':'foot';
-  play(cueBuffer(key),run?.64:.52,.15*side,1+white()*.093+(run?.08:0),true)
+ // Companded original boot recordings. Decode once at the first use
+ // of a take on a surface. A step then needs only a single Web Audio voice.
+ const lastBoot=[-1,-1],curve=new Float32Array(256);
+ for(let i=0;i<256;i++)curve[i]=Math.sign(i-128)*(Math.pow(256,Math.abs(i-128)/127)-1)/255;
+ function footBuffer(region,idx){
+  const id='boot'+region+'-'+idx;
+  if(cache.has(id))return cache.get(id);
+  const pcm=atob(bootTakes[idx]),rate=16000;
+  const buf=ctx.createBuffer(1,pcm.length,rate),out=buf.getChannelData(0);
+  // Less high-end on soft ground. The short scuff sits under the heel,
+  // never an additional impact, loop, or pitched tone.
+  const brightness=[.75,.58,.69,.44,.36,.83][region]??.68;
+  const grit=[.036,.12,.072,.145,.18,.034][region]??.06;
+  let mid=0,bass=0,air=0;
+  for(let i=0;i<out.length;i++){
+   const y=curve[pcm.charCodeAt(i)];
+   mid+=brightness*(y-mid);bass+=.095*(mid-bass);
+   air+=.43*((y-mid)-air);
+   out[i]=.8*mid+.2*bass+grit*air;
+   if(i>550&&i<2500)out[i]+=grit*(out[i-480]-bass*.22)*Math.sin(Math.PI*(i-550)/1950)
+  }
+  cache.set(id,buf);return buf
+ }
+ function step(speed=2,landing=false,force=0,foot=0){
+  if(!ctx||!on||!prefs.footVolume)return;
+  const region=prefs.region,soft=region===1||region===3||region===4;
+  side=foot||-side;
+  const bank=soft?1:0;
+  // Draw from six variations without repeating the prior heel strike.
+  const j=(lastBoot[bank]+1+Math.floor((white()+1)*2.5))%6;
+  lastBoot[bank]=j;
+  const pace=clip((speed-1.25)/6.9);
+  const gain=(landing?.47+.08*clip(force):.33+.16*pace)*(1+white()*.044)*clip(prefs.footVolume/100);
+  const rate=landing?.88:1+white()*.045+.085*pace-(soft?.043:0);
+  play(footBuffer(region,bank*6+j),gain,.046*side,rate,true)
  }
  function cue(key,id){
   if(!ctx||!on)return;
@@ -232,7 +251,7 @@ function makeAudio(){
   const index=id??current;
   const k=key==='reload'&&index===3?'reload12':key;
   const b=cueBuffer(k);
-  if(b)play(b,k==='click'?.52:k==='hit'?.64:.86,0,k==='reload'?[.94,1.155,.73][index]||1:1,k!=='click'&&k!=='win'&&k!=='lose')
+  if(b)play(b,k==='click'?.52:k==='hit'?.64:(k==='slide'||k==='vault')?.34*clip(prefs.footVolume/60,0,1.4):.86,0,k==='reload'?[.94,1.155,.73][index]||1:1,k!=='click'&&k!=='win'&&k!=='lose')
  }
  function helicopter(volume){
   let v=clip(Number(volume)||0);

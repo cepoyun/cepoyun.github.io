@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.2
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.7.0
 
 Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
@@ -13,13 +13,17 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 05 · Buz Limanı | Tersane, yük vinci ve silo |
 | 06 · Safran | Meydan, çarşı ve kemer |
 
-Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** ile ekipmanını incele. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
+Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
 
 Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
 
 Menüde silahı da üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
 
-Dokunmatik çubuğu ileri iterek koş. Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
+Dokunmatik çubuğu hafifçe iterek yürü. Tam ileri iterek koş, üst sınırını geçerek depar at. Koşucu düğmesiyle otomatik deparı aç. Durdurmak için tekrar dokun, çubuğu geri çek veya nişan al. Klavyede W tuşuna çift basarak otomatik deparı açabilir, S ile durdurabilir ve X tuşuna basılı tutarak yavaş yürüyebilirsin.
+
+Ayarlar → Kendi adım sesin ile yürüyüş, koşu, iniş ve kayma sesini değiştirebilirsin. Başlangıç değeri %60. Sıfırda kendi hareket seslerin kapanır. Seçim aynı tarayıcıya kaydedilir.
+
+Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
 
 Altı haritanın her birinde duvar yüzlerinin yarısında küçük OA işaretleri var. Bazı tabelaların sağ kenarında ve ahşap kasalarda da aynı işaret yer alıyor. Konumları maçtan maça değişmiyor.
 
@@ -36,6 +40,7 @@ npm test
 Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde oluşur. GitHub Pages için dist içeriğini deponun kökündeki sbm dizinine kopyala. Eski yanki ve veyra bağlantıları bu dizine yönlendirir. Sürüm parametreleri index.tpl, theme.css, build.cjs ve test.cjs içinde eşleşmeli.
 
 - arena.js altı ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
+- footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
 - soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
 - ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.
@@ -43,4 +48,4 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 
 İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
 
-test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, kamera çarpışmasını, silahları, siper aşmayı, kayıt geçişini, kontrol yerleşimini ve 18 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.
+test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 18 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.

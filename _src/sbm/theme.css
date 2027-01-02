@@ -166,6 +166,11 @@
 #fileName{display:block;font:800 3.7rem/.94 BC;letter-spacing:.045em}
 #fileTools{position:absolute;top:.78rem;right:.78rem;display:flex;gap:.42rem}
 #fileTools button{position:static;font:700 1.14rem BC;letter-spacing:.08em;min-height:32px;padding:.55em .86em;background:#061019cc}
+#spin:not([hidden])~#fileTools{left:.78rem;justify-content:space-between;pointer-events:none}
+#spin:not([hidden])~#fileTools button{pointer-events:auto;padding-inline:.55em}
+#motions{position:absolute;bottom:.56rem;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:min(94%,28rem);padding:3px;gap:2px;border:1px solid #99b3c638;border-radius:5px;background:#08111cde}
+#motions button{flex:1;min-width:0;padding:0 .15em;border:0;border-radius:3px;font:700 max(11px,1.16rem) BC;letter-spacing:.07em;color:#d4e2ec;background:transparent;min-height:clamp(29px,3.1rem,42px)}
+#motions button[aria-pressed="true"]{background:var(--hot);color:#101926}
 #fileTip{position:absolute;bottom:.71rem;left:.91rem;display:flex;align-items:center;gap:.4rem;color:#c4dae9;font:700 1.02rem BC;letter-spacing:.08em;pointer-events:none}
 .teamSheet #equip{grid-area:apply;height:3.74rem;font-size:1.58rem}
 @media(orientation:landscape) and (max-height:490px){
