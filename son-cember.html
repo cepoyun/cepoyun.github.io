@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 8.0 • Cep Oyun</title>
-<meta name="description" content="Son Çember 8.0 • Sekiz haritada tek kişi hayatta kal veya 4’e 4 takım ölüm maçına katıl. Online rakiplerle ya da çevrimdışı botlarla oyna.">
+<title>Son Çember 9.0 • Cep Oyun</title>
+<meta name="description" content="Son Çember 9.0 • Sekiz haritada tek kişi hayatta kal veya 4’e 4 takım ölüm maçına katıl. Online rakiplerle ya da çevrimdışı botlarla oyna.">
 <style>
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
@@ -537,6 +537,26 @@ em{font-style:normal;color:var(--gold)}
 }
 @container (max-width:300px){#gyroMenu span{display:none}}
 
+
+#homeFace9{width:clamp(27px,8.7cqw,40px);height:clamp(27px,8.7cqw,40px);object-fit:cover;border-radius:4px;border:1px solid #ffce74a3;flex:none}
+#faces9{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1.1cqw,7px);padding:10px 0}
+#faces9 button{position:relative;min-width:0;height:clamp(33px,min(12.6cqw,6.4cqh),65px);overflow:hidden;border-radius:4px;border:1px solid #bacdda59;background:#163340;font-size:11px;transition:border-color .14s}
+#faces9 canvas{height:100%;width:100%;display:block;object-fit:cover;object-position:50% 41%;opacity:.79}
+#faces9 button[aria-pressed=true]{border:2px solid var(--gold);box-shadow:0 0 6px #ffbf3d38}
+#faces9 [aria-pressed=true] canvas{opacity:1}
+#faces9 [aria-pressed=true]:after{content:'✓';position:absolute;bottom:-1px;right:-1px;background:var(--gold);padding:0 1px 0 4px;line-height:1.15;border-radius:4px 0 0;color:#09161e;font:bold 11px Arial}
+#kitInfo{z-index:1}
+#kitStage:after{position:absolute;content:'';inset:0;pointer-events:none;background:linear-gradient(180deg,#00111a61,transparent 24%,transparent 74%,#05131ca3);z-index:-1}
+#kitStage:before{position:absolute;content:'';inset:0;pointer-events:none;background:radial-gradient(ellipse at 53% 35%,var(--halo9),transparent 72%);z-index:-1}
+#kitIndex{letter-spacing:1.1px;font-size:clamp(14px,3.96cqw,19px)}
+#kitHint{max-width:42%;text-align:right;justify-content:flex-end;text-shadow:0 1px 4px #000}
+#kitHint i{order:1}
+#kitArms button{font-size:clamp(12px,3.6cqw,17px)}
+#kitArms button small{font-size:.78em;color:#b4c9ce;line-height:1;letter-spacing:.45px}
+#kitArms [aria-pressed=true] small{color:#ffdfa0}
+#kitArms svg{height:39%}
+@media(max-height:690px){#faces9{padding:6px 0}#kitArms small{display:none}#kitArms svg{height:46%}#kitName{font-size:30px}}
+@media(max-height:500px){#faces9{padding:4px 0}#faces9 button{height:28px}#kitName{font-size:20px}#kitMotion button{height:29px}#kitArms button{height:40px}}
 </style>
 </head>
 <body>
@@ -564,7 +584,7 @@ em{font-style:normal;color:var(--gold)}
 </section>
 <section id="cover">
 <div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ<span> DÜZENİ</span></button><button id="gyroMenu" class="square" aria-label="Jiroskop" title="Jiroskop"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-32 12 12)"/><path d="M12 2v20M8 3h8M10 21h4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>JİROSKOP</span></button><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　8.0</div></div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　9.0</div></div>
 <div id="dock">
 <div id="stats" role="group" aria-label="Oyun modu"><button id="circleMode" aria-pressed="true">TEKLİ <b>16</b></button><button id="teamMode" aria-pressed="false">TAKIM ÖLÜM MAÇI <b>4v4</b></button></div>
 <div id="mission"></div>
@@ -579,7 +599,7 @@ em{font-style:normal;color:var(--gold)}
 <button id="map7" aria-pressed="false" style="background-image:url('data:image/jpeg;base64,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')"><b><small>08　•　DENİZ</small>AÇIK DENİZ</b></button>
 </div>
 <button class="primary" id="play"   disabled><span id="playText">YÜKLENİYOR</span><small id="offHint">HAZIRLANIYOR…</small></button>
-<div class="links"><button id="armory"><i data-icon="kit"></i><span>TEÇHİZAT<small id="kitEquipped"></small></span></button><button id="profile"><i data-icon="cup"></i>İSTATİSTİKLER</button></div>
+<div class="links"><button id="armory"><canvas id="homeFace9" aria-hidden="true"></canvas><span>TEÇHİZAT<small id="kitEquipped"></small></span></button><button id="profile"><i data-icon="cup"></i>İSTATİSTİKLER</button></div>
 </div>
 </section>
 <section id="overlay" hidden><div class="panel" id="panel"></div></section>
@@ -649,6 +669,7 @@ em{font-style:normal;color:var(--gold)}
   <div id="kitHint"><i data-icon="spin"></i> DÖNDÜRMEK İÇİN SÜRÜKLE</div>
  </div>
  <div id="kitDesk">
+  <div id="faces9" role="group" aria-label="Operatör seç"></div>
   <div id="kitMotion" role="group" aria-label="Hareketi önizle">
    <button id="kitMotion0" data-icon="person">DURUŞ</button><button id="kitMotion1" data-icon="walk">YÜRÜ</button><button id="kitMotion2" data-icon="run">KOŞ</button>
   </div>
@@ -965,6 +986,14 @@ const cache = new WeakMap();
 // Bake one neutral photographic atlas shared by all bodies and view weapons.
 // DataTexture keeps the same orientation and pixel data on WebGL and CPU.
 const surfaces=new WeakMap();
+// All operators share the same material and one power-of-two texture even on the CPU path.
+const faces9=[0,1,4,7,3,5,6],alt9=[0,1,2,2,3,0,1];
+window.castTile=i=>(window.castAtlas?faces9:alt9)[i];
+window.faceReady=Promise.all([window.faceReady,new Promise(done=>{
+  const img=new Image();
+  img.onload=()=>{window.castAtlas=img;done()};img.onerror=()=>done();
+  img.src='port/oper9.webp';
+})]);
 window.rigSurface=function(T){
   if(surfaces.has(T))return surfaces.get(T);
   const img=window.rigAtlas;
@@ -1008,7 +1037,8 @@ function kit(T,variant,hero,low=false,team=-1){
         const side=photo.image.width,tile=document.createElement('canvas');
         tile.width=side*2;tile.height=side;
         const ctx=tile.getContext('2d');
-        ctx.drawImage(window.faceAtlas,side,0,side,side);
+        ctx.drawImage(window.faceAtlas,side,0,side,side/2);
+        if(window.castAtlas)ctx.drawImage(window.castAtlas,side,side/2,side,side/2);
         const pixels=ctx.getImageData(0,0,side*2,side).data;
         const lut=new Uint8Array(256);
         for(let i=0;i<256;i++)lut[i]=Math.round(255*Math.pow(i/255,.55));
@@ -1018,30 +1048,48 @@ function kit(T,variant,hero,low=false,team=-1){
             pixels[k]=pixels[k+1]=pixels[k+2]=lut[photo.image.data[j]];pixels[k+3]=255;
           }
         }
+        // Scatter broad, broken fabric patches over the camouflage quadrant.
+        // Use the other quadrants for plain canvas, leather, armour and metal.
+        for(let y=0;y<side/2;y++)for(let x=0;x<side/2;x++){
+          const a=Math.floor(x*512/side),b=Math.floor(y*512/side);
+          const dye=.54*patches[(a>>4)+32*(b>>4)]+.28*patches[(a>>3)+32*(b>>3)]+.18*patches[((a>>2)&31)+32*((b>>2)&31)]
+          const off=4*((y+side/2)*side*2+x)
+          const tone=dye<.283?.61:dye<.402?.793:dye<.563?.954:dye<.71?1.08:1.22
+          const w=Math.min(255,Math.max(0,(pixels[off]-173)*1.22+177)*tone)
+          pixels[off]=pixels[off+1]=pixels[off+2]=w
+        }
         map=new T.DataTexture(new Uint8Array(pixels.buffer),2*side,side);
         map.colorSpace=T.SRGBColorSpace;faces=true;
       }catch{}
     }
-    map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipMapLinearFilter;
+    map.anisotropy=2;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
     map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;map.needsUpdate=true;
     library={faces,photo:!!photo,sets:{},material:new T.MeshPhongMaterial({vertexColors:true,map,shininess:20,specular:0x161918})};
     cache.set(T,library);
   }
   const style=hero?-1:variant%6,heavy=style===0||style===4,scout=style===2||style===5;
+  const opID=hero?0:style+1;
   const key=(hero?'hero':variant%6)+(low?'low':'')+'_'+team;
   if(library.sets[key])return library.sets[key];
-  const colors=hero?[0x8e936d,0x6b6849,0x9c895f,0xe6c28a,0xf9b134]:[
-    [0x6f787b,0x483f39,0x745644,0xc18b62,0xff471b],
-    [0x84715c,0x4f534a,0x88836b,0xc8c194,0xff5921],
-    [0x987361,0x595142,0x675540,0xb0a184,0xff6146],
-    [0x426363,0x263b43,0x5d696b,0xfbc682,0xff3e24],
-    [0xb7a588,0x755744,0x8c6d50,0xdfb886,0xee421e],
-    [0x698555,0x423d2d,0x656039,0xdec58a,0xff672c]][variant%6];
+  // Never repaint a skin in a team match. IFF panels are visible on
+  // both shoulders, the carrier, helmet and pack at either detail level.
+  const look9=hero?0:style+1;
+  const colors=[
+    [0x7a8950,0x585238,0xb89860,0xe6c28a,0xf9b134,0x77844c,0x665234],
+    [0x354a65,0x1b2736,0x576777,0xadbaca,0xf6b941,0x364b63,0x252931],
+    [0xeae9dc,0x296775,0xaebcc1,0xf3f1e1,0x28c7c8,0xa4c5ce,0x475961],
+    [0x323341,0x211f2a,0x555460,0xa7877c,0xd04a42,0x393644,0x342832],
+    [0xab4e2c,0x4b3023,0x875337,0xe6bc7e,0xf4b65d,0x405a70,0x734227],
+    [0xd5aa6c,0x735239,0x98633b,0xe6cda0,0xcc6536,0xba894e,0x855c3c],
+    [0x657346,0x35442c,0x818b49,0xc3bc83,0xa5c961,0x455632,0x514b32]
+  ][look9];
   const squad=team===0||team===1,blue=team===0;
-  const cloth=squad?(blue?0x486782:0x8e5346):colors[0],
-        vest=squad?(blue?0x303e4c:0x513935):colors[1],
-        khaki=squad?(blue?0x4f5963:0x694f40):colors[2],
-        trim=squad?0xe7dfc9:colors[3],red=squad?(blue?0x28bbff:0xff3928):colors[4];
+  const [cloth,vest,khaki,trim,accent,trouser,hide9]=colors;
+  const red=squad?(blue?0x28bbff:0xff3928):accent;
+  const shield9=look9===1,snow9=look9===2,shade9=look9===3,field9=look9===4,desert9=look9===5,woods9=look9===6;
+  const narrow9=snow9||shade9;
+  const mantle9=desert9?0x993b25:shade9?0x762437:snow9?0x387f8b:woods9?0x667942:vest;
+  const shoulder9=[.216,.232,.19,.185,.213,.214,.205][look9];
   const blk=0x17191b,metal=0x353837,strap=0x333129,iron=0x59605b;
   const seg=hero?16:10, tau=Math.PI*2, pi=Math.PI;
   const obj={material:library.material};
@@ -1052,7 +1100,8 @@ function kit(T,variant,hero,low=false,team=-1){
     const gun=name.startsWith('gun'),leather=name==='boot'||name==='fore';
     function surface(u,v,camo,col){
       if(!library.photo){uv.push((camo?.52:.02)+.46*u,v);return}
-      let tile=camo?2:gun||col===iron||col===metal||col===red?0:leather||col===blk?1:3;
+      const print=camo&&(hero||woods9||desert9||snow9&&name==='thigh'||snow9&&name==='shin')
+      let tile=print?2:gun||col===iron||col===metal||col===red?0:leather||col===blk||col===hide9||field9&&col===cloth?1:3;
       uv.push((.008+.5*(tile&1)+.484*u)*(library.faces?.5:1),.008+.5*(tile>>1)+.484*(1-v));
     }
     const colorAt=(light)=>{c.push(light*color.r,light*color.g,light*color.b)};
@@ -1108,19 +1157,21 @@ function kit(T,variant,hero,low=false,team=-1){
         [.072,.073,.087,-.021,.549,.98],[.09,.077,.09,-.019,.437,.98],
         [.106,.077,.085,-.019,.303,.88],[.127,.077,.094,-.018,.205,.93],
         [.151,.079,.09,-.014,.082,.66],[.184,.077,.081,-.009,.019,.43]];
-      const N=hero?18:14;
+      const N=18, width=[1.06,1.09,1.014,1.032,1.066,1.075,1.06][opID];
+      const jaw=[1,1.09,.96,.96,1,1.04,1.09][opID],nose=[1,1.05,.87,.93,1.1,1.12,.8][opID];
       for(let i=0;i<rings.length;i++){
         const [y,w,d,z,vv,shade]=rings[i];
         for(let j=0;j<=N;j++){
           const a=pi*(j/N-.5),sn=Math.sin(a),cs=Math.cos(a);
           const bridge=[0,0,.003,.009,.021,.015,.011,.003,0,0][i]*Math.exp(-sn*sn*14);
           const q=p.length/3;
-          p.push(-sn*w,y,z-d*cs-bridge);
+          const cheek=.003*Math.exp(-((Math.abs(sn)-.46)**2)*14)*(i===5?1:i===4?.66:0);
+          p.push(-sn*w*width*(i<3?jaw:1),y,z-d*cs-bridge*nose-cheek);
           v.set(-sn*(1+bridge*140),i<2?-.35:i===4?.125:.019,-cs).normalize();
           n.push(v.x,v.y,v.z);
-          const ao=shade*(.63+.37*cs);
+          const ao=shade*(.69+.43*cs);
           c.push(ao,ao,ao);
-          uv.push(.5+.25*((tile&1)+.5+sn*.423),.5*((tile>>1)+vv));
+          uv.push(.5+.25*((tile&1)+.5+sn*.443),.25*((tile>>1)+vv));
           if(i&&j)ix.push(q-N-2,q-N-1,q-1,q-N-1,q,q-1);
         }
       }
@@ -1128,20 +1179,30 @@ function kit(T,variant,hero,low=false,team=-1){
     if(low){
       const simple={
         chest(){
-          loft(vest,[[-.055,.163,.113],[.132,.18,.142],[.463,.226,.145],[.567,.135,.113],[.626,.069,.064]],false,7);
-          b(khaki,0,.311,.173,.287,.339,.164);
-          b(red,0,.426,-.151,.286,.058,.021);
-          b(red,0,.387,.261,squad?.254:.142,squad?.081:.045,.018);
+          loft(trouser,[[-.07,.15,.104],[.085,.182,.127]],false,6);
+          loft(shield9||hero?vest:cloth,[[.06,.18,.126],[.195,.172,.134],[.467,.23,.144],[.567,.135,.113],[.626,.069,.064]],false,8);
+          if(desert9||woods9||shade9)
+            loft(mantle9,[[woods9?.343:.445,woods9?.27:.22,.168],[.528,woods9?.29:.234,.166],[.619,.102,.116]],false,8);
+          if(desert9)loft(cloth,[[-.13,.248,.167],[.216,.18,.147]],false,7);
+          if(shield9)b(khaki,0,.431,.012,.544,.183,.251);
+          if(!field9&&!shade9&&!desert9)b(woods9?vest:khaki,0,.31,.174,.287,.339,.149);
+          const rear=field9||shade9?.163:desert9?.201:.25;
+          b(red,0,.426,-.166,.229,.05,.023);
+          b(red,0,.377,rear,squad?.238:.133,squad?.079:.036,.022);
         },
         head(){
-          loft(blk,[[0,.068,.085],[.097,.087,.112],[.16,.11,.137],[.22,.089,.108],[.251,.001,.001]],false,7);
-          b(library.faces?0x95694d:red,0,.091,-.096,.127,.093,.033);
-          if(squad)loft(red,[[.155,.114,.135],[.184,.11,.13]],false,7);
+          const cap=[khaki,0x79503a,0xd0d6ce,0x23212c,0x5b2125,0xb68e60,0x4f6138][opID];
+          const size=[.113,.087,.098,.116,.105,.098,.135][opID]
+          loft([0xae7d62,0x875337,0xe5ac94,0xb68361,0xb59174,0xb8825d,0x967459][opID],[[0,.058,.081],[.084,.083,.109],[.16,.079,.099]],false,7);
+          loft(cap,[[.124,size,.122],[.18,size,.127],[.236,size*.61,.076],[.25,.001,.001]],false,7)
+          if(opID===5||opID===6)b(cap,0,.146,-.104,size*2,.022,.152);
+          if(opID===3||opID===6)b(cap,0,.084,.079,.171,.19,.141);
+          if(opID===2)b(0x8a462e,-.06,.019,.123,.047,.211,.067,-.34);
         },
-        arm(){loft(cloth,[[-.34,.056,.06],[-.062,.094,.096],[.072,.031,.037]],false,6);b(red,0,-.11,0,.18,.058,.17)},
-        fore(){loft(vest,[[-.38,.042,.045],[-.11,.072,.071],[.03,.057,.063]],false,6)},
-        thigh(){loft(cloth,[[-.46,.076,.08],[-.14,.111,.106],[.037,.089,.103]],false,6)},
-        shin(){loft(vest,[[-.42,.059,.061],[-.173,.078,.084],[.02,.071,.076]],false,6)},
+        arm(){loft(cloth,[[-.34,.056,.06],[-.062,.094,.096],[.072,.031,.037]],false,6);b(red,0,-.11,0,.182,squad?.096:.047,.174)},
+        fore(){loft(hero?0xb5825b:shield9?vest:cloth,[[-.38,.042,.045],[-.11,.072,.071],[.03,.057,.063]],false,6)},
+        thigh(){loft(trouser,[[-.46,.076,.08],[-.14,.111,.106],[.037,.089,.103]],false,6)},
+        shin(){loft(shield9||shade9?vest:trouser,[[-.42,.059,.061],[-.173,.078,.084],[.02,.071,.076]],false,6)},
         boot(){b(blk,0,-.029,-.055,.137,.128,.273)}
       };
       if(simple[name])simple[name]();
@@ -1157,7 +1218,204 @@ function kit(T,variant,hero,low=false,team=-1){
     block.dispose();cyl.dispose();
   }
   part('chest',(b,f,t)=>{
-    f(cloth,[[-.079,.13,.084,0,0,.69],[-.03,.18,.123],[.09,.16,.119],[.146,.167,.121],[.32,.191,.124],[.45,.221,.126],[.514,.226,.105],[.556,.157,.099],[.612,.073,.071]],true);
+    if(!hero){
+      // The same articulated skeleton carries each tailored layer. All
+      // fittings are baked into the chest, including straps and lashing.
+      // Bend webbing over the shoulders rather than leaving a straight
+      // plate floating at the edge of a moving silhouette.
+      function web(col,width,thickness,path){
+        for(let j=1;j<path.length;j++){
+          const [x,y,z]=path[j-1],[X,Y,Z]=path[j],dx=X-x,dy=Y-y,dz=Z-z
+          b(col,(x+X)/2,(y+Y)/2,(z+Z)/2,width,Math.hypot(dx,dy,dz)+.005,thickness,
+            Math.atan2(dz,dy),0,-Math.atan2(dx,Math.hypot(dy,dz)))
+        }
+      }
+      f(trouser,[[-.093,.125,.079],[-.045,.193,.117],[.078,.181,.129]],true);
+      f(cloth,[[.04,.182,.13],[.102,.193,.137],[.15,.177,.122],[.234,narrow9?.164:.178,.124],[.36,.203,.139],[.445,.22,.145],[.511,.233,.124],[.56,.165,.109],[.62,.076,.082]],woods9||desert9,12,.88);
+      f(vest,[[.035,.185,.134],[.084,.193,.143],[.102,.183,.134]],false,10,.77);
+      b(iron,0,.069,-.149,.081,.048,.014);
+      b(blk,0,.068,-.159,.052,.027,.011);
+      for(const side of [-1,1]){
+        // Utility pouches, stitched leather flaps and anodized snaps.
+        const cx=side*.175;
+        b(vest,cx,.072,-.049,.061,.114,.125);
+        b(khaki,cx+side*.009,.092,-.051,.061,.047,.128);
+        b(iron,cx+side*.041,.076,-.05,.01,.018,.023);
+      }
+      let badge=.174,badgeY=.384;
+      if(shield9){
+        // Broad neck guard, segmented armour, overlapping front and back plates.
+        f(vest,[[.108,.168,.126],[.152,.19,.142],[.38,.225,.172],[.502,.215,.146],[.563,.147,.133]],false,12,.56);
+        f(khaki,[[.471,.184,.146],[.528,.184,.155],[.574,.154,.134],[.638,.133,.113],[.645,.09,.096]],false,12,.65);
+        for(let sign of [-1,1]){
+          for(let j=0;j<3;j++){
+            const y=.167+j*.053;
+            b(blk,0,y,sign*.165,.33,.063,.033);
+            b(khaki,0,y+.01,sign*.183,.319,.039,.014,.12*sign);
+            b(vest,0,y+.002,sign*.194,.271,.017,.009);
+          }
+          f(0x455767,[[.275,.111,.015,sign*.18],[.331,.169,.032,sign*.17],[.422,.171,.031,sign*.169],[.514,.123,.019,sign*.16],[.531,.082,.009,sign*.151]],false,8,.45);
+          // A clipped-corner armour inset with a raised perimeter and fasteners.
+          f(vest,[[.326,.101,.005,sign*.201],[.348,.123,.01,sign*.202],[.445,.123,.01,sign*.202],[.479,.094,.009,sign*.2],[.496,.059,.006,sign*.194]],false,8,.43);
+          b(0x344456,0,.405,sign*.212,.205,.133,.008);
+          for(let edge of [-1,1]){
+            b(0x60707b,.099*edge,.397,sign*.219,.006,.104,.007);
+            for(let y of [.352,.458])b(iron,.084*edge,y,sign*.221,.009,.011,.006)
+          }
+          for(let i=-1;i<=1;i++)b(blk,i*.041,.362,sign*.218,.032,.009,.008,0,0,.27);
+          for(let i=0;i<3;i++)b(accent,(i-1)*.042,.433,sign*.221,.02,.039,.012,0,0,-.48);
+          f(vest,[[.446,.077,.115,0,sign*.216],[.492,.089,.137,0,sign*.212],[.553,.076,.12,0,sign*.194],[.584,.054,.088,0,sign*.182],[.599,.016,.041,0,sign*.179]],false,8,.75);
+          b(accent,sign*.205,.504,-.127,.048,.022,.01,.159,0,-sign*.27);
+          b(blk,sign*.142,.058,.149,.089,.16,.095);
+          b(iron,sign*.142,.098,.201,.085,.054,.018);
+          b(vest,sign*.142,.086,.213,.043,.023,.009);
+        }
+        badge=.224;
+      }else if(field9){
+        // Russet bomber jacket, fur collar, diagonal satchel and mechanic's roll.
+        f(0x69361e,[[.024,.193,.139],[.07,.201,.144],[.102,.199,.143]],false,10,.73);
+        f(cloth,[[.08,.201,.15],[.126,.217,.157],[.208,.194,.147],[.41,.214,.156],[.471,.21,.149]],false,12,.85);
+        f(trim,[[.473,.179,.129],[.531,.201,.149],[.588,.142,.137],[.608,.115,.124],[.614,.093,.116]],false,12);
+        b(0x211e1c,0,.342,-.154,.092,.421,.02);
+        for(let sign of [-1,1]){
+          b(0xd38747,sign*.051,.288,-.172,.008,.374,.009);
+          b(khaki,sign*.077,.477,-.147,.074,.192,.035,0,0,-sign*.28);
+          b(trim,sign*.057,.508,-.17,.03,.144,.035,0,0,-sign*.28);
+          b(vest,sign*.133,.159,-.123,.099,.113,.044,0,sign*.45);
+          b(khaki,sign*.134,.202,-.143,.104,.046,.026,0,sign*.45);
+          b(trim,sign*.126,.188,-.164,.015,.015,.01);
+          web(vest,.051,.018,[[-.131,.125,sign*.161],[.104,.457,sign*.162],[.142,.537,sign*.105],[.136,.579,0]]);
+          b(0xbf7a48,-.025,.296,sign*.172,.007,.389,.009,0,0,-.614);
+          b(iron,.083,.421,sign*.178,.063,.036,.011,0,0,-.614);
+          b(hide9,.084,.422,sign*.185,.046,.017,.008,0,0,-.614);
+        }
+        for(let side of [-1,1]){
+          // Double-stitched yoke and eased seams above the belt.
+          web(0x6b311e,.009,.008,[[0,.421,.155],[.094*side,.455,.14],[.169*side,.469,.087]])
+          web(0xdc8750,.004,.006,[[0,.428,.156],[.094*side,.462,.14],[.169*side,.476,.087]])
+          b(0x743622,.139*side,.23,.112,.01,.187,.009,0,.32*side,.12*side)
+        }
+        f(vest,[[.011,.112,.026,.152,-.071],[.036,.134,.063,.167,-.061],[.186,.136,.063,.16,-.061],[.221,.114,.034,.151,-.055]],false,10,.41);
+        b(khaki,-.057,.154,.227,.251,.091,.019,.092,0,-.091);
+        for(let sign of [-1,1]){
+          b(vest,-.058+sign*.078,.119,.241,.022,.106,.019,0,0,-.05);
+          b(trim,-.058+sign*.078,.093,.252,.034,.022,.008);
+        }
+        for(let i=0;i<4;i++){
+          const x=.09+.024*i;
+          b(i%2?trim:iron,x,.191,.153,.018,.102,.025,0,0,-.04*i);
+          b(vest,x,.116,.163,.021,.103,.027)
+        }
+        badge=.191;badgeY=.447;
+      }else{
+        f(vest,[[.127,.165,.121],[.159,.18,.141],[.362,.207,.153],[.449,.187,.139]],false,10,.62);
+        const count=shade9?4:3;
+        for(let j=0;j<count;j++){
+          const x=(j-(count-1)/2)*(shade9?.064:.081);
+          b(blk,x,.251,-.156,.057,.162,.036);
+          b(khaki,x,.222,-.176,shade9?.053:.076,.115,.059);
+          b(vest,x,.216,-.209,.021,.111,.009);
+          b(trim,x,.254,-.216,.023,.015,.008);
+        }
+        for(let side of [-1,1]){
+          b(vest,side*.144,.419,-.129,.053,.268,.044,-.139,0,side*.22);
+          b(vest,side*.131,.414,.141,.052,.28,.038,.147,0,side*.19);
+          b(metal,side*.147,.389,-.157,.058,.056,.02);
+          b(iron,side*.147,.389,-.172,.036,.009,.01);
+        }
+        if(snow9){
+          // A folded hood and tall split rescue pack, coiled climbing rope.
+          f(0x367282,[[.455,.202,.123],[.53,.227,.142],[.589,.173,.147],[.622,.121,.109]],false,12);
+          f(cloth,[[.372,.089,.029,.156],[.464,.179,.081,.162],[.591,.178,.068,.141],[.645,.118,.051,.105],[.652,.09,.043,.091]],false,10);
+          f(vest,[[.079,.091,.031,.167],[.116,.159,.084,.173],[.36,.158,.089,.174],[.472,.134,.063,.159],[.494,.09,.053,.16]],false,10,.51);
+          b(khaki,0,.307,.257,.189,.281,.031);
+          b(0x315e6a,0,.321,.275,.106,.226,.013)
+          b(trim,0,.312,.283,.023,.177,.009)
+          b(vest,0,.401,.285,.111,.039,.012)
+          for(let j=-1;j<=1;j++)b(accent,j*.026,.4,.296,.014,.021,.008,0,0,-.41)
+          for(let side of [-1,1]){
+            b(vest,side*.097,.29,.261,.025,.292,.036);
+            b(blk,side*.098,.264,.284,.032,.044,.025);
+            b(iron,side*.098,.261,.301,.021,.013,.008);
+            t(khaki,side*.144,.226,.223,.037,.2,.036)
+            t(vest,side*.144,.314,.223,.039,.034,.038)
+          }
+          for(let ring=0;ring<4;ring++)for(let i=0;i<10;i++){
+            const a=i*tau/10,r=.122-ring*.012
+            b(i===6||i===2?vest:0xe88534,r*Math.cos(a),.23+r*Math.sin(a),.293+ring*.005,.017,r*.694,.018,0,0,a)
+          }
+          badge=.303;badgeY=.407;
+        }
+        if(shade9){
+          // Tapered shoulder scarf with a hanging tail and a close-fitting sling.
+          f(mantle9,[[.305,.086,.124,-.037,.057],[.419,.191,.173,-.007],[.517,.216,.161],[.558,.197,.148],[.629,.116,.121]],false,12);
+          f(0x9d3342,[[.518,.216,.162],[.556,.211,.156],[.591,.143,.127]],false,10);
+          for(let i=0;i<3;i++)web(i===1?0x7a2638:0x953749,.074-i*.012,.014,[[.041+i*.014,.12+i*.039,.172],[.099+i*.007,.361,.164+i*.012],[.124,.454,.137+i*.008],[.094,.532,.141+i*.006]])
+          web(0xb1535c,.007,.009,[[.062,.134,.182],[.081,.344,.188],[.1,.442,.162]])
+          web(blk,.057,.02,[[.124,.124,.139],[.055,.221,.187],[-.093,.421,.185],[-.144,.524,.132],[-.129,.574,.02]]);
+          b(0x413b46,-.043,.353,.196,.007,.185,.006,0,0,.637);
+          b(iron,-.058,.396,.201,.071,.04,.017,0,0,.65)
+          b(blk,-.057,.395,.212,.034,.022,.015,0,0,.65)
+          for(let j=0;j<6;j++){
+            let x=.065-.026*j,y=.219+.034*j
+            b(trim,x,y,.205,.026,.063,.026,0,0,-.91)
+            b(vest,x,y,.213,.027,.031,.026,0,0,-.91)
+          }
+          badge=.192;badgeY=.121;
+        }
+        if(desert9){
+          // Sand canvas field coat with a woven terracotta shawl.
+          f(cloth,[[-.157,.242,.176,.029],[-.133,.241,.175,.027],[.002,.218,.146,.013],[.136,.194,.139,.005]],true,14,.88);
+          f(khaki,[[-.143,.242,.178,.027],[-.122,.24,.176,.026]],false,14,.88);
+          f(vest,[[.047,.211,.154,.011],[.106,.205,.152,.01]],false,12,.79);
+          f(mantle9,[[.279,.079,.093,-.102,-.052],[.391,.17,.155,-.03],[.464,.229,.185],[.555,.262,.154],[.609,.129,.128],[.63,.117,.115]],true,14);
+          f(0xcb6a3c,[[.466,.23,.188],[.498,.247,.177],[.547,.261,.158]],false,14);
+          f(mantle9,[[.247,.128,.031,.169,.055],[.361,.183,.063,.164,.037],[.501,.212,.046,.143],[.549,.165,.045,.118]],true,12);
+          for(let i=0;i<10;i++)b(i%3===0?trim:0xb25127,.173-i*.029,.248+Math.abs(4-i)*.006,.197,.012,.061,.013,0,0,.067*i)
+          web(vest,.053,.025,[[-.153,.134,.189],[-.109,.192,.232],[.112,.449,.232],[.156,.533,.166],[.13,.579,.031]]);
+          b(trim,.119,.471,.225,.064,.027,.013,-.47,0,-.55)
+          for(let i=0;i<6;i++){
+            let x=-.111+.033*i,y=.208+i*.039
+            b(0xb78245,x,y,.246,.019,.069,.029,0,0,-.724)
+            b(0x603b1d,x,y,.255,.02,.039,.026,0,0,-.724)
+          }
+          for(let j=0;j<3;j++){
+            const y=.357+j*.045
+            web(j===1?0xc16c37:0x732b1d,.007,.008,[[-.129,y+.021,.183],[.029,y,.228],[.184,y+.023,.191]])
+          }
+          t(vest,.016,.095,.201,.062,.348,.062,0,0,pi/2);
+          for(let side of [-1,1])t(khaki,side*.106,.095,.201,.067,.028,.067,0,0,pi/2);
+          badge=.237;badgeY=.431;
+        }
+        if(woods9){
+          // Layered scrim cape. Strips are baked, opaque and deterministic.
+          f(vest,[[.066,.169,.062,.135],[.284,.192,.127,.155],[.433,.22,.108,.129],[.497,.133,.071,.128]],true,12);
+          f(mantle9,[[.34,.231,.189,.023],[.453,.284,.222,.022],[.522,.266,.193,.016],[.602,.183,.156],[.633,.117,.118]],true,12);
+          const weave=[0x667b36,0x9a9b58,0x405628,0x495929,0x72783c,0x3b4e32];
+          for(let i=0;i<54;i++){
+            const a=i*2.39996,cs=Math.cos(a),sn=Math.sin(a),h=.09+.133*Math.abs(Math.sin(i*13.72)),y=.514+.029*Math.sin(i*.69)
+            const w=.025+.011*Math.sin(i*1.7),d=.021+.01*Math.sin(i*.865);
+            f(weave[i%6],[[y-h,.003,.005,sn*.22+.025,cs*.291+.037*Math.sin(i*4)],[y-h*.51,w,d,sn*.224+.024,cs*.272],[y,w*.5,d*.6,sn*.165+.029,cs*.246]],true,4);
+          }
+          for(let i=0;i<26;i++){
+            const x=(i-13)*.015,y=.231+.075*Math.sin(i*1.04),z=.285-.048*(x/.185)**2
+            f(weave[(i+3)%6],[[y-.113,.003,.001,z+.007,x+.041*Math.sin(i*17.3)],[y,.031,.019,z,x],[y+.156,.021,.018,z-.049,x*.86]],true,4);
+          }
+          badge=.303;badgeY=.339;
+        }
+      }
+      if(squad){
+        for(let s of [-1,1]){
+          b(red,s*.144,.426,-.15,.056,.145,.032,-.105,s*.34,s*.158)
+          if(shield9||snow9||woods9)b(red,s*.129,.45,.143,.053,.144,.032,.141,-s*.27,s*.163)
+        }
+        b(blk,0,badgeY,badge,.229,.084,.016);
+        b(red,0,badgeY,badge+.013,.209,.065,.014);
+        for(let i=-1;i<=1;i++)b(trim,.032*i,badgeY,badge+.023,.013,.04,.006,0,0,-.34)
+      }
+      return
+    }
+    f(trouser,[[-.079,.13,.084,0,0,.69],[-.03,.18,.123],[.09,.16,.119],[.146,.167,.121],[.32,.191,.124],[.45,.221,.126],[.514,.226,.105],[.556,.157,.099],[.612,.073,.071]],true);
     f(vest,[[.129,.18,.132,0,0,.56],[.154,.192,.143],[.4,.21,.153],[.495,.183,.143],[.537,.103,.107]],false,seg,.63);
     f(strap,[[.041,.18,.132],[.102,.185,.134]],false,seg,.72);
     b(metal,0,.074,-.138,.083,.05,.017);
@@ -1280,146 +1538,208 @@ function kit(T,variant,hero,low=false,team=-1){
     f(khaki,[[.525,.112,.12],[.552,.124,.11],[.575,.109,.108],[.602,.093,.097],[.628,.084,.084]],false,seg);
   });
   part('head',(b,f,t,face)=>{
-    if(library.faces){
-      const tile=hero?0:[1,0,2,3,0,1][style],shell=heavy||hero;
-      const hair=[0x31251e,0x452b22,0x271a15,0x665851][tile];
-      const skin=[0x9e6748,0x70422d,0xb47b57,0x977059][tile];
-      // Neck, rear jaw and hair merge into the exposed front. Raised ear
-      // defenders leave a skin strip visible under each temple strap.
-      f(skin,[[-.025,.056,.059,.01],[.04,.061,.064,.009],[.073,.074,.076,.005],[.141,.073,.074,.01]]);
-      f(hair,[[.062,.075,.055,.034],[.112,.079,.083,.023],[.174,.084,.089,.019],[.219,.066,.068,.009],[.239,.001,.001]]);
-      face(tile);
-      if(scout){
-        f(vest,[[.023,.092,.072,.044],[.08,.092,.067,.064],[.138,.096,.064,.054],[.148,.108,.115,.024],[.21,.095,.125,.003],[.245,.053,.073],[.25,.001,.001]],true);
-        b(khaki,0,.156,-.115,.165,.015,.088,.08);
-      }else if(shell){
-        f(khaki,[[.137,.099,.118],[.155,.112,.134],[.193,.108,.129],[.229,.084,.103],[.246,.047,.056],[.251,.001,.001]],true);
-        f(strap,[[.14,.109,.131],[.15,.114,.136],[.16,.113,.134]]);
-        b(metal,0,.188,-.126,.051,.063,.016,.28);
-        b(blk,0,.181,-.139,.028,.034,.019,.28);
-        for(let s of [-1,1]){
-          b(vest,s*.091,.197,.009,.022,.017,.13,0,0,s*.61);
-          b(khaki,s*.054,.232,.014,.028,.012,.113,0,0,s*.58);
-          b(iron,s*.079,.189,.093,.028,.018,.026,0,s*.54);
-        }
-      }else{
-        f(vest,[[.139,.087,.112],[.175,.093,.114],[.213,.082,.096],[.231,.05,.057],[.238,.002,.004]],false,14);
-        f(khaki,[[.139,.092,.114],[.145,.096,.117],[.17,.093,.115]],true,14);
-      }
-      const r=shell?.113:.097;
-      if(squad)f(red,[[.159,r,r+.023],[.18,r-.002,r+.02]]);
-      for(let s of [-1,1]){
-        b(strap,s*.081,.125,.01,.017,.132,.031,.08,0,-s*.16);
-        t(blk,s*.09,.093,.006,.046,.034,.039,0,0,pi/2);
-        t(vest,s*.109,.094,.006,.039,.013,.032,0,0,pi/2);
-        t(metal,s*.117,.094,.006,.018,.007,.017,0,0,pi/2);
-        b(strap,s*.066,.047,-.057,.009,.119,.016,.8,0,-s*.28);
-        b(iron,s*.077,.067,-.041,.014,.022,.023,.8);
-      }
-      if(hero||heavy){
-        b(metal,0,.171,.127,.119,.042,.022);
-        b(blk,0,.167,.14,.083,.029,.009);
-        for(let s of [-1,1])b(red,s*.023,.171,.147,.021,.012,.009);
-      }
-      b(blk,-.096,.068,-.058,.007,.007,.139,-.38);
-      b(blk,-.074,.042,-.124,.049,.008,.008,0,.31);
-      t(metal,-.048,.042,-.132,.011,.029,.011,0,0,pi/2);
-      return;
+    const id=opID,thin=id===2||id===3
+    const tile=window.castTile(id),hair=[0x30221a,0x38241d,0x813922,0x301d1a,0x93908a,0x291914,0x181815][id]
+    const skin=[0xaf7553,0x774a36,0xe39f7d,0xbc8365,0xba8565,0xad7147,0xae7f57][id]
+    const scarf=[0x454333,0x232831,0x568288,0x71292c,0x47382d,0x964529,0x42432b][id]
+    // Variable nape, temples and jaw. The frontal profile is continuous across the bridge.
+    f(skin,[[-.058,.052,.059,.019],[.004,.059,.068,.019],[.07,.073,.079,.007],[.13,.075,.084,.002],[.177,.078,.086],[.206,.06,.067],[.226,.002,.002]],false,14)
+    f(scarf,[[-.046,.097,.105,.015],[-.026,.102,.106,.009],[-.005,.084,.084,.016],[.014,.071,.075,.018]],true)
+    if(id!==1){
+      f(hair,[[.048,.058,.055,.038],[.096,.081,.08,.025],[.157,.083,.092,.013],[.176,.083,.101,-.001],[.207,.074,.08],[.227,.056,.054],[.239,.001,.001]],false,16)
     }
-    f(0x292824,[[-.029,.066,.059,-.013],[.031,.073,.085,-.025],[.067,.084,.109,-.024],[.123,.097,.104],[.189,.092,.094],[.23,.052,.056]]);
-    f(hero?0x344543:0x633624,[[.079,.082,.114,-.011],[.097,.103,.132,-.012],[.141,.107,.13,-.012],[.147,.098,.12]],false,seg,.8);
-    b(hero?0x86b5b3:0xf58933,0,.13,-.144,.115,.009,.006);
-    if(scout){
-      f(khaki,[[.028,.115,.125,.046],[.067,.125,.123,.061],[.154,.134,.161,.019],[.205,.12,.151],[.25,.094,.114],[.271,.044,.06],[.275,.004,.004]],true)
-      f(vest,[[.142,.124,.16],[.16,.129,.153],[.172,.118,.145]],false)
-      b(vest,0,.152,-.154,.185,.019,.059,-.126)
-    }else f(hero?vest:heavy?khaki:metal,[[.125,.121,.14,0,0,.6],[.153,.127,.147],[.21,.117,.138],[.25,.088,.098],[.266,.04,.049],[.269,.001,.001]],true);
-    f(strap,[[.137,.126,.146],[.144,.13,.15],[.162,.13,.15],[.165,.124,.146]]);
-    if(squad)f(red,[[.162,.13,.153],[.193,.125,.149]]);
-    // Segmented padded ear cups and sloping ballistic shell trim.
+    if(library.faces)face(tile)
+    else{
+      f(skin,[[0,.024,.048,-.042],[.034,.072,.081,-.02],[.097,.077,.094,-.019],[.164,.079,.088,-.015]])
+      for(const s of [-1,1])b(hair,s*.034,.109,-.109,.041,.009,.009,0,-s*.29)
+      b(hair,0,.039,-.105,.047,.006,.006)
+    }
     for(const s of [-1,1]){
-      t(blk,s*.139,.089,.013,.043,.022,.034,0,0,pi/2)
-      t(iron,s*.151,.089,.013,.023,.005,.022,0,0,pi/2)
-      b(vest,s*.105,.204,.026,.018,.019,.125,0,0,s*.19);
-      b(khaki,s*.071,.235,.014,.031,.019,.128,0,0,s*.64)
-      b(blk,s*.045,.083,-.142,.081,.009,.014,.08,-s*.26,s*.16)
-      b(iron,s*.059,.118,-.156,.013,.013,.004,0,-s*.26)
+      f(skin,[[.053,.004,.008,-.012,s*.077],[.062,.01,.015,-.011,s*.079],[.083,.013,.019,-.012,s*.079],[.102,.012,.017,-.014,s*.079],[.112,.004,.007,-.016,s*.077]],false,8)
+      t(id===1?0x58372a:0x894e3a,s*.09,.082,-.014,.008,.003,.012,.2,0,pi/2)
+      if(id!==1&&id!==2)f(hair,[[.08,.003,.004,-.034,s*.077],[.126,.011,.023,-.032,s*.074],[.151,.007,.035,-.029,s*.073]],false,7)
     }
-    for(let s of [-1,1]){
-      b(blk,s*.117,.095,.012,.036,.098,.08,0,0,s*.07);
-      b(vest,s*.131,.103,.012,.02,.069,.063);
-      b(khaki,s*.123,.175,.012,.015,.031,.128);
-      b(iron,s*.097,.048,-.028,.012,.103,.019,.63);
-    }
-    b(metal,0,.186,-.138,.076,.077,.023,.19);
-    b(blk,0,.18,-.153,.033,.034,.023);
-    b(vest,0,.166,.137,.124,.063,.028);
-    b(red,0,.171,.154,.067,.014,.007);
-    // Paired lens seals, bridge, brushed glints and stitched respirator.
-    for(let s of [-1,1]){
-      b(blk,s*.045,.108,-.138,.088,.052,.021,0,-s*.26)
-      b(hero?0x537376:heavy?0xe28038:0x924a2c,s*.045,.109,-.15,.078,.037,.011,0,-s*.26)
-      b(hero?0xc7dee1:0xffc680,s*.041,.121,-.159,.056,.006,.004,0,-s*.26)
-      b(0x8d714b,s*.096,.142,.105,.029,.027,.021,0,s*.31)
-      b(metal,s*.128,.135,.015,.019,.016,.115)
-      b(iron,s*.121,.115,.055,.021,.042,.009)
-      if(heavy)t(metal,s*.057,.042,-.115,.031,.067,.031,pi/2)
-    }
-    if(heavy)for(let s of [-1,1])t(blk,s*.057,.042,-.149,.024,.01,.024,pi/2)
-    b(blk,0,.059,-.129,.065,.044,.037,.11)
-    for(let j=0;j<3;j++)b(iron,0,.044+.011*j,-.148,.042,.004,.008)
-    if(hero||heavy){
-      b(strap,0,.221,.113,.089,.018,.031,-.52)
-      b(iron,0,.228,.117,.046,.023,.031,-.53)
-      for(let s of [-1,1]){
-        b(iron,.076*s,.191,.12,.026,.021,.032,0,.39*s)
-        b(0x292c2c,.122*s,.071,.062,.031,.039,.046)
-        b(trim,s*.043,.156,.153,.019,.009,.012)
+    if(id===0){
+      // Ballistic shell with fabric cover, mount, rails and counterweight.
+      f(khaki,[[.136,.099,.118],[.155,.112,.134],[.193,.108,.129],[.229,.084,.103],[.246,.047,.056],[.251,.001,.001]],true,16)
+      f(strap,[[.14,.11,.131],[.15,.115,.136],[.16,.113,.134]],false,16)
+      b(metal,0,.188,-.126,.051,.063,.016,.28)
+      b(blk,0,.181,-.139,.028,.034,.019,.28)
+      for(const s of [-1,1]){
+        b(vest,s*.091,.197,.009,.022,.017,.13,0,0,s*.61)
+        b(khaki,s*.054,.232,.014,.028,.012,.113,0,0,s*.58)
+        b(iron,s*.079,.189,.093,.028,.018,.026,0,s*.54)
+      }
+      b(metal,0,.171,.127,.119,.042,.022)
+      b(blk,0,.167,.14,.083,.029,.009)
+      for(let s of [-1,1])b(red,s*.023,.171,.147,.021,.012,.009)
+    }else if(id===1){
+      // Shaved head, padded half hoop and lifted amber eye shield.
+      f(skin,[[.145,.081,.101,-.009],[.167,.082,.098,-.009],[.197,.074,.088,-.005],[.219,.056,.062],[.232,.033,.036],[.238,.001,.001]],false,18)
+      for(const s of [-1,1]){
+        b(blk,s*.085,.166,.015,.017,.101,.034,0,0,s*.23)
+        b(0x414756,s*.051,.224,.016,.015,.082,.039,0,0,s*.92)
+        b(0x172128,s*.042,.166,-.111,.093,.049,.015,.35,-s*.32)
+        b(0xb76219,s*.043,.166,-.119,.08,.035,.007,.35,-s*.32)
+        b(0xffc258,s*.041,.176,-.118,.069,.007,.01,.35,-s*.32,-s*.08)
+        b(0x282d33,s*.083,.164,-.054,.012,.023,.102,0,-s*.11,.07)
+      }
+      b(0x101316,0,.248,.018,.056,.016,.04)
+    }else if(id===2){
+      // Knitted watch cap with folded hem and a bound copper braid.
+      f(0xc4d4cd,[[.125,.085,.11,-.002],[.146,.095,.119],[.18,.091,.117],[.231,.079,.091,.015],[.26,.047,.054,.024],[.271,.021,.02,.034],[.268,.001,.001,.031]],false,16)
+      f(0x638d90,[[.126,.091,.119],[.131,.099,.124],[.163,.097,.123],[.177,.093,.12]],false,16)
+      f(0xbed9d4,[[.139,.1,.126],[.145,.1,.126]],false,16)
+      b(0x223333,-.058,.151,-.1,.04,.031,.009,0,.58);b(0xf7c678,-.058,.151,-.106,.022,.008,.007,0,.58)
+      for(let i=0;i<7;i++){
+        let r=.032-i*.0018
+        t(i===1||i===5?blk:i%2?hair:0xa95231,-.037-i*.012,.121-i*.03,.113+i*.01,r,.059,r,-.34,0,(i%2?.65:-.38))
+      }
+      for(const s of [-1,1]){
+       f(hair,[[.006,.002,.004,-.04,s*.097],[.036,.008,.011,-.022,s*.09],[.08,.011,.013,-.028,s*.082],[.134,.014,.021,-.041,s*.075]],false,8)
+       f(0x653121,[[.054,.001,.003,-.05,s*.071],[.107,.006,.009,-.055,s*.074],[.137,.009,.013,-.064,s*.068]],false,7)
+      }
+    }else if(id===3){
+      // Open, draped graphite hood: recessed rear folds and a stitched face opening.
+      f(0x1e222b,[[-.044,.136,.098,.063],[.012,.123,.108,.059],[.071,.109,.088,.058],[.136,.107,.118,.027],[.166,.114,.149],[.22,.099,.114,.011],[.252,.061,.079,.026],[.264,.009,.008,.04]],false,16)
+      for(const s of [-1,1]){
+        f(0x262932,[[-.039,.046,.084,-.012,s*.087],[.02,.038,.065,-.023,s*.092],[.106,.023,.066,-.054,s*.089],[.152,.027,.067,-.06,s*.078],[.201,.035,.044,-.049,s*.061]],false,9)
+        b(0x4a4d52,s*.072,.116,-.117,.009,.097,.009,-.54,0,s*.28)
+        b(scarf,s*.078,.026,-.092,.042,.11,.014,.5,0,-s*.37)
+        b(0x23232b,s*.046,.157,-.122,.102,.029,.027,.52,-s*.32,s*.19)
+      }
+      f(scarf,[[-.036,.122,.114],[.001,.112,.105],[.019,.09,.081]],false,16)
+    }else if(id===4){
+      // Silver sideburns and a tilted officer's beret.
+      f(0x48191c,[[.139,.083,.107,-.004],[.154,.099,.118,.001],[.167,.115,.129,.009,.014],[.186,.114,.121,.011,.025],[.21,.105,.111,.007,.02],[.228,.064,.074,.003,-.002],[.239,.002,.002,.002,-.014]],false,18)
+      f(0x1f1817,[[.132,.09,.111,-.002],[.15,.096,.118]],false,16)
+      b(0x271b13,-.038,.175,-.113,.039,.041,.011,.13,.36,.1)
+      t(0xb99354,-.038,.175,-.12,.014,.009,.014,pi/2,.36)
+      for(const s of [-1,1])f(hair,[[.036,.004,.006,-.065,s*.063],[.073,.009,.014,-.058,s*.073],[.135,.01,.021,-.047,s*.073]],false,8)
+    }else if(id===5){
+      // Sand field cap and draped rust scarf, with a seam across the brim.
+      f(0xb79160,[[.131,.087,.105,-.004],[.153,.095,.119],[.195,.091,.108],[.224,.071,.091],[.242,.033,.041],[.246,.001,.001]],true,16)
+      f(0x4a392c,[[.135,.096,.119],[.145,.097,.12]],false,16)
+      for(const s of [-1,1]){
+        b(0x936539,s*.042,.143,-.133,.091,.012,.114,-.103,-s*.16,-s*.091)
+        b(0xd9b576,s*.041,.148,-.159,.086,.006,.047,-.104,-s*.16,-s*.09)
+      }
+      b(0x47311f,0,.173,-.115,.058,.031,.009,.125);b(0xe2ba82,0,.175,-.122,.042,.007,.007,.125)
+      f(scarf,[[-.045,.126,.136,.005],[-.015,.131,.128],[.009,.099,.099,.012],[.024,.086,.089,.022]],true,16)
+      for(const s of [-1,1])f(s===1?0x984629:scarf,[[-.116,.026,.01,.175,s*.052],[-.055,.04,.014,.161,s*.046],[.067,.044,.016,.121,s*.044],[.14,.039,.014,.095,s*.039]],false,9)
+    }else{
+      // Split-leaf camouflage around a wide, low boonie hat.
+      f(0x5a6439,[[.14,.094,.111],[.146,.155,.174],[.154,.15,.165],[.167,.105,.127],[.224,.096,.11],[.236,.074,.084],[.239,.001,.001]],true,16)
+      f(0x394028,[[.174,.109,.132],[.199,.106,.126]],false,16)
+      for(let i=0;i<22;i++){
+        const a=i*tau/22,cs=Math.cos(a),sn=Math.sin(a),front=sn<-.66
+        const leaf=[0x504a27,0x6a7641,0x393e27,0x848251,0x465632][i%5]
+        const h=front?.179:.041+.035*Math.cos(i*4)
+        f(leaf,[[h,.002,.002,sn*.151,.132*cs],[h+.015,.015,.01,sn*.14,.128*cs],[.194,.021,.014,sn*.134,.114*cs],[.223+.013*Math.sin(i),.001,.002,sn*.123,.11*cs]],false,5)
       }
     }
-    b(blk,-.091,.067,-.086,.013,.017,.13,.24);
-    b(iron,-.074,.051,-.149,.042,.02,.02);
+    if(id===0||id===1||id===5){
+      for(let s of [-1,1]){
+        b(strap,s*.081,.125,.01,.017,.106,.031,.08,0,-s*.16)
+        t(blk,s*.09,.093,.006,.046,.034,.039,0,0,pi/2)
+        t(id===1?0x394753:vest,s*.109,.094,.006,.039,.013,.032,0,0,pi/2)
+        t(id===1?0xdb9e30:metal,s*.117,.094,.006,.018,.007,.017,0,0,pi/2)
+        if(!id)b(strap,s*.066,.047,-.057,.009,.119,.016,.8,0,-s*.28)
+      }
+      b(blk,-.096,.068,-.058,.007,.007,.139,-.38)
+      b(blk,-.074,.042,-.124,.049,.008,.008,0,.31)
+      t(metal,-.048,.042,-.132,.011,.029,.011,0,0,pi/2)
+    }
+    if(squad&&(id===3||id===6))b(red,0,.127,id===3?.147:.153,.06,.017,.009)
   });
   part('thigh',(b,f)=>{
-    f(cloth,[[-.469,.03,.05],[-.438,.07,.074],[-.371,.076,.079],[-.315,.091,.086],[-.267,.084,.086],[-.184,.106,.107],[-.065,.109,.115],[.028,.088,.098]],true);
+    f(trouser,[[-.469,.03,.05],[-.438,.07,.074],[-.371,.076,.079],[-.315,.091,.086],[-.267,.084,.086],[-.184,.106,.107],[-.065,.109,.115],[.028,.088,.098]],true);
+    if(field9||shade9){
+      // Side holster with elastic ties. A stitched inset rather than a hard cap.
+      for(let i of [0,1])f(vest,[[-.304+.168*i,.099+i*.012,.096+i*.021],[-.276+.168*i,.098+i*.013,.099+i*.019]],false,8);
+      b(vest,.109,-.197,0,.043,.216,.109,0,0,.085);
+      b(hide9,.132,-.14,0,.018,.097,.11,0,0,.08);
+      b(trim,.144,-.161,0,.009,.018,.021);
+      b(blk,.101,-.082,.031,.044,.049,.104,.34);
+      f(field9?0x38516b:0x2c2834,[[-.456,.065,.021,-.057],[-.409,.074,.027,-.068],[-.363,.069,.023,-.061]],false,8,.86);
+      for(let i=0;i<4;i++)b(field9?0x5e7380:0x504955,.002,-.428+i*.017,-.092,.094,.006,.005);
+      return
+    }
     b(vest,.094,-.19,.021,.053,.157,.122);
     b(khaki,.122,-.147,.021,.021,.064,.13);
     b(strap,.131,-.182,.021,.009,.052,.02);
     f(strap,[[-.323,.091,.088],[-.293,.094,.095]]);
-    f(cloth,[[-.267,.082,.088],[-.251,.092,.097],[-.219,.099,.102]],true)
+    f(trouser,[[-.267,.082,.088],[-.251,.092,.097],[-.219,.099,.102]],true)
     // Form each articulated kneepad over the knee, with an inset cap.
-    f(metal,[[-.493,.043,.015,-.057],[-.455,.071,.024,-.067],[-.407,.075,.027,-.074],[-.364,.064,.026,-.071],[-.344,.044,.019,-.061]],false,8,.68);
-    f(iron,[[-.456,.034,.012,-.087],[-.427,.054,.021,-.09],[-.388,.052,.018,-.089],[-.369,.036,.009,-.088]],false,8,.73);
+    f(desert9||snow9||woods9?vest:metal,[[-.493,.043,.015,-.057],[-.455,.071,.024,-.067],[-.407,.075,.027,-.074],[-.364,.064,.026,-.071],[-.344,.044,.019,-.061]],false,8,.68);
+    f(snow9||desert9||woods9?khaki:iron,[[-.456,.034,.012,-.087],[-.427,.054,.021,-.09],[-.388,.052,.018,-.089],[-.369,.036,.009,-.088]],false,8,.73);
     b(blk,.011,-.414,-.111,.067,.009,.006);
     b(strap,.122,-.153,-.026,.012,.044,.015);
   });
   part('shin',(b,f)=>{
-    f(cloth,[[-.374,.063,.064],[-.31,.067,.076],[-.28,.077,.076],[-.233,.068,.07,.014],[-.152,.085,.089,.015],[-.093,.079,.076],[0,.068,.063]],true);
-    f(strap,[[-.402,.062,.067],[-.285,.076,.077]]);
+    f(trouser,[[-.374,.063,.064],[-.31,.067,.076],[-.28,.077,.076],[-.233,.068,.07,.014],[-.152,.085,.089,.015],[-.093,.079,.076],[0,.068,.063]],true);
+    if(shield9||snow9||shade9){
+      const gaiter=snow9?cloth:shield9?0x3d4651:0x211f29
+      f(gaiter,[[-.398,.069,.073],[-.326,.078,.078],[-.294,.081,.087],[-.23,.077,.084,.008],[-.163,.092,.094,.014],[-.121,.086,.091,.01]],false,10,.76);
+      f(vest,[[-.163,.093,.096,.014],[-.124,.092,.097,.012]],false,10,.8);
+      if(shield9){
+        f(iron,[[-.325,.041,.013,-.067],[-.186,.061,.024,-.064],[-.091,.061,.018,-.067]],false,8,.52);
+        b(accent,.004,-.239,-.088,.058,.011,.008,0,0,.21);
+      }else{
+        b(khaki,0,-.251,-.078,.021,.198,.013);
+        b(iron,0,-.179,-.085,.026,.029,.007);
+      }
+    }else f(hide9,[[-.402,.062,.067],[-.285,.076,.077]]);
     f(vest,[[-.301,.079,.08],[-.277,.079,.08]]);
     f(blk,[[-.103,.08,.08],[-.075,.08,.078]]);
   });
   part('boot',(b,f)=>{
     f(0x393831,[[-.094,.002,.002,-.05],[-.093,.067,.146,-.05],[-.073,.069,.149,-.05],[-.057,.068,.141,-.05]],false,seg,.52);
-    f(blk,[[-.066,.07,.149,-.05],[-.044,.07,.146,-.05],[-.027,.067,.133,-.05],[.02,.062,.082,-.008],[.099,.065,.068]],false,seg,.58);
-    f(0x3a362c,[[.024,.063,.078,-.004],[.046,.066,.078,-.004],[.062,.063,.069]],false,8);
+    f(hide9,[[-.066,.07,.149,-.05],[-.044,.07,.146,-.05],[-.027,.067,.133,-.05],[.02,.062,.082,-.008],[.099,.065,.068]],false,seg,.58);
+    f(vest,[[.024,.063,.078,-.004],[.046,.066,.078,-.004],[.062,.063,.069]],false,8);
     for(let j=0;j<3;j++)b(blk,0,-.078,.043-.091*j,.125,.022,.031);
-    b(0x514c3e,0,-.017,-.105,.107,.026,.094,-.34);
+    b(snow9?vest:desert9||field9?0x936f49:0x514c3e,0,-.017,-.105,.107,.026,.094,-.34);
     for(let i=0;i<4;i++)b(i===3?strap:iron,0,-.006+i*.017,-.111+i*.011,.086,.006,.009,0,0,i%2?.19:-.19);
   });
   part('arm',(b,f)=>{
     f(cloth,[[-.356,.043,.044],[-.307,.068,.073],[-.214,.072,.073],[-.121,.084,.089],[-.036,.091,.097],[.028,.077,.071],[.065,.041,.05],[.073,.001,.001]],true);
-    f(red,[[-.191,.081,.088],[-.136,.088,.095]]);
+    f(squad?red:shield9?accent:vest,[[-.191,.081,.088],[-.136,.088,.095]]);
+    if(shield9){
+      f(vest,[[-.193,.089,.096],[-.082,.121,.121],[-.022,.116,.121],[.055,.09,.091],[.071,.033,.048]],false,10,.8);
+      f(khaki,[[-.14,.109,.114],[-.078,.125,.125],[-.055,.122,.128]],false,10,.8);
+      f(red,[[-.149,.11,.115],[-.107,.122,.126]],false,10,.8)
+      b(squad?red:vest,.117,-.07,0,.025,.091,.119);
+      for(let j=0;j<2;j++)b(trim,.132,-.078+j*.034,0,.013,.014,.059,-.3);
+    }
+    if(hero){
+      f(khaki,[[-.322,.076,.079],[-.292,.083,.087],[-.25,.08,.082],[-.226,.073,.076]],false,10);
+      f(vest,[[-.284,.085,.09],[-.273,.083,.088]],false,10);
+    }
     f(cloth,[[-.292,.069,.067],[-.267,.076,.084],[-.251,.069,.073],[-.23,.078,.079],[-.215,.075,.071]],true);
     if(squad)f(red,[[-.132,.089,.096],[-.091,.091,.099]]);
     b(squad?red:vest,.081,-.073,0,.024,.087,.127);
     b(strap,.096,-.068,0,.008,.063,.089);
     for(let i=0;i<2;i++)b(i===1?trim:red,.101,-.069,.016-.029*i,.005,.039,.016,-.38);
     b(khaki,.085,-.036,0,.012,.016,.094);
-    b(blk,0,-.303,.051,.119,.095,.05);
+    if(!hero&& !shade9 && !field9)b(blk,0,-.303,.051,.119,.095,.05);
+    if(woods9)for(let i=0;i<6;i++){
+      const z=(i-2.5)*.029;
+      f([0x748844,0x42522f,0x93944b][i%3],[[-.107+.037*Math.sin(i*1.57),.002,.002,z,.116],[-.037,.018,.028,z,.097],[.057,.012,.018,z,.047]],true,4);
+    }
   });
   part('fore',(b,f)=>{
-    f(cloth,[[-.262,.047,.052],[-.21,.055,.062],[-.157,.067,.063],[-.092,.073,.073],[.01,.062,.064]],true);
+    if(hero){
+      // Rolled field sleeves expose the tapered forearm down to the cuff.
+      f(0xbc815d,[[-.262,.044,.046],[-.221,.049,.05],[-.17,.058,.056],[-.108,.068,.065],[-.048,.069,.068],[.014,.058,.063]],false,10);
+    }else{
+      f(shield9?vest:cloth,[[-.262,.047,.052],[-.21,.055,.062],[-.157,.067,.063],[-.092,.073,.073],[.01,.062,.064]],!shade9&&!field9);
+      if(shield9){
+        f(khaki,[[-.236,.062,.062],[-.17,.079,.075],[-.041,.092,.087],[-.012,.074,.078]],false,8,.76);
+        for(let j=0;j<3;j++)f(vest,[[-.166+j*.045,.078+j*.005,.079+j*.005],[-.154+j*.045,.079+j*.005,.079+j*.005]],false,8,.7);
+      }
+      if(snow9||desert9)f(vest,[[-.23,.055,.064],[-.207,.064,.068],[-.137,.07,.07]],false,8);
+      if(field9||shade9)f(hide9,[[-.243,.057,.065],[-.191,.064,.069]],false,8);
+    }
     f(strap,[[-.303,.044,.046],[-.244,.056,.058]]);
     f(0x292720,[[-.393,.015,.015],[-.378,.047,.044],[-.337,.051,.059],[-.279,.045,.046]],false,seg,.7);
     b(vest,.024,-.338,.022,.064,.064,.052)
@@ -1435,52 +1755,93 @@ function kit(T,variant,hero,low=false,team=-1){
   });
   for(let id=0;id<3;id++){
     part('gun'+id,(b,f,t)=>{
-      let length=[.91,.706,1.134][id],body=id===0?0xa58e68:id===1?0x495f67:0x768361;
-      b(blk,0,-.011,-.086,.058,.049,.201);
-      b(metal,0,.011,-.095,.067,.035,.18);
-      b(blk,0,-.019,-.015,.066,.146,.033);
-      b(body,0,0,-.297,.086,.094,.277);
-      b(blk,0,-.084,-.237,.04,.143,.066,.25);
-      b(blk,0,-.084,-.372,.056,.18,id===1?.042:.079,-.135);
-      b(metal,0,-.18,-.385,.058,.024,id===1?.045:.083,-.135);
-      b(metal,0,.049,-.317,.071,.017,.302);
-      b(body,0,.004,-.497,.065,.069,id===1?.14:.229);
-      t(blk,0,.006,-(length+.502)/2,.022,length-.502,.022,pi/2);
-      t(metal,0,.006,.056-length,.033,.112,.033,pi/2);
-      for(let j=0;j<(id===1?3:7);j++)b(blk,0,.007,-.423-.023*j,.073,.074,.012);
-      b(blk,0,.073,-.295,.05,.056,.075);
-      t(blk,0,.104,-.303,.047,id===2?.23:.089,.047,pi/2);
-      t(0x427986,0,.104,id===2?-.188:-.258,.034,.009,.034,pi/2);
-      b(iron,0,.059,-.312,.058,.005,.188)
-      for(let s of [-1,1]){
-        b(iron,.043*s,.018,-.273,.007,.012,.105)
-        b(blk,.031*s,-.067,-.299,.009,.016,.069)
-        b(metal,.033*s,-.039,-.331,.009,.057,.014)
-        for(let j=0;j<3;j++)b(metal,.028*s,-.114,-.35-.022*j,.005,.119,.007,-.135)
+      const length=[.91,.706,1.134][id],compact=id===1,long=id===2
+      const stock=[0xb38957,0x3a6574,0x905438][id],steel=0x434953,dark=0x22272c
+      const body=long?steel:stock,accent=long?0xb67b4d:compact?0x67d0bf:0xe0c58d
+      const ring=(c,z,r,d,y=.006)=>t(c,0,y,-z,r,d,r,pi/2)
+      // Butt plate, folding steel struts or oil-finished walnut cheek rest.
+      b(blk,0,-.019,-.014,.056,.134,.026,-.06)
+      b(steel,0,-.018,-.031,.059,.122,.017,-.06)
+      if(compact){
+       for(const y of [-.044,.021])b(metal,0,y,-.105,.027,.018,.171)
+       b(dark,0,.026,-.091,.038,.023,.105)
+      }else{
+       b(stock,0,-.014,-.095,.063,.082,.154)
+       b(stock,0,-.055,-.077,.048,.043,.117,.32)
+       b(long?0x532f23:dark,0,.027,-.097,.066,.024,.135,-.052)
+       ring(blk,.168,.034,.062)
       }
-      t(blk,0,.006,-length,.022,.007,.022,pi/2)
-      if(id===2)t(blk,0,.162,-.307,.024,.041,.024);
-      // Stepped muzzle collar, recessed bore and front objective.
-      t(iron,0,.006,.08-length,.034,.012,.034,pi/2);
-      t(0x07090b,0,.006,-length-.004,.013,.003,.013,pi/2);
-      const front=id===2?-.421:-.348;
-      t(metal,0,.104,front,.046,.009,.046,pi/2);
-      t(0x162e36,0,.104,front-.005,.037,.004,.037,pi/2);
-      b(0x668999,.009,.122,front-.008,.029,.007,.002,0,0,-.24);
+      b(body,0,-.004,-.307,.077,.078,.262)
+      b(steel,0,.033,-.314,.067,.029,.271)
+      b(dark,0,.051,-.33,.061,.012,.3)
+      for(let k=0;k<7;k++)b(iron,0,.058,-.343-.022*k,.066,.007,.011)
+      b(blk,0,-.087,-.235,.046,.144,.061,.26)
+      b(steel,0,-.073,-.296,.015,.012,.085)
+      b(dark,0,-.053,-.334,.019,.053,.012)
+      b(metal,0,-.054,-.368,.066,.04,.09)
+      // A box magazine for the marksman, a forward curved rifle mag,
+      // and a straight narrow magazine for the compact.
+      const len=long?.071:compact?.184:.142,width=compact?.043:.078
+      b(dark,0,-.063-len*.5,-.371,.055,len,width,compact?-.07:-.14)
+      b(metal,0,-.067-len,-.382,.059,.017,width+.005,compact?-.07:-.14)
+      const hinge=compact?.548:long?.689:.636
+      b(stock,0,-.005,-(.406+hinge)/2,.07,long?.067:.08,hinge-.406)
+      if(!long)b(dark,0,.028,-(.437+hinge)/2,.061,.03,hinge-.437)
       for(let s of [-1,1]){
-        b(0xb0b2a9,s*.044,.027,-.26,.002,.003,.094);
-        b(0xb88243,s*.044,-.004,-.24,.003,.007,.026);
-        b(metal,s*.019,.04,-.577,.007,.029,.017);
+       b(dark,s*.039,.012,-.286,.006,.018,.113)
+       b(iron,s*.043,.018,-.272,.005,.008,.065)
+       b(accent,s*.04,-.014,-.326,.005,.012,.036)
+       b(body,s*.046,.003,-.215,.02,.023,.018)
+       for(let i=0;i<3;i++)b(steel,s*.028,-.062-len*.44,-.372+(i-1)*width*.265,.004,len*.77,.008,-.115)
+       for(let k=0;k<(compact?3:6);k++){
+        const z=-.445-k*.031
+        b(long?0x56342b:blk,s*.035,.003,z,.004,long?.013:.019,.022,.09)
+        if(!long)b(metal,s*.035,-.021,z,.005,.012,.022,.09)
+       }
+       if(long)b(0x693a24,s*.035,-.016,-.564,.004,.004,.201)
+      }
+      ring(dark,(hinge+length)/2,.017,length-hinge)
+      ring(metal,hinge,.031,.03)
+      ring(blk,length-.055,long?.032:.027,.11)
+      ring(iron,length-.103,long?.033:.028,.011)
+      ring(accent,length-.083,long?.0325:.0275,.006)
+      ring(0x080a0d,length+.002,.012,.005)
+      b(dark,0,.071,-.295,.053,.044,long?.16:.086)
+      if(long){
+       ring(steel,.316,.031,.286,.109)
+       ring(blk,.195,.046,.082,.109)
+       ring(blk,.434,.058,.115,.109)
+       for(let z of [.168,.384,.478])ring(accent,z,z===.168?.047:z===.478?.059:.054,.007,.109)
+       t(blk,0,.15,-.305,.026,.034,.026)
+       t(iron,0,.168,-.305,.022,.006,.022)
+       ring(0x182a40,.495,.048,.009,.109)
+       ring(0x3f7391,.5,.031,.005,.109)
+       ring(0x123344,.149,.039,.013,.109)
+       b(0x88bcc8,.016,.135,-.504,.032,.006,.004,0,0,-.45)
+      }else if(compact){
+       ring(blk,.302,.041,.056,.098)
+       ring(stock,.33,.038,.008,.098)
+       ring(0x204347,.336,.03,.008,.098)
+       ring(0x37717a,.273,.031,.006,.098)
+       b(accent,0,.136,-.301,.019,.006,.021)
+      }else{
+       b(dark,0,.104,-.308,.081,.08,.057)
+       b(0x284654,0,.106,-.339,.059,.053,.01)
+       b(0x2b4954,0,.106,-.278,.061,.055,.011)
+       b(0x6e9ba1,.012,.121,-.346,.031,.008,.004,0,0,-.22)
+       for(const side of [-1,1])b(steel,side*.041,.129,-.309,.017,.033,.062,0,0,side*.27)
+       b(steel,0,.145,-.309,.076,.008,.06)
       }
     });
   }
   // Fit the gear to the body rather than scaling the pose or weapon length.
-  const build=scout?.89:hero||heavy?.99:.93;
+  const build=[.99,1.063,.885,.858,.968,1.018,.955][look9];
+  obj.shoulder9=shoulder9;
   obj.chest.scale(build,1,.94);
   obj.arm.scale(build*.96,1,build*.94);
-  obj.fore.scale(.94,1,.92);
+  obj.fore.scale(narrow9?.861:shield9?1.035:.94,1,narrow9?.84:shield9?1.03:.92);
   obj.thigh.scale(build,1,build);
-  obj.shin.scale(.91,1,.93);
+  obj.shin.scale(narrow9?.836:shield9?1:.931,1,narrow9?.863:shield9?1.05:.947);
   obj.boot.scale(.91,1,.96);
   // Bake mirrored sides once to preserve winding in software renderers.
   for(const part of ["thigh","arm","fore"]){
@@ -1503,7 +1864,7 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
   for(let sign of [-1,1]){
     let suffix=sign<0?'L':'';let thigh=mesh('thigh'+suffix,hip),shin=mesh('shin',thigh),boot=mesh('boot',shin),arm=mesh('arm'+suffix,chest),fore=mesh('fore'+suffix,chest);
     shin.position.y=-.43;boot.position.y=-.412;
-    arm.position.set(sign*(hero?.219:variant%3===2?.193:.205),.497,0);
+    arm.position.set(sign*set.shoulder9,.497,0);
     limbs.push({sign,thigh,shin,boot,arm,fore});
   }
   const {sin,cos,min,max,abs,exp,sqrt,atan2,acos}=Math;
@@ -1523,7 +1884,7 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     if(!force&&!!target===low)return;
     low=!!target;
     set=kit(T,max(0,outfit-1),!outfit,low,team);
-    for(const {arm,sign} of limbs)arm.position.x=sign*(!outfit?.219:outfit%3===0?.193:.205);
+    for(const {arm,sign} of limbs)arm.position.x=sign*set.shoulder9;
     for(let m of parts)m.geometry=set[m.name];
   }
   const side=variant%2===0?1:-1;
@@ -1560,8 +1921,8 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const buckle=sin(pi*drop),hit=sin(pi*min(1,collapse*3));
     // Spring impulse travels stock -> shoulder -> cheek. Release the support
     // hand on an empty mag and return it to the correct handguard.
-    loading=reloading?min(1,loading+dt*1.47):0;
-    const reach=swap*(1-.67*easeOut(loading,.47,.89));
+    loading=reloading?min(1,loading+dt/[1.7,1.35,2.05][weapon]):0;
+    const reach=swap*easeOut(loading,.01,.32)*(1-easeOut(loading,.63,.91));
     if(recoil>previous+.15){
       shock=min(.86,shock+recoil*(weapon===2?.82:weapon===1?.39:.58));
       rollKick=sin(clock*54+variant)*shock;
@@ -1607,25 +1968,30 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
                      .094*duck+.29*drop+.045*stagger+.022*pull-.018*drive);
     const hipYaw=(.089+.066*jog+.041*fast)*scissor*longitudinal-.11*lean;
     const hipRise=(.013-.004*jog)*load;
-    const tilt=-.124-.128*drive-.138*fast*drive-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.031*recover+.061*pull+.11*hit;
+    const bearing=[0,.034,-.012,-.04,.028,.017,-.032][outfit]*active*(1-aim)
+    const tilt=-.124+bearing-.128*drive-.138*fast*drive-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.031*recover+.061*pull+.11*hit;
     // Counter-rotate the shoulders. Keep the eyes level and delay the
     // stock slightly relative to the rib cage during the weight transfer.
     const counter=cos(phase-.25)*stride*longitudinal*brace;
     const twist=-(.105+.108*jog+.087*fast)*counter+.153*side*stagger+.099*lean+.154*swap+.049*rollKick+.137*side*buckle;
-    const roll=(.028+.034*jog)*load-side*.144*stagger-.139*lean;
+    const roll=(.028+.034*jog)*load-side*.144*stagger-.139*lean+.34*bearing
+    const rest=(1-walk)*(1-aim)*(1-max(recoil,recover))*(1-swap)*(1-fall)
+    const watch=rest*(.065*sin(.83*clock+outfit*3)+.029*sin(1.38*clock+outfit))
     chest.rotation.set(tilt*(1-fall)+fall*1.514+1.54*bounce,twist*(1-fall)+.28*side*fall,
                        roll*(1-fall)+side*fallSide*settle,'YXZ');
     head.position.set(.024+.044*aim,.604-.01*aim-.01*pull-.23*motionBob,-.04-.026*aim);
     head.rotation.set((-tilt+.52*pitch-.018*load-.24*swap+.171*stagger-.032*aim-.081*fast)*(1-fall)-.108*fall-.14*buckle-2*bounce+.09*hit+.036*pull,
-                      -.83*twist+.035*sin(clock*1.86)*brace+.38*fall*side,-.054-.72*roll-.066*side*stagger-.068*aim);
+                      -.83*twist+watch+.019*sin(clock*1.86)*brace+.38*fall*side,-.054-.72*roll-.066*side*stagger-.068*aim);
     const busy=(1-.85*max(recoil,recover))*(1-.87*swap)*brace;
     const lower=(.19*stride+.56*run+.25*fast*stride)*busy,full=fast*lower;
+    const weight=weapon===2?1.16:weapon===1?.79:1
+    const ready=rest*(.78+.1*sin(breathPhase-.7))*weight
     const pump=sin(phase-.57)*lower;
     gun.position.set(.138-.012*drive+.013*pump-.024*aim+.021*full,
-                     .488+breath-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
+                     .488+breath-.031*ready-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
                      -.043+.046*recoil+.041*stagger+.02*recover+.035*draw+.021*shock-.027*lower+.028*counter*lower);
-    gun.rotation.set(pitch-tilt+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
-                     .87*side*fall+.22*swap-(.92-.54*lower)*twist+.251*lower+.138*full-.087*stagger*side-.18*draw,
+    gun.rotation.set(pitch-tilt-.161*ready+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
+                     .87*side*fall+.11*ready+.22*swap-(.92-.54*lower)*twist+.251*lower+.138*full-.087*stagger*side-.18*draw,
                      -.61*swap+.49*side*fall+.043*recoil+.073*rollKick-.63*roll-.153*lower+.32*draw-.092*full+.052*pump,'YXZ');
     for(let {sign,thigh,shin,boot,arm,fore} of limbs){
       const cycle=(phase/tau+(sign<0?.5:0))%1;
@@ -1673,7 +2039,7 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
       hand.set(sign>0?0:-.041,sign>0?-.081:-.046,sign>0?-.24:(weapon===1?-.428:weapon===2?-.493:-.47)+.151*reach);
       hand.applyQuaternion(gun.quaternion).add(gun.position);
       if(sign<0){
-        hand.y-=.141*reach+.075*draw+.021*loading*swap;
+        hand.y-=reach*(.105+.119*Math.sin(pi*loading)**6)+.075*draw+.021*loading*swap;
         hand.z+=.061*reach+.074*draw;
         hand.x-=.049*reach;
         hand.x+=(-.47-hand.x)*fall;hand.y+=(.167-hand.y)*fall;hand.z+=(-.054-hand.z)*fall;
@@ -4145,28 +4511,56 @@ window.makeGunView=function(T,cam){
  root.name='viewModel';cam.add(root);root.add(grip);grip.add(muzzle)
  root.scale.setScalar(.001)
  let seed=3379,rnd=()=>((seed=seed*16807%2147483647)/2147483647)
- const pixels=new Uint8Array(256*256*4)
- for(let i=0;i<65536;i++){
-  let x=i%256,y=i>>8
-  const edge=x<5||x>120&&x<128||y<4||y>250
-  let v=218+29*rnd()
-  if(x>128){
-   let a=x+2.4*sin(y*.29),b=y+4*cos(x*.155)
-   v*=.91+.045*cos((a+b*.45)*.23)+.052*sin(b*.38)+.04*sin(y*2)
-   if((x%6===0&&y%3)||(y%6===0&&x%3))v*=.95
-   if(y%45===0&&x%5<3)v*=1.09
-  }else{
-   if(edge)v*=rnd()<.7?1.13:.86
-   if((x+Math.floor(.23*y))%41===1&&y%71>51)v*=.80
-   v*=.97+.016*sin(1.1*y)
+ // One 512px atlas for the entire view model. The last strip carries
+ // weapon-specific plates, brushed rings, etched serials, and walnut grain.
+ // Three draws in either renderer, plus one for the long optic coating.
+ const source=window.rigSurface?.(T)?.image
+ const tile=document.createElement('canvas');tile.width=tile.height=512
+ const art=tile.getContext('2d'),sheet=art.createImageData(512,512),pixels=sheet.data
+ for(let y=0;y<384;y++){
+  const cy=y%192
+  for(let x=0;x<512;x++){
+   const i=(y*512+x)*4,cx=x%256,metal=y<192&&x<256
+   const base=source?source.data[4*(Math.floor(y*source.height/384)*source.width+Math.floor(x*source.width/512))]:213
+   const brushed=metal?(3*sin(cy*2.85)+2*sin(cy*.79+cx*.083)):6*sin(cx*1.24)*cos(cy*1.2)
+   const lift=metal?.78:.9,k=(252*(1-lift)+lift*base+brushed+13*(rnd()-.48))*(metal?.92+.13*cos((cy/192-.19)*PI):1)
+   pixels[i]=pixels[i+1]=pixels[i+2]=k;pixels[i+3]=255
   }
-  for(let j=0;j<3;j++)pixels[i*4+j]=min(255,v)
-  pixels[i*4+3]=255
  }
- const photo=window.rigSurface?.(T),patina=photo||new T.DataTexture(pixels,256,256)
- patina.magFilter=T.LinearFilter;patina.minFilter=T.LinearMipMapLinearFilter;patina.generateMipmaps=true;patina.needsUpdate=true
+ art.putImageData(sheet,0,0)
+ let wood=art.createLinearGradient(0,448,0,512)
+ for(let [f,tint] of [[0,'#a57c51'],[.17,'#edba78'],[.54,'#c38856'],[1,'#80553a']])wood.addColorStop(f,tint)
+ art.fillStyle=wood;art.fillRect(0,448,512,64)
+ for(let i=0;i<104;i++){
+  let y=444+i*.75
+  art.beginPath();art.moveTo(0,y)
+  for(let x=0;x<=512;x+=4)art.lineTo(x,y+3*sin(.019*x+.19*y)+2*sin(.027*x+.24*y)+rnd())
+  art.lineWidth=.5+rnd();art.strokeStyle=i%3?'#39150d45':'#ffc5834a';art.stroke()
+ }
+ for(let i=0;i<3;i++){
+  const x=i*168,ink=['#ffc870','#98eee8','#f3d7ad'][i]
+  art.fillStyle='#141b23';art.fillRect(x,384,170,64)
+  art.fillStyle=ink;art.fillRect(x+8,392,7,48)
+  art.font='bold 40px monospace';art.fillText(['OA-04','SR-09','SH-4X'][i],x+24,431)
+  art.fillStyle='#788892';art.fillRect(x+149,393,3,46)
+ }
+ const patina=new T.DataTexture(art.getImageData(0,0,512,512).data,512,512)
+ patina.magFilter=T.LinearFilter;patina.minFilter=T.LinearMipmapLinearFilter;patina.generateMipmaps=true;patina.needsUpdate=true
  const steel=new T.MeshPhongMaterial({vertexColors:true,map:patina,shininess:42,specular:0x494d50})
  const cloth=new T.MeshPhongMaterial({vertexColors:true,map:patina,shininess:11,specular:0x141615})
+ // Broad reflection of the sky at grazing angles on anodized hardware.
+ // The software path uses the baked edge lighting below.
+ steel.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+   'float gunEdge=1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);',
+   'float gunSky=clamp(0.58+0.42*normal.y,0.0,1.0);',
+   'outgoingLight+=vec3(0.029,0.039,0.048)*gunSky*gunEdge*gunEdge;',
+   '#include <opaque_fragment>'].join('\n'))
+ }
+ const glassRim=new T.CylinderGeometry(1,1,1,24)
+ const openTube=new T.CylinderGeometry(1,1,1,24,1,true)
+ const eyepiece=new T.RingGeometry(.713,1,28)
+ const baffle=new T.RingGeometry(.91,1,28)
  const blk=0x1a1f24,night=0x2b3033,grey=0x505760,silver=0x9ba4a4,ochre=0xfcb849,dark=0x101214,bronze=0xa77d47,leaf=0x737259
  const box=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,10),round=new T.SphereGeometry(1,6,5),cap=new T.CylinderGeometry(1,1,1,6)
  // Rolled edge profile, baked before merging. Edge normals interpolate
@@ -4197,11 +4591,19 @@ window.makeGunView=function(T,cam){
     let f=.89+.21*v.y+.062*rnd()
     if(shape===bevel)f*=1+.23*Math.abs(v.x*v.y+v.x*v.z+v.z*v.y)
     if(surface===0&&material===steel)f*=.93+.15*Math.max(0,v.z-v.x*.45)
-    if(material===steel&&g.uv.getY(i)>.96)f*=1.13
+    if(material===steel&&surface===0){
+     if(g.uv.getY(i)>.96)f*=1.17
+     // Approximate edge burnishing and contact shadows on recessed faces.
+     const rim=max(0,.8*v.y-.55*v.x+.28*v.z)
+     f*=.84+.51*rim*rim
+     if(shape===bevel&&Math.abs(v.y)<.98&&Math.abs(v.x)<.98)f*=1.19
+    }
+    if(surface>=4)f*=1.27
     C.push(col.r*f,col.g*f,col.b*f)
     const u=g.uv.getX(i),tv=g.uv.getY(i)
-    if(photo)U.push(.008+.5*(surface&1)+.484*u,.008+.5*(surface>>1)+.484*(1-tv))
-    else U.push((surface?.51:.01)+u*.47,.01+.98*tv)
+    if(surface===7)U.push(.014+.97*u,(451+58*(1-tv))/512)
+    else if(surface>=4)U.push(((surface-4)*168+3+160*u)/512,(387+58*(1-tv))/512)
+    else U.push(.009+.5*(surface&1)+.482*u,.009+.375*(surface>>1)+.357*(1-tv))
    }
    for(let i of shape.index.array)I.push(i+base)
   }
@@ -4211,23 +4613,39 @@ window.makeGunView=function(T,cam){
    v.set(X-x,Y-y,Z-z);let h=v.length();q.setFromUnitVectors(up,v.normalize())
    put(s,c,(x+X)/2,(y+Y)/2,(z+Z)/2,w,h,d,q)
   }
-  callback(b,e,cylinder,link,(...a)=>put(bevel,...a),i=>{if(i===2)startCloth=C.length;if(surface===2)endCloth=C.length;surface=i})
+  callback(b,e,cylinder,link,(...a)=>put(bevel,...a),i=>{if(i===2)startCloth=C.length;if(surface===2)endCloth=C.length;surface=i},()=>P.length/3,put)
   const geo=new T.BufferGeometry()
   geo.setIndex(I)
   for(let [k,data,n] of [['position',P,3],['normal',N,3],['color',C,3],['uv',U,2]])geo.setAttribute(k,new T.Float32BufferAttribute(data,n))
   if(endCloth)geo.userData.fabric=[startCloth,endCloth]
   return geo
  }
- const barrel=[-256,-215,-291],hands=[-117,-90,-117]
+ const barrel=[-256,-222,-322],hands=[-117,-90,-132]
  function makeUpper(id){
-  const paint=[0xbf9f6a,0x587480,0x768361][id],metal=id===2?0x453e36:0x41484a
-  return build(steel,(b,e,c,l,edge,skin)=>{
+  const paint=[0xba905a,0x376375,0x885537][id],metal=[0x49535b,0x4e6571,0x414548][id]
+  return build(steel,(b,e,c,l,edge,skin,vertices,put)=>{
    // Machined upper and lower receivers, stock and cheek rest.
    edge(metal,0,-3,6,32,34,111)
    c(night,0,6,10,16,110)
-   edge(paint,0,3,6,34,22,103)
+   edge(id===2?metal:paint,0,3,6,34,22,103)
    b(blk,0,19,-28,22,5,172)
-   for(let j=0;j<23;j++)b(grey,0,23,53-j*7,21,3.4,4.3)
+   for(let j=0;j<(id===2?17:23);j++)b(j%3?0x566067:grey,0,23,53-j*7,21,3.4,4.3)
+   if(id===1){
+    // Compact telescoping rails and swept polymer shroud.
+    edge(paint,0,3,82,31,19,47)
+    for(let s of [-1,1]){
+     b(0x9ba9b0,s*16,9,98,3,3.7,64)
+     b(0x192b35,s*16,5,98,3.4,3,65)
+     b(0x8beada,s*17.3,3,73,1.3,2,11)
+     edge(0x324752,s*19,-2,42,6,24,33,.13)
+    }
+   }else if(id===2){
+    // Raised walnut comb and a leather saddle on the long receiver.
+    skin(7)
+    edge(0xb98c64,-1,-5,85,37,34,55,.06)
+    skin(0);edge(0x4c3527,0,11,92,38,8,49,.07)
+    for(let j=0;j<8;j++)b(0xccac7a,-19,11.4,71+5.6*j,.6,1.1,3,.07)
+   }
    b(blk,0,-8,78,27,31,48);c(blk,0,4,83,14,63)
    edge(night,0,10,89,29,8,41)
    b(0x636768,0,15,93,24,2.3,29)
@@ -4240,7 +4658,7 @@ window.makeGunView=function(T,cam){
    }
    // Fitted recoil pad, saddle stitching and tapered cheek rest. Cover the
    // end of the buffer tube even when the weapon cants during a reload.
-   const pad=id===2?0x675037:id===1?0x30383b:0x4f483a;
+   const pad=id===2?0x643b28:id===1?0x223845:0x644e34;
    skin(1)
    edge(blk,0,-10,123,31,44,32,.07)
    edge(pad,0,3,121,35,19,31,.05)
@@ -4267,8 +4685,10 @@ window.makeGunView=function(T,cam){
     b(night,s*17.4,4,38,1,9,24)
     for(let j=0;j<8;j++)b(j%3?0xc5cab8:grey,s*18.03,5,31+j*1.74,.52,2+j%3,.76)
    }
-   b(0x343a3d,0,16.4,97,12.5,1.5,19)
-   for(let i=-1;i<=1;i++)b(ochre,i*3.4,17.21,97,1.5,.34,8,0,.33)
+   if(id!==2){
+    b(0x343a3d,0,16.4,97,12.5,1.5,19)
+    for(let i=-1;i<=1;i++)b(id?0x89ece5:ochre,i*3.4,17.21,97,1.5,.34,8,0,.33)
+   }
    for(let i=0;i<10;i++)b(0x878984,-10,24.61,-17-7*i,.75,.51,2.55)
    b(0x73767a,-11,18,-18,1.2,1,115)
    // Recessed witness marks, control detents and serrations on the thumb tab.
@@ -4336,55 +4756,81 @@ window.makeGunView=function(T,cam){
    l(blk,30,-67,72,37,-79,86,36,36,tube)
    l(0x56513d,37,-79,86,41,-87,92,36.6,36.6,tube)
    skin(0)
-   // Aluminium accessory cage and exposed barrel.
-   let end=id===1?-131:-168,len=-45-end,mid=end+len/2
+   // Each weapon has its own front profile, cooling slots and muzzle.
+   const end=[-168,-132,-202][id],len=-45-end,mid=end+len/2,front=barrel[id]
    c(dark,0,0,mid,13,len)
-   for(let s of [-1,1]){
-    edge(paint,s*14,0,mid,7,30,len)
-    b(metal,0,s*15,mid,29,7,len)
-    for(let j=0;j<(id===1?4:6);j++){
-     let z=-57-j*19
-     b(blk,s*17.65,5,z,1,6.3,12)
-     b(night,s*17.65,-6,z,1,4.9,13)
-     if(z< -105)b(grey,0,20,z,19,4,12)
+   c(blk,0,0,(front+end)/2,id===2?8.2:6.1,end-front)
+   if(id===2){
+    skin(7)
+    edge(0xb78f70,0,-8,mid,36,27,len,-.035)
+    for(let s of [-1,1])edge(0x9a795d,s*14,1,mid,8,14,len,-.035)
+    skin(0)
+    for(let j=0;j<3;j++){
+     b(blk,0,-6,end+6+j*9,37.6,25,3.5)
+     b(0x9c7644,0,6.7,end+6+j*9,36,1.5,3)
+    }
+    c(0x68747b,0,0,mid,12,len+11)
+    c(blk,0,0,front+19,12,38)
+    for(let i=0;i<4;i++)c(i===3?bronze:grey,0,0,front+7+i*8,13,2)
+   }else{
+    b(metal,0,15,mid,29,7,len);b(blk,0,-15,mid,29,7,len)
+    for(let s of [-1,1]){
+     edge(paint,s*14,0,mid,7,30,len)
+     b(id?grey:night,s*15.5,14,mid,5,7,len,0,0,s*.69)
+     for(let j=0;j<(id?5:6);j++){
+      const z=-57-j*(id?14:19)
+      if(id){
+       b(blk,s*17.65,2,z,1,18,6,-.34)
+       b(0x77949b,s*18.1,2,z-3,1,17,1,-.34)
+      }else{
+       b(blk,s*17.65,5,z,1,6.3,12)
+       b(night,s*17.65,-6,z,1,4.9,13)
+       b(0xd7b17e,s*18.15,1.8,z,.6,.66,11)
+      }
+     }
+    }
+    c(grey,0,0,end,10,12)
+    c(night,0,0,front+(id?42:19),id?16:9,id?84:38)
+    for(let j=0;j<(id?7:3);j++)c(id?(j===5?0x78b7b6:blk):j===1?bronze:blk,0,0,front+(id?8+j*11:27+j*4),id?16.7:10,id?4.1:2.4)
+    if(!id){
+     b(night,0,21,end+15,13,12,13);b(silver,0,29,end+15,2.4,8,4)
+     for(let s of [-1,1])b(night,s*7,28,end+15,2,13,6,0,0,-s*.23)
     }
    }
-   let front=barrel[id]
-   c(blk,0,0,(front+end)/2,6.1,end-front)
-   c(grey,0,0,end,10,12)
-   c(night,0,0,front+19,id===1?14:9,38)
-   for(let j=0;j<3;j++)c(j===1?bronze:blk,0,0,front+27+j*4,id===1?15:10,2.4)
-   b(night,0,21,end+15,13,12,13);b(silver,0,31,end+15,2.4,12,4)
    if(id===2){
     // Adjustable scope with a stepped eyepiece, coated lens and turrets.
     for(let z of [-44,19]){
-     b(blk,0,32,z,25,13,15);c(blk,0,48,z,18,16)
-     for(let s of [-1,1])b(grey,16*s,48,z,6,6,15)
+     b(blk,0,29,z,25,8,15);c(blk,0,48,z,18,16,2,openTube)
+     for(let s of [-1,1])b(grey,17.4*s,48,z,4,6,15)
     }
-    c(night,0,48,-24,15,132)
-    c(blk,0,48,-89,22,41)
-    c(blk,0,48,38,19.5,30)
-    c(grey,0,48,50,20,3)
-    c(0x14202e,0,48,53.2,15,.8)
-    c(0x294855,0,48,54,13,.7)
-    c(0x122537,0,48,54.42,11,.4)
-    c(0x164254,0,48,54.69,8,.25)
-    e(0x516779,2,42,54.92,5,1,.2,.1,0,.22)
+    c(night,0,48,-24,15,132,2,openTube)
+    c(blk,0,48,-89,22,41,2,openTube)
+    c(0xb17e45,0,48,-103,22.37,2.9,2,openTube)
+    c(0x869195,0,48,-72,22.4,1.8,2,openTube)
+    c(blk,0,48,38,19.5,30,2,openTube)
+    c(0x828b8b,0,48,50,20,3,2,openTube)
+    c(0x9d7447,0,48,46.5,19.7,1.5,2,openTube)
+    c(0x333a3f,0,48,52.5,19.6,1.5,2,openTube)
+    put(eyepiece,0x2f383e,0,48,53.2,19.58,19.58,1)
+    put(baffle,0x537786,0,48,53.3,14.6,14.6,1)
     for(let j=0;j<24;j++){
      let a=j*PI/12
      b(j%4?grey:silver,19.38*sin(a),48+19.38*cos(a),43,1.5,.9,10,0,0,-a)
      if(j%2===0)b(blk,10*sin(a),68,10*cos(a)-1,1.6,9,1.8,0,a)
     }
     b(0xead5a4,-10,67,-2,1.7,4,1.4)
-    e(0x87a9ac,-4,53,54.5,6,2,.9,.1,0,.32)
     for(let j=0;j<24;j++){
      const q=j*PI/12
      b(j%6?night:0xc2bca9,17.5*sin(q),48+17.5*cos(q),53.19,j%3?.58:.94,j%3?1.35:2.93,.7,0,0,-q)
     }
-    e(0x4c8c97,4,40,55.1,2.7,.53,.13,0,0,.51)
-    e(0xa8d2d6,-5,55,55.39,2.7,.82,.14,0,0,.4)
-    c(night,0,68,-1,10,17,1);c(grey,0,74,-1,10.8,3,1)
-    c(night,-19,48,-1,10,17,0);c(grey,-26,48,-1,10.8,3,0)
+    c(night,0,70,-1,10,13,1);c(grey,0,74,-1,10.8,3,1)
+    c(night,-21,48,-1,10,12,0);c(grey,-26,48,-1,10.8,3,0)
+    for(let j=0;j<12;j++){
+     const a=j*PI/6
+     b(0xdedac5,10.2*sin(a),69,10.2*cos(a)-1,1,j%3?2:5,1,0,a)
+     b(0x808c8e,-24,10.2*sin(a)+48,10.2*cos(a)-1,6,1,1,0,0,-a)
+    }
+    skin(6);b(0xdac9ad,0,28,28,19,6.5,2);skin(0)
    }else if(!id){
     // Open framed reflex sight.
     edge(blk,0,28,4,36,9,37)
@@ -4400,7 +4846,11 @@ window.makeGunView=function(T,cam){
     b(blk,0,64,7,22,4,12)
     b(grey,0,66,7,18,.65,10)
     b(dark,0,35,14.51,31,6,1)
-    b(ochre,0,35,15.2,6,1.6,1)
+    skin(4);b(0xf3e9db,0,35,15.2,16,5.7,1);skin(0)
+    for(let s of [-1,1]){
+     b(0x976f44,s*16.15,51,13.13,2.85,12,.53)
+     b(0x697378,s*17.9,48,9,.52,22,8)
+    }
     for(let s of [-1,1]){
      b(0x92c6cb,13.4*s,48,9,.55,18,1)
      c(grey,11*s,35,15.6,2.2,1.1,2,cap)
@@ -4418,21 +4868,25 @@ window.makeGunView=function(T,cam){
      for(let j=0;j<4;j++)b(0x595e5b,16*s,46+j*2.34,13.04,2.12,.54,.6,0,0,s*.23)
     }
    }else{
-    // Compact folded iron sights and side battery.
-    edge(blk,0,30,35,28,9,12)
-    for(let s of [-1,1]){b(night,s*9,36,34,6,12,9);b(0x90f4c7,s*9,40,39,3,2,2)}
-    b(blk,-18,9,-61,12,14,38)
-    b(ochre,-24.5,9,-61,2,3,20)
-    b(0x667379,-19,12,-20,5,6,24)
-    for(let i=0;i<5;i++)b(night,-22,13,-27+i*4,2,6,1.8,.17)
-    for(let s of [-1,1]){
-     b(silver,s*10,41.93,34,4,.54,7)
-     b(0x3e4647,s*12,34,33,2.4,12,13,0,0,-s*.17)
-     c(grey,s*9,33,39,2,1.4,2,cap)
-     b(blk,s*9,33,40,2.8,.69,.49,0,0,-s*.33)
+    // Open tube with light-catching inner baffle, concentric lens ring,
+    // and a paired chevron matching the full-screen sight.
+    edge(blk,0,29,29,29,9,23)
+    b(paint,0,34,29,22,6,19)
+    for(let i=0;i<16;i++){
+     const a=i*PI/8,x=sin(a),y=cos(a)
+     b(i===12?grey:night,13*x,47+13*y,29,5.84,3.8,23,0,0,-a)
+     b(i%4?0x6e8590:0xb4c2c4,13*x,47+13*y,40.45,5.74,2.6,1,0,0,-a)
+     b(i%4?0x245662:0x66b6ba,11.2*x,47+11.2*y,35,4.64,.75,5,0,0,-a)
     }
-    c(grey,0,29,41,4,1.7,2,cap);b(blk,0,29,42,5,1.5,.7,0,0,.34)
-    for(let s of [-1,1])b(grey,s*11,35,39,2,7,.9)
+    c(blk,0,62,29,6,5,1);c(grey,0,65,29,6.7,1.5,1)
+    c(blk,-15,47,29,6,5,0);c(0x7d9094,-18,47,29,6.5,2,0)
+    for(let s of [-1,1]){
+     b(0xf9754b,s*1.3,47,29,1,3.96,1,0,0,s*.75)
+     b(0xa4e9d0,s*11,30.5,41,3,1.45,1)
+    }
+    skin(5);b(0xd8eded,0,29.5,40.55,15,5.3,1);skin(0)
+    edge(blk,-18,9,-61,12,14,38)
+    b(0x91ece3,-24.5,9,-61,2,2.1,20)
    }
   })
  }
@@ -4478,8 +4932,7 @@ window.makeGunView=function(T,cam){
     let ao=(.91+.08*normal.y)*(.95+.14*wrinkle)*(t>.234&&(i===3||i===9)?1.38:1)
     c.push(col.r*ao,col.g*ao,col.b*ao)
     // Sleeve uses one UV island, with a separate glove/wrist treatment.
-    if(photo)u.push(.01+i/k*.48,.51+t*.39)
-    else u.push(.51+i/k*.477,t*.811)
+    u.push(.01+i/k*.48,.383+t*.284)
     if(j&&i){let o=base+j*(k+1)+i;idx.push(o-k-2,o-k-1,o,o-k-2,o,o-1)}
    }
   }
@@ -4489,7 +4942,8 @@ window.makeGunView=function(T,cam){
  }
  function makeSupport(id){
   let h=hands[id]
-  return sleeve(build(cloth,(b,e,c,l,edge,skin)=>{
+  let startDial=0,endDial=0
+  const g=sleeve(build(cloth,(b,e,c,l,edge,skin,vertices)=>{
    e(0x48473b,-24,-24,h,22,27,32,.21,0,.32)
    e(0x727052,-29,-16,h,13,21,29,.04,0,-.14)
    for(let j=0;j<4;j++){
@@ -4520,12 +4974,24 @@ window.makeGunView=function(T,cam){
     l(0xa8956a,-33,1,z,-39,-5,z+2,1.25,1.15)
    }
    l(0x8b8365,-32,-3,h+17,-48,-29,h+35,3.1,1.86)
+   // Two raised leather pads and the double-stitched thumb seam.
+   e(0x282e28,-32,0,h+10,7,8,15,.47,-.1,-.57)
+   l(0x474c42,-33,-3,h+24,-29,6,h+5,6,6)
+   for(let i=0;i<7;i++){
+    let x=-34+1.18*i,y=1+2.08*i,z=h+17-5.28*i
+    l(0xb19d75,x,y,z,x+.8,y+1.31,z-3,.77,.86)
+   }
+   l(0x323a32,-27,14,h-7,-22,20,h-21,5.6,5.4)
+   l(0x877b65,-27,18,h-6,-23,24,h-20,2.1,2.3)
    skin(3)
    l(0x212520,-48,-54,h+43,-55,-61,h+56,32.4,31,tube)
    l(0x676454,-48,-52,h+40,-49,-54,h+43,31.8,31,tube)
    skin(0)
    // Field watch strapped across the wrist, luminous ticks and a brass crown.
-   const X=-65,Y=-37,Z=h+58
+   // Seat the watch on the outside of the forearm. Tilt the entire
+   // dial, crown and strap as one local assembly before merging.
+   startDial=vertices()
+   const X=-45,Y=-31,Z=h+49
    b(0x353e39,X-10,Y+1,Z,17,4,19,.08)
    b(0x9fa897,X-18,Y+2,Z,2.4,2.8,17,.08)
    for(let i=0;i<4;i++)b(0x474d4b,X-18,Y-.1,Z-6+i*4,3,3.2,1,.08)
@@ -4548,11 +5014,23 @@ window.makeGunView=function(T,cam){
    b(0xffb435,X+3,Y+7.4,Z-2,1,.65,9,0,-.98)
    c(ochre,X,Y+8,Z,1.45,1.9,1,cap)
    b(0xe2eadb,X-3,Y+7.3,Z-1,1.4,.7,7,0,1.3)
+   endDial=vertices()
   }),h)
+  const {position,normal}=g.attributes,pivot=new T.Vector3(-45,-31,h+49)
+  const align=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(.17,.87,.46).normalize())
+  const point=new T.Vector3()
+  // Use the source geometry's recorded metal span, excluding the sleeve.
+  for(let j=startDial;j<endDial;j++){
+   point.fromBufferAttribute(position,j).sub(pivot).applyQuaternion(align).add(pivot)
+   position.setXYZ(j,point.x,point.y,point.z)
+   point.fromBufferAttribute(normal,j).applyQuaternion(align)
+   normal.setXYZ(j,point.x,point.y,point.z)
+  }
+  return g
  }
  // Recolour just the fabric when changing outfits. The support glove,
  // leather, hardware, thread and watch keep their material and shading.
- const tones=[0x74775e,0x6f787b,0x84715c,0x987361,0x426363,0xb7a588,0x698555].map(t=>new T.Color(t))
+ const tones=[0x74775e,0x334960,0xd7dbd2,0x353440,0x955433,0xb69c74,0x728567].map(t=>new T.Color(t))
  function tintFabric(g,style){
   const info=g.userData
   if(info.style===style)return
@@ -4560,7 +5038,7 @@ window.makeGunView=function(T,cam){
   const palette=info.palette??=[neutral]
   if(palette[style]){g.setAttribute('color',palette[style]);info.style=style;return}
   const c=neutral.clone(),[start,end]=info.fabric,from=tones[0],to=tones[style]
-  const r=.16+.84*to.r/from.r,b=.16+.84*to.b/from.b,k=.16+.84*to.g/from.g
+  const r=.08+.92*to.r/from.r,b=.08+.92*to.b/from.b,k=.08+.92*to.g/from.g
   for(let i=start;i<end;i+=3){
     c.array[i]*=r;c.array[i+1]*=k;c.array[i+2]*=b
   }
@@ -4570,6 +5048,22 @@ window.makeGunView=function(T,cam){
  const models=[0,1,2].map(id=>[makeUpper(id),makeSupport(id),makeMag(id)])
  const upper=new T.Mesh(models[0][0],steel),handsRig=new T.Mesh(models[0][1],cloth),mag=new T.Mesh(models[0][2],steel)
  grip.add(upper,handsRig,mag)
+ const coating=steel.clone()
+ coating.transparent=true;coating.depthWrite=false
+ const glint=new T.Mesh(build(steel,(b,e,c)=>{
+    c(0x262d32,0,48,-68.7,21.9,1.2,2,glassRim)
+    c(0x313638,0,48,-68,18,1,2,glassRim)
+    c(0x25282c,0,48,-34,15,1,2,glassRim)
+    c(0x14202e,0,48,53.2,15,.8)
+    c(0x397d89,0,48,54,13,.7,2,glassRim)
+    c(0x143c52,0,48,54.42,11,.4,2,glassRim)
+    c(0x202c51,0,48,54.69,8,.25,2,glassRim)
+    e(0x516779,2,42,54.92,5,1,.2,.1,0,.22)
+    e(0x87a9ac,-4,53,54.5,6,2,.9,.1,0,.32)
+    e(0x4c8c97,4,40,55.1,2.7,.53,.13,0,0,.51)
+    e(0xa8d2d6,-5,55,55.39,2.7,.82,.14,0,0,.4)
+ }),coating)
+ grip.add(glint)
  // Recycle a single brass casing at the ejection port. Hidden at rest.
  const spent=new T.Mesh(build(steel,(b,e,c)=>{
    c(0xe2af54,0,0,0,3.35,17,2,cap)
@@ -4604,6 +5098,8 @@ window.makeGunView=function(T,cam){
    spring=velocity=kick=jerk=jolt=ease=shock=0;previous=recoil;shotTime=1
    return
   }
+  glint.visible=id===2&&zoom<.55
+  if(glint.visible)coating.opacity=1-smooth(zoom,.24,.55)
   dt=min(.08,max(0,dt))
   lean+=(max(-1,min(1,strafe))-lean)*(1-exp(-9*dt))
   brace+=((crouch?1:0)-brace)*(1-exp(-11*dt))
@@ -4624,15 +5120,19 @@ window.makeGunView=function(T,cam){
   let t=1-reloadFrac,swap=smooth(t,.01,.19)*(1-smooth(t,.8,1)),reach=smooth(t,.02,.23)*(1-smooth(t,.74,.95))
   let draw=smooth(t,.24,.49)*(1-smooth(t,.5,.7)),tug=sin(PI*min(1,max(0,(t-.69)/.09)))
   let lower=sin(PI*medFrac),drag=max(ease,lower),narrow=min(1,cam.aspect/.462)
-  const sight=smooth(zoom,0,.625),free=1-sight
+  // Bring the rear sight to the eye, matching each optic's angular
+  // diameter as its full-screen sight takes over.
+  const sight=smooth(zoom,.012,.626),free=1-sight
+  const eyeTravel=(id===0?.141:id===1?.151:.069)*smooth(zoom,.24,.745)
+  const steady=1-.79*sight
   const hold=free*(1-.21*brace)
   let impulse=[1,.68,1.51][id]*recoil*(1-.27*brace)
   shotTime+=dt
   if(recoil>previous+.17){
-   jerk=(rnd()-.5)*.047
+   jerk=(rnd()-.5)*(id===1?.029:id===2?.049:.036)
    velocity+=impulse*12
    shotTime=0;eject=.8+rnd()*.4
-   jolt=(rnd()-.5)*.079
+   jolt=(rnd()-.5)*.048
   }
   // Exact critically damped return keeps stock travel bounded on slow phones.
   let omega=[24,33,18][id],s0=spring,v0=velocity,decay=exp(-omega*dt)
@@ -4642,7 +5142,7 @@ window.makeGunView=function(T,cam){
   const age=shotTime-.014
   spent.visible=age>=0&&age<.16
   if(spent.visible){
-    spent.position.set(19+age*885*eject,6+age*(879*eject-age*4905),7+age*383)
+    spent.position.set(-18-age*775*eject,8+age*(967*eject-age*4905),7+age*295)
     spent.rotation.set(.21+age*45,-.7+age*55,age*41*eject)
   }
   jolt*=exp(-19*dt)
@@ -4666,32 +5166,39 @@ window.makeGunView=function(T,cam){
   const armSwing=(.011*counter+.009*step)*motion
   const support=(1-reach)*(1-rack)*free
   const pitch=.089-.198*run-.027*weight-.16*drag-.13*swap+.046*impact
-  const yaw=.137+.468*run+.26*swap-.044*cant-.072*sideLag
-  const roll=-.052-.30*run-.72*swap-.12*impact+.051*brace+.058*seat
-  root.position.set(((.037+.003*swap+.007*run)*narrow+.001*cos(clock*1.2)+.006*cant-.017*sideLag-.004*impact)*free+sway,
-   (-.098-.065*drag+.046*swap-.007*tug+.003*brace-.019*run-.013*impact-.015*weight)*free
-     +breath*.0022*hold+motion*rise*(.0053+.0042*run)-sight*(id===1?.041:id===2?.048:.049),
-   -.313+impulse*.012+spring*.039-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free)
-  root.rotation.set(pitch*free+impulse*.045+spring*.089-kick*.029+motion*(.014+.014*run)*rise+.005*breath*hold,
-   yaw*narrow*free+jerk+motion*(.013*counter+.015*step+.029*run*step),
-   roll*free+jolt-.016*impulse+motion*((.037+.038*run)*step+.012*counter)+hold*(.004*breath-.062*cant+.078*sideLag))
+  const yaw=.112+.468*run+.26*swap-.044*cant-.072*sideLag
+  const roll=-.073-.30*run-.61*swap-.12*impact+.051*brace+.058*seat
+  root.position.set(((.031+.004*swap+.007*run)*narrow+.001*cos(clock*1.2)+.006*cant-.017*sideLag-.004*impact)*free+sway,
+   (-.111-.065*drag+.047*swap-.007*tug+.003*brace-.019*run-.013*impact-.015*weight)*free
+     +breath*.0022*hold+motion*rise*(.0053+.0042*run)-sight*(id===1?.047:id===2?.048:.049),
+   -.313-.027*free+eyeTravel+steady*(impulse*.009+spring*.041)-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free)
+  root.rotation.set(pitch*free+steady*(impulse*.036+spring*.123-kick*.031)+motion*(.014+.014*run)*rise+.005*breath*hold,
+   yaw*narrow*free+jerk*steady+motion*(.013*counter+.015*step+.029*run*step),
+   roll*free+(jolt-.016*impulse)*steady+motion*((.037+.038*run)*step+.012*counter)+hold*(.004*breath-.062*cant+.078*sideLag))
+  // Pull clear before dropping the old magazine. The return follows
+  // a tighter inward path and finishes with a brief, positive seating tap.
   const toss=draw*sin(PI*smooth(t,.24,.68))
-  mag.position.set(-10*draw-13*toss,-88*draw-17*toss+3*tug,-13*draw+19*toss)
-  mag.rotation.set(.18*draw+.149*toss,draw*.27,-draw*.13-.17*toss)
+  const withdraw=smooth(t,.25,.47),returning=smooth(t,.53,.695)
+  const arc=sin(withdraw*PI)-.58*sin(returning*PI)
+  mag.position.set(-9*draw-13*toss-6*arc,-86*draw-15*toss+3.5*tug,-12*draw+17*toss+6*arc)
+  mag.rotation.set(.13*draw+.12*toss+.12*arc,draw*.25,-draw*.13-.13*toss-.086*arc)
   // Fingers follow the curved magazine, seat it, then return via the receiver.
   const transit=sin(PI*reach)
-  handsRig.position.set(4*reach-13*transit+mag.position.x-14*rack,
-   -31*reach-24*transit+mag.position.y+31*rack,
-   (-30-hands[id])*reach+mag.position.z+(51+28*seat)*rack)
-  handsRig.rotation.set(-.046*transit+.052*toss,.083*transit-.021*spring,-.103*transit+.068*rack-.108*toss)
-  // Rotate around the support hand inside the handguard. Elbow and watch
-  // have a longer arc, while the fingertips stay against the same rail.
+  const boltTravel=id===1?20:id===2?40:32
+  // Pin the palm to the magazine, even while the wrist rolls. The old
+  // origin-based rotation let the fingertips slide off curved magazines.
+  handsRig.position.set(-15*transit-16*rack,-27*transit+20*rack,(53+boltTravel*seat)*rack)
+  handsRig.rotation.set(-.14*transit+.031*seat,.12*transit-.021*spring,-.15*transit+.11*rack)
+  handsRig.rotation.x+=support*(-.022-.064*run+.041*weight+.012*breath+.018*rise*motion)+mag.rotation.x
+  handsRig.rotation.y+=support*(-.054*run+armSwing+.04*sideLag)+mag.rotation.y
+  handsRig.rotation.z+=support*(.039+.119*run-.044*step*motion+.032*cant)+mag.rotation.z
   pivot.set(-21,-12,hands[id])
-  handsRig.rotation.x+=support*(-.022-.064*run+.041*weight+.012*breath+.018*rise*motion)
-  handsRig.rotation.y+=support*(-.054*run+armSwing+.04*sideLag)
-  handsRig.rotation.z+=support*(.039+.119*run-.044*step*motion+.032*cant)
   wrist.copy(pivot).applyQuaternion(handsRig.quaternion)
-  handsRig.position.addScaledVector(pivot,support).addScaledVector(wrist,-support)
+  handsRig.position.addScaledVector(pivot,1-reach).sub(wrist)
+  if(reach>0){
+   wrist.set(-16,-48,-26).applyQuaternion(mag.quaternion).add(mag.position)
+   handsRig.position.addScaledVector(wrist,reach)
+  }
   fire.visible=shotTime<.057||recoil>.73
   if(fire.visible){
     fire.rotation.z=clock*37
@@ -4870,7 +5377,7 @@ window.makeSoft=function(T,view,level=0){
 ;
 ;
 ;
-// Son Çember v8, collision boxes, starting positions and loot for eight maps.
+// Son Çember v9, collision boxes, starting positions and loot for eight maps.
 const battleTerrain=[{"blocks":[[-15.2,46.68,-6.8,49.32,5.64],[5.68,46.8,8.32,55.2,2.82],[7.8,39.68,16.2,42.32,5.64],[-22.32,35.8,-19.68,44.2,2.82],[-36.2,49.68,-27.8,52.32,2.82],[-59.32,38.8,-56.68,47.2,5.64],[42.8,57.68,51.2,60.32,2.82],[50.68,47.8,53.32,56.2,2.82],[62.68,54.8,65.32,63.2,5.64],[27.8,35.68,36.2,38.32,2.82],[21.68,48.8,24.32,57.2,2.82],[19.68,26.8,22.32,35.2,5.64],[-16.2,19.68,-7.8,22.32,2.82],[-27.2,25.68,-18.8,28.32,5.64],[4.8,19.68,13.2,22.32,2.82],[-30.32,4.8,-27.68,13.2,2.82],[27.8,11.68,36.2,14.32,5.64],[-54.32,21.8,-51.68,30.2,2.82],[56.8,24.68,65.2,27.32,5.64],[-62.32,0.8,-59.68,9.2,2.82],[-53.2,-10.32,-44.8,-7.68,2.82],[54.68,-12.2,57.32,-3.8,5.64],[42.68,-1.2,45.32,7.2,2.82],[12.68,-12.2,15.32,-3.8,2.82],[-15.2,-11.32,-6.8,-8.68,2.82],[-19.32,-32.2,-16.68,-23.8,5.64],[17.8,-24.32,26.2,-21.68,2.82],[-54.32,-33.2,-51.68,-24.8,2.82],[33.8,-40.32,42.2,-37.68,5.64],[-36.2,-44.32,-27.8,-41.68,2.82],[5.8,-45.32,14.2,-42.68,2.82],[-19.2,-58.32,-10.8,-55.68,5.64],[22.68,-64.2,25.32,-55.8,2.82],[38.8,-59.32,47.2,-56.68,2.82],[58.68,-59.2,61.32,-50.8,5.64],[-56.32,-61.2,-53.68,-52.8,5.64],[-40.2,-61.32,-31.8,-58.68,2.82],[-44.5,26,-27.5,38,7],[29,45,41,59,7],[-65,52.5,-47,65.5,8],[46,10,60,22,8],[-74,-21,-62,-3,9],[-44.5,-26.5,-27.5,-11.5,9],[27,-21.5,39,-10.5,7],[50.5,-42.5,67.5,-29.5,8],[-71.5,-45.5,-56.5,-34.5,9],[-8,-73,10,-63,8],[-6.37,54.605,-1.63,55.395,1.16],[15.63,62.605,20.37,63.395,1.16],[-21.37,63.605,-16.63,64.395,1.16],[-39.395,58.63,-38.605,63.37,1.16],[55.63,43.605,60.37,44.395,1.16],[-52.37,48.605,-47.63,49.395,1.16],[-6.395,32.63,-5.605,37.37,1.16],[1.63,30.605,6.37,31.395,1.16],[-5.37,12.605,-0.63,13.395,1.16],[4.605,5.63,5.395,10.37,1.16],[-13.395,-0.37,-12.605,4.37,1.16],[16.63,-0.395,21.37,0.395,1.16],[33.63,26.605,38.37,27.395,1.16],[-49.37,7.605,-44.63,8.395,1.16],[-72.37,21.605,-67.63,22.395,1.16],[-33.37,46.605,-28.63,47.395,1.16],[-20.37,13.605,-15.63,14.395,1.16],[62.63,4.605,67.37,5.395,1.16],[-2.37,-17.395,2.37,-16.605,1.16],[-18.37,-38.395,-13.63,-37.605,1.16],[8.605,-35.37,9.395,-30.63,1.16],[49.63,-22.395,54.37,-21.605,1.16],[37.63,-28.395,42.37,-27.605,1.16],[-4.395,-50.37,-3.605,-45.63,1.16],[40.63,-68.395,45.37,-67.605,1.16],[-45.37,-67.395,-40.63,-66.605,1.16],[-45.395,-44.37,-44.605,-39.63,1.16],[63.63,-67.395,68.37,-66.605,1.16],[-68.37,-65.395,-63.63,-64.605,1.16],[-1.37,69.605,3.37,70.395,1.16],[-11.95,31.75,-10.05,38.25,1.7],[10.05,31.75,11.95,38.25,1.7],[-12.95,-35.25,-11.05,-28.75,1.7],[11.05,-35.25,12.95,-28.75,1.7],[47.05,32.75,48.95,39.25,1.7],[67.05,32.75,68.95,39.25,1.7]],"loot":[[1.3,55],[-4,39],[10,48],[-13,52],[-24,37],[-41,54],[-56,36],[-67,1],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[47,-5],[12,14],[9,-16],[-12,-15],[-25,-22],[-60,-23],[66,-21],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[24,68],[-39,70]],"spawn":[[0,60],[0.3,34],[-47,45],[-12,67],[55,63],[51,33],[-65,23],[-20,5],[24,16],[-57,-23],[51,-14],[22,-48],[60,-66],[-66,-63],[-33,-52],[2,-28],[-9,-72],[3,10],[69,0]]},{"blocks":[[-5.19,38.8,-3.6,41.2,7.37],[3.6,38.8,5.19,41.2,7.37],[-42.69,-3.2,-41.1,-0.8,6.52],[-34.9,-3.2,-33.31,-0.8,6.52],[30.26,19.8,31.85,22.2,6.74],[38.15,19.8,39.74,22.2,6.74],[-11,8.5,-1,16.5,9.9],[4.7,10.2,8.3,13.8,19.7],[-48.8,17.2,-45.2,20.8,12.8],[57.2,-41.8,60.8,-38.2,14.2],[-15.5,45,-6.5,55,7.9],[6.5,42,15.5,54,6.6],[-22,28,-8,36,9.4],[9,25.5,19,36.5,8.7],[-38,50.5,-26,65.5,6],[-61.5,59.5,-46.5,70.5,9.6],[-72.5,40,-61.5,52,7.55],[-50,31,-40,49,7.6],[-66,17,-56,31,9.5],[-36.5,13,-23.5,27,7.2],[-74,-2.5,-60,6.5,7.7],[-55,-7.5,-47,3.5,6.55],[20.5,51,31.5,63,7.5],[38.5,49,51.5,59,9.3],[58,63,70,73,6.7],[57.5,32,68.5,48,8.2],[30.5,30,43.5,40,9.55],[46.5,15.5,57.5,26.5,7.2],[64,5.5,72,18.5,8.94],[17.5,1,30.5,11,8.65],[37.5,-3,48.5,5,6.7],[-19,-16,-9,-6,6.55],[7,-19.5,17,-6.5,8.2],[-35,-24,-25,-14,7.5],[-49.5,-39,-38.5,-23,8.3],[-60,-20.5,-48,-11.5,7.21],[-71.5,-43,-62.5,-29,8.6],[-58.5,-65,-49.5,-51,6.87],[-38,-53,-20,-43,9.8],[-20,-70.5,-8,-59.5,8.5],[-12.5,-36.5,0.5,-27.5,6.4],[1.5,-59.5,12.5,-44.5,8.18],[6.5,-73.5,15.5,-66.5,6.76],[15.5,-40,26.5,-28,9.5],[29,-24,39,-14,7.18],[52.5,-17.5,63.5,-8.5,7.2],[37,-44.5,49,-33.5,7.2],[60.5,-36,71.5,-26,7.8],[48.5,-67,65.5,-53,9.8],[26,-67.5,36,-56.5,8.6],[-5.88,52.605,-1.28,53.395,1.14],[1.45,46.605,6.05,47.395,1.14],[1.6,26.605,6.2,27.395,1.14],[-5.715,20.7,-4.925,25.3,1.14],[-18.395,51.7,-17.605,56.3,1.14],[-31.3,40.605,-26.7,41.395,1.14],[-42.3,10.605,-37.7,11.395,1.14],[-53.395,10.7,-52.605,15.3,1.14],[-62.3,35.605,-57.7,36.395,1.14],[-24.3,1.605,-19.7,2.395,1.14],[-3.395,-21.3,-2.605,-16.7,1.14],[6.605,23.7,7.395,28.3,1.14],[16.7,43.605,21.3,44.395,1.14],[-35.3,68.605,-30.7,69.395,1.14],[33.605,63.7,34.395,68.3,1.14],[25.605,21.7,26.395,26.3,1.14],[56.605,50.7,57.395,55.3,1.14],[37.605,7.7,38.395,12.3,1.14],[62.7,-3.395,67.3,-2.605,1.14],[18.7,-8.395,23.3,-7.605,1.14],[22.605,-25.3,23.395,-20.7,1.14],[40.7,-28.395,45.3,-27.605,1.14],[-16.3,-37.395,-11.7,-36.605,1.14],[-23.395,-33.3,-22.605,-28.7,1.14],[-50.3,-45.395,-45.7,-44.605,1.14],[7.7,-29.395,12.3,-28.605,1.14],[-6.3,-50.395,-1.7,-49.605,1.14],[-40.395,-64.3,-39.605,-59.7,1.14],[21.7,-49.395,26.3,-48.605,1.14],[60.7,-50.395,65.3,-49.605,1.14],[67.605,24.7,68.395,29.3,1.14],[34.605,-50.3,35.395,-45.7,1.14],[3.395,54.3,5.085,55.7,1.3],[-5.145,46.3,-3.455,47.7,1.3],[-6.165,31.3,-4.475,32.7,2.42],[3.155,30.3,4.845,31.7,2.47],[21.155,35.3,22.845,36.7,2.38],[-27.845,35.3,-26.155,36.7,1.3],[-56.845,43.3,-55.155,44.7,2.34],[-22.845,-14.7,-21.155,-13.3,2.42],[21.155,-3.7,22.845,-2.3,1.3],[-12.845,1.3,-11.155,2.7,1.3],[-13.845,60.3,-12.155,61.7,1.3],[51.155,-4.7,52.845,-3.3,2.35],[60.155,24.3,61.845,25.7,1.3],[-36.845,-21.7,-35.155,-20.3,1.3],[-25.845,-58.7,-24.155,-57.3,1.3],[65.155,-19.7,66.845,-18.3,2.31],[14.155,-24.7,15.845,-23.3,1.3],[-3.845,-60.7,-2.155,-59.3,1.3],[32.155,-30.7,33.845,-29.3,1.3],[-57.845,-36.7,-56.155,-35.3,1.3],[20.155,-52.7,21.845,-51.3,2.35],[52.155,34.3,53.845,35.7,2.35],[42.155,66.3,43.845,67.7,1.3],[-5.905,45.695,-5.295,46.305,8.9],[4.905,50.695,5.515,51.305,7.2],[5.695,31.695,6.305,32.305,7.6],[-8.305,25.695,-7.695,26.305,8.6],[14.695,15.695,15.305,16.305,7.5],[-24.305,10.695,-23.695,11.305,9.3],[-33.305,28.695,-32.695,29.305,8.6],[-59.305,44.695,-58.695,45.305,11],[36.695,44.695,37.305,45.305,10.5],[50.695,61.695,51.305,62.305,8.2],[60.695,11.695,61.305,12.305,8],[-8.305,-21.305,-7.695,-20.695,7.4],[11.695,-25.305,12.305,-24.695,11.4],[21.695,-46.305,22.305,-45.695,8.3],[0.695,-37.305,1.305,-36.695,9.1],[56.695,-28.305,57.305,-27.695,10.8],[-36.305,-38.305,-35.695,-37.695,10.6],[-55.305,-28.305,-54.695,-27.695,8.2],[-4.305,65.695,-3.695,66.305,7.7],[-29.305,-61.305,-28.695,-60.695,9.6]],"loot":[[1.1,55],[-2,36],[9,39],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[47,-5],[12,14],[4,-16],[-12,-19],[-23,-24],[-60,-23],[66,-21],[29,-37],[15,-59],[42,-51],[-48,-48],[-33,-69],[-6,-60],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-52,54],[-23,65],[56,62],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-68,-61],[-37,-55],[4,-20],[0,-73],[1,16],[66,-1]]},{"blocks":[[-14.5,40,-5.5,52,6.8],[7,36,17,46,7.4],[-22.5,22.5,-11.5,31.5,7.3],[11,13,19,25,6.4],[-33,56,-23,66,7.8],[-56,60.5,-42,69.5,7.6],[-71,45.5,-61,56.5,8.4],[-38,31.5,-30,44.5,6.2],[-66.5,20.5,-51.5,33.5,8.4],[-41.5,7,-30.5,17,7.7],[-60.5,-4,-51.5,8,6.3],[-74,-17,-64,-7,7.3],[-48,-18.5,-36,-9.5,7.3],[-27.5,-10,-18.5,0,6.25],[-20,-28.5,-8,-19.5,7.7],[-60,-39.5,-46,-30.5,8.3],[-73,-63,-63,-51,7.9],[-43,-63,-31,-49,6.7],[-20,-70,-6,-60,8.2],[-14.5,-46.5,-5.5,-37.5,6.9],[2.5,-23,13.5,-13,7.6],[9.5,-51.5,20.5,-38.5,7.7],[19.5,-71,32.5,-61,6.5],[31,-40.5,43,-29.5,8.4],[56.5,-63,65.5,-51,6.8],[56.5,-34.5,71.5,-21.5,8],[40.5,-11,51.5,-3,8],[28.5,4,39.5,18,7.6],[55,9.5,69,18.5,8.5],[44,28.5,54,41.5,7.4],[19,52,33,62,7.5],[47,55.5,65,66.5,8.5],[-6.25,55.555,-1.35,56.445,1.16],[1.55,48.555,6.45,49.445,1.16],[4.555,25.55,5.445,30.45,1.16],[-8.45,24.555,-3.55,25.445,1.16],[-32.45,21.555,-27.55,22.445,1.16],[-48.445,13.55,-47.555,18.45,1.16],[-71.45,15.555,-66.55,16.445,1.16],[-67.45,39.555,-62.55,40.445,1.16],[-33.45,52.555,-28.55,53.445,1.16],[-52.445,48.55,-51.555,53.45,1.16],[-46.45,32.555,-41.55,33.445,1.16],[-36.445,-4.45,-35.555,0.45,1.16],[-69.45,-28.445,-64.55,-27.555,1.16],[-53.45,-49.445,-48.55,-48.555,1.16],[-33.45,-33.445,-28.55,-32.555,1.16],[-27.445,-24.45,-26.555,-19.55,1.16],[-28.445,-67.45,-27.555,-62.55,1.16],[-26.45,-43.445,-21.55,-42.555,1.16],[-13.445,2.55,-12.555,7.45,1.16],[-1.45,-33.445,3.45,-32.555,1.16],[10.55,-59.445,15.45,-58.555,1.16],[25.55,-24.445,30.45,-23.555,1.16],[43.555,-56.45,44.445,-51.55,1.16],[49.55,-38.445,54.45,-37.555,1.16],[67.555,-7.45,68.445,-2.55,1.16],[21.55,-7.445,26.45,-6.555,1.16],[45.55,18.555,50.45,19.445,1.16],[67.555,25.55,68.445,30.45,1.16],[18.55,36.555,23.45,37.445,1.16],[40.555,54.55,41.445,59.45,1.16],[65.55,52.555,70.45,53.445,1.16],[11.555,50.55,12.445,55.45,1.16],[-5.115,36.19,-2.885,37.81,2.24],[2.885,37.19,5.115,38.81,1.28],[-15.115,62.19,-12.885,63.81,1.28],[-53.115,37.19,-50.885,38.81,2.2],[-22.115,40.19,-19.885,41.81,1.28],[-23.115,16.19,-20.885,17.81,2.08],[-69.115,5.19,-66.885,6.81,1.28],[-48.115,-0.81,-45.885,0.81,1.28],[-32.115,-45.81,-29.885,-44.19,2.1],[-7.115,-11.81,-4.885,-10.19,1.28],[-34.115,-23.81,-31.885,-22.19,2.2],[-0.115,-57.81,2.115,-56.19,1.28],[-64.115,-44.81,-61.885,-43.19,1.28],[30.885,33.19,33.115,34.81,2.1],[15.885,-3.81,18.115,-2.19,2.22],[40.885,7.19,43.115,8.81,1.28],[45.885,-24.81,48.115,-23.19,1.28],[40.885,-66.81,43.115,-65.19,1.28],[33.885,-16.81,36.115,-15.19,2.19],[5.885,66.19,8.115,67.81,1.28],[51.885,47.19,54.115,48.81,2.32],[62.885,43.19,65.115,44.81,1.28],[-6.8,7.2,3.6,16,5.2],[-25.7,31.3,-24.3,32.7,12.8],[28.3,31.3,29.7,32.7,12.8],[-31.64,-7.64,-30.36,-6.36,13],[26.36,-34.64,27.64,-33.36,13],[-49.64,22.36,-48.36,23.64,13],[44.36,65.36,45.64,66.64,13],[-13.64,33.36,-12.36,34.64,13],[11.36,5.36,12.64,6.64,13],[-59.64,-64.64,-58.36,-63.36,13],[-5.385,49.695,-4.775,50.305,10.8],[5.695,43.695,6.305,44.305,9.2],[-7.505,33.695,-6.895,34.305,10.1],[8.795,24.695,9.405,25.305,12.9],[-14.305,18.695,-13.695,19.305,11.8],[9.695,61.695,10.305,62.305,8.3],[-21.305,54.695,-20.695,55.305,9.5],[-21.305,50.695,-20.695,51.305,12],[-33.305,27.695,-32.695,28.305,11.5],[35.695,37.695,36.305,38.305,9],[35.695,33.695,36.305,34.305,12],[63.695,50.695,64.305,51.305,14],[66.695,47.695,67.305,48.305,12],[-61.305,60.695,-60.695,61.305,9],[-6.305,-19.305,-5.695,-18.695,12],[-5.305,-23.305,-4.695,-22.695,8.1],[21.695,-14.305,22.305,-13.695,10],[25.695,-16.305,26.305,-15.695,8],[42.695,-23.305,43.305,-22.695,13],[44.695,-28.305,45.305,-27.695,10.6],[68.695,-47.305,69.305,-46.695,9.4],[-56.305,-49.305,-55.695,-48.695,9],[-60.305,-57.305,-59.695,-56.695,14],[-44.305,-27.305,-43.695,-26.695,13],[-40.305,-24.305,-39.695,-23.695,11],[-69.305,9.695,-68.695,10.305,11.6],[46.695,5.695,47.305,6.305,8.4],[26.695,21.695,27.305,22.305,9],[-17.305,-46.305,-16.695,-45.695,8],[7.695,-67.305,8.305,-66.695,13],[-36.305,67.695,-35.695,68.305,12]],"loot":[[1.1,55],[-1,35],[5,35],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[43,-1],[9,11],[1,-19],[-13,-18],[-23,-24],[-60,-23],[65,-20],[29,-37],[13,-61],[42,-51],[-49,-47],[-33,-69],[-8,-58],[-6,-27],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-53,55],[-21,63],[50,68],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-72,-65],[-45,-63],[1,-23],[0,-73],[5,12],[66,-1]]},{"blocks":[[-4.915,38.545,-4.145,39.455,7],[4.145,38.545,4.915,39.455,7],[-4.915,-31.455,-4.145,-30.545,7],[4.145,-31.455,4.915,-30.545,7],[-17.5,-20,-6.5,-10,26],[-20,-36.5,-8,-25.5,11],[-19.5,-59,-6.5,-45,14],[-22.5,-74.5,-11.5,-65.5,23],[-34.5,-31.5,-25.5,-12.5,20],[-58.5,-20.5,-47.5,-7.5,29],[-59,-36.5,-47,-27.5,23],[-59.5,-61.5,-48.5,-48.5,11],[-74,-32,-68,-14,17],[-75.5,-59.5,-68.5,-46.5,17],[-17.5,10,-6.5,20,29],[-20,25.5,-8,36.5,11],[-19.5,45,-6.5,59,29],[-22.5,65.5,-11.5,74.5,14],[-34.5,12.5,-25.5,31.5,14],[-35.5,45,-24.5,55,29],[-59,27.5,-47,36.5,29],[-59.5,48.5,-48.5,61.5,23],[-74,14,-68,32,20],[-75.5,46.5,-68.5,59.5,20],[6.5,-20,17.5,-10,11],[8,-36.5,20,-25.5,26],[6.5,-59,19.5,-45,14],[11.5,-74.5,22.5,-65.5,20],[25.5,-31.5,34.5,-12.5,23],[24.5,-55,35.5,-45,11],[47,-36.5,59,-27.5,20],[48.5,-61.5,59.5,-48.5,20],[68,-32,74,-14,20],[68.5,-59.5,75.5,-46.5,17],[6.5,10,17.5,20,14],[8,25.5,20,36.5,29],[6.5,45,19.5,59,20],[11.5,65.5,22.5,74.5,26],[25.5,12.5,34.5,31.5,11],[47.5,7.5,58.5,20.5,23],[47,27.5,59,36.5,11],[48.5,48.5,59.5,61.5,29],[68,14,74,32,17],[68.5,46.5,75.5,59.5,26],[-6.35,50.91,-2.25,53.09,2.77],[2.25,43.91,6.35,46.09,2.77],[3.95,21.91,8.05,24.09,2.77],[-9.05,6.91,-4.95,9.09,2.77],[20.95,35.91,25.05,38.09,2.77],[-33.05,37.91,-28.95,40.09,2.77],[35.95,56.91,40.05,59.09,2.77],[-41.05,61.91,-36.95,64.09,2.77],[-47.05,17.91,-42.95,20.09,2.77],[54.95,2.91,59.05,5.09,2.77],[-55.05,-4.09,-50.95,-1.91,2.77],[26.95,-8.09,31.05,-5.91,2.77],[-25.05,-13.09,-20.95,-10.91,2.77],[12.95,-42.09,17.05,-39.91,2.77],[-5.05,-61.09,-0.95,-58.91,2.77],[-42.05,-26.09,-37.95,-23.91,2.77],[41.95,-60.09,46.05,-57.91,2.77],[63.95,-12.09,68.05,-9.91,2.77],[-66.05,-55.09,-61.95,-52.91,2.77],[23.95,-69.09,28.05,-66.91,2.77],[-54.05,70.91,-49.95,73.09,2.77],[2.095,55.34,5.545,56.66,1.82],[-3.3,45.34,-1.72,46.66,1.12],[-6.79,24.34,-5.21,25.66,1.12],[2.14,14.34,3.72,15.66,1.82],[6.875,3.34,10.325,4.66,1.12],[-15.79,-3.66,-14.21,-2.34,1.12],[21.21,5.34,22.79,6.66,1.82],[-24.79,15.34,-23.21,16.66,1.12],[-24.725,34.34,-21.275,35.66,1.12],[25.21,59.34,26.79,60.66,1.82],[-30.79,59.34,-29.21,60.66,1.12],[41.21,37.34,42.79,38.66,1.12],[57.275,40.34,60.725,41.66,1.82],[-63.79,35.34,-62.21,36.66,1.12],[-66.79,4.34,-65.21,5.66,1.12],[67.21,64.34,68.79,65.66,1.82],[15.275,61.34,18.725,62.66,1.12],[-4.79,68.34,-3.21,69.66,1.12],[48.21,68.34,49.79,69.66,1.82],[36.21,0.34,37.79,1.66,1.12],[2.275,-10.66,5.725,-9.34,1.12],[2.21,-22.66,3.79,-21.34,1.82],[-6.79,-24.66,-5.21,-23.34,1.12],[10.21,-40.66,11.79,-39.34,1.12],[-19.725,-63.66,-16.275,-62.34,1.82],[-38.79,-52.66,-37.21,-51.34,1.12],[-46.79,-64.66,-45.21,-63.34,1.12],[7.21,-69.66,8.79,-68.34,1.82],[48.275,-69.66,51.725,-68.34,1.12],[42.21,-31.66,43.79,-30.34,1.12],[60.21,-21.66,61.79,-20.34,1.82],[-43.79,-14.66,-42.21,-13.34,1.12],[-55.725,-41.66,-52.275,-40.34,1.12],[70.21,-37.66,71.79,-36.34,1.82],[-20.79,-39.66,-19.21,-38.34,1.12],[19.21,-17.66,20.79,-16.34,1.12]],"loot":[[1.1,55],[-2,36],[8,41],[-12,62],[-42,46],[-41,54],[-56,39],[-62,-4],[-46,10],[-33,4],[21,46],[38,24],[62,52],[65,20],[47,-5],[12,7],[4,-16],[-4,-19],[-22,-24],[-62,-23],[65,-21],[30,-37],[15,-61],[42,-51],[-45,-48],[-33,-69],[-6,-64],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-43,50],[-23,64],[55,65],[29,36],[-65,15],[-19,12],[37,-7],[-62,-27],[52,-23],[23,-54],[70,-66],[-69,-62],[-38,-55],[0,-17],[0,-73],[1,18],[66,-1]]},{"blocks":[[-17,40.5,-7,51.5,7],[-22.5,62,-9.5,70,7],[-36,36,-24,46,11],[-47.5,56.5,-36.5,65.5,7],[-68,45,-54,57,8],[-71.5,24.5,-62.5,35.5,7],[-52,11.5,-40,24.5,7],[-24.5,10,-15.5,20,7],[-40,-9.5,-26,-0.5,11],[-70.5,-9,-59.5,1,8],[-15.5,-26.5,-6.5,-13.5,7],[-49.5,-35.5,-38.5,-22.5,7],[-71.5,-58,-62.5,-44,7],[-36.5,-62,-23.5,-50,11],[-16.5,-70,-5.5,-60,7],[-13.5,-48.5,-4.5,-39.5,7],[7,43.5,17,54.5,7],[9.5,65,22.5,73,7],[24,33,36,43,11],[36.5,59.5,47.5,68.5,7],[54,48,68,60,8],[62.5,21.5,71.5,32.5,7],[40,8.5,52,21.5,7],[15.5,7,24.5,17,7],[26,-12.5,40,-3.5,11],[59.5,-12,70.5,-2,8],[6.5,-29.5,15.5,-16.5,7],[38.5,-38.5,49.5,-25.5,7],[62.5,-61,71.5,-47,7],[23.5,-65,36.5,-53,11],[5.5,-73,16.5,-63,7],[4.5,-51.5,13.5,-42.5,7],[-5.2,12.6,1.6,19.4,22],[-5.55,50.3,-2.45,51.7,1.23],[3.4,43.15,6,44.85,1.23],[-9,27.2,-3,28.8,1.23],[10,30,12,36,1.23],[-0.5,-12,4.5,-10,1.23],[-17,-6,-15,0,1.23],[11,0.5,13,5.5,1.23],[-2,-39,2,-37,1.23],[42.469,25.8655,44.219,27.6155,2.9],[40.4565,-54.8444,42.2065,-53.0944,1.62],[-17.0938,26.2991,-15.3438,28.0491,1.62],[-40.6711,-41.8534,-38.9211,-40.1034,1.62],[66.1404,11.1263,70.1404,12.6463,1.38],[48.5466,51.1207,50.2966,52.8707,1.62],[-50.8084,39.6692,-46.8084,41.1892,1.38],[70.6599,-66.2546,72.4099,-64.5046,1.62],[62.6326,-40.9914,66.6326,-39.4714,1.38],[42.3372,30.2758,44.0872,32.0258,1.62],[-74.3621,-73.9288,-70.3621,-72.4088,1.38],[-16.6481,-31.7638,-14.8981,-30.0138,2.9],[-13.6378,-53.938,-11.8878,-52.188,1.62],[72.8731,-16.748,74.6231,-14.998,1.62],[64.1272,66.9804,68.1272,68.5004,1.38],[-52.6101,-13.3235,-50.8601,-11.5735,1.62],[48.7233,26.4828,52.7233,28.0028,1.38],[-65.0873,-37.7928,-61.0873,-36.2728,1.38],[-71.9774,-66.1072,-70.2274,-64.3572,1.62],[41.3274,43.3265,45.3274,44.8465,1.38],[73.0685,11.245,74.8185,12.995,1.62],[51.0402,41.904,55.0402,43.424,1.38],[53.4066,2.1008,57.4066,3.6208,1.38],[-74.8671,57.4066,-73.1171,59.1566,2.9],[-74.5171,-16.3576,-70.5171,-14.8376,1.38],[-22.9004,-34.4548,-21.1504,-32.7048,1.62],[-52.9179,-42.5607,-48.9179,-41.0407,1.38],[0.1982,-19.4415,1.9482,-17.6915,1.62],[-65.7203,-20.0289,-61.7203,-18.5089,1.38],[-30.0715,61.1718,-28.3215,62.9218,1.62],[-25.5426,-41.9645,-23.7926,-40.2145,1.62],[-47.8302,71.131,-43.8302,72.651,1.38],[-3.2196,-74.2986,0.7804,-72.7786,1.38],[-48.4893,-54.2721,-44.4893,-52.7521,1.38],[17.1527,35.3394,18.9027,37.0894,1.62],[-69.9478,-31.4209,-65.9478,-29.9009,1.38],[15.6646,-0.5886,19.6646,0.9314,1.38],[68.5065,2.1794,70.2565,3.9294,1.62],[-59.1061,33.7077,-57.3561,35.4577,1.62],[33.6964,-43.1939,37.6964,-41.6739,1.38],[24.2632,-42.4421,26.0132,-40.6921,2.9],[-41.3591,-61.8281,-39.6091,-60.0781,1.62],[54.1924,72.2919,55.9424,74.0419,1.62],[51.4649,-71.4386,55.4649,-69.9186,1.38],[67.2184,72.4392,71.2184,73.9592,1.38],[-22.6528,-16.8587,-20.9028,-15.1087,1.62],[-56.5184,12.7417,-54.7684,14.4917,1.62],[52.9729,-34.7248,56.9729,-33.2048,1.38],[-56.6054,-5.1026,-52.6054,-3.5826,1.38],[43.225,3.6892,44.975,5.4392,1.62],[-41.1412,48.3716,-39.3912,50.1216,1.62],[28.8624,-0.126,30.6124,1.624,1.62],[7.0627,24.7445,11.0627,26.2645,1.38],[-73.1672,63.421,-71.4172,65.171,1.62],[-5.915,43.685,-5.285,44.315,0.24],[5.485,38.685,6.115,39.315,0.24],[-6.315,18.685,-5.685,19.315,0.24],[4.185,22.685,4.815,23.315,0.24],[-11.315,4.685,-10.685,5.315,0.24],[9.685,-6.315,10.315,-5.685,0.24],[40.7713,-75.6729,41.4013,-75.0429,0.24],[52.8181,64.5297,53.4481,65.1597,0.24],[-61.7935,74.1769,-61.1635,74.8069,0.24],[36.3471,-19.918,36.9771,-19.288,0.24],[-25.9193,72.8935,-25.2893,73.5235,0.24],[70.2415,-69.6388,70.8715,-69.0088,0.24],[74.3206,4.6818,74.9506,5.3118,0.24],[-55.5457,-62.7946,-54.9157,-62.1646,0.24],[-68.8294,70.7643,-68.1994,71.3943,0.24],[60.3393,-43.958,60.9693,-43.328,0.24],[24.573,55.9277,25.203,56.5577,0.24],[22.5044,76.5021,23.1344,77.1321,0.24],[28.5691,-18.0593,29.1991,-17.4293,0.24],[-50.4597,-70.7348,-49.8297,-70.1048,0.24],[-24.1753,55.4873,-23.5453,56.1173,0.24],[35.1201,-50.3807,35.7501,-49.7507,0.24],[-36.3927,14.312,-35.7627,14.942,0.24],[-20.7078,-10.922,-20.0778,-10.292,0.24],[-32.5336,-23.1007,-31.9036,-22.4707,0.24],[-59.2492,-63.1947,-58.6192,-62.5647,0.24],[-69.8939,-36.8382,-69.2639,-36.2082,0.24],[-29.8455,72.7071,-29.2155,73.3371,0.24],[-61.0914,18.3179,-60.4614,18.9479,0.24],[44.8313,-11.0422,45.4613,-10.4122,0.24],[-33.8357,-66.5339,-33.2057,-65.9039,0.24],[-75.4892,-8.3009,-74.8592,-7.6709,0.24],[57.5765,9.7552,58.2065,10.3852,0.24],[-39.684,77.1645,-39.054,77.7945,0.24],[-45.6657,7.1838,-45.0357,7.8138,0.24],[11.2466,-59.9514,11.8766,-59.3214,0.24],[-47.1612,-12.2651,-46.5312,-11.6351,0.24],[-77.0823,47.3045,-76.4523,47.9345,0.24],[-17.9074,-55.3535,-17.2774,-54.7235,0.24],[-24.3716,31.6752,-23.7416,32.3052,0.24],[77.4726,-59.3592,78.1026,-58.7292,0.24],[-9.0722,-74.2821,-8.4422,-73.6521,0.24],[72.1254,-74.1711,72.7554,-73.5411,0.24],[36.3793,52.0847,37.0093,52.7147,0.24],[-43.4847,2.0283,-42.8547,2.6583,0.24],[63.0104,-77.7329,63.6404,-77.1029,0.24],[40.6225,76.0218,41.2525,76.6518,0.24],[58.6456,39.0078,59.2756,39.6378,0.24],[-51.2598,54.0348,-50.6298,54.6648,0.24],[65.9554,-34.3398,66.5854,-33.7098,0.24],[29.862,27.8721,30.492,28.5021,0.24],[-57.3505,24.7753,-56.7205,25.4053,0.24],[74.0563,-70.1386,74.6863,-69.5086,0.24],[-43.5035,-1.7048,-42.8735,-1.0748,0.24],[-57.6221,-16.1194,-56.9921,-15.4894,0.24],[-17.1172,-35.0855,-16.4872,-34.4555,0.24],[-32.8896,-78.1658,-32.2596,-77.5358,0.24],[52.9895,-18.8577,53.6195,-18.2277,0.24]],"spawn":[[0,60],[0.25,34],[-50,57],[-25,66],[34,66],[22,34],[-66,22],[-22,8],[38,20],[-64,-23],[47,-16],[16,-47],[60,-58],[-70,-62],[-39,-55],[3,-28],[1,-71],[24,-6],[66,5]],"loot":[[1.2,55],[-1,39],[5,48],[-12,54],[-22,38],[-41,52],[-55,37],[-66,3],[-49,9],[-33,18],[22,43],[35,31],[61,46],[68,17],[47,-5],[12,14],[10,-14],[-13,-11],[-25,-22],[-60,-23],[66,-21],[26,-37],[14,-59],[41,-51],[-48,-48],[-33,-69],[-5,-58],[-4,-29],[25,69],[-39,70]]},{"blocks":[[-28.5,27,-9.5,51,10.855],[-72.5,44.5,-49.5,65.5,12.235],[-72,-22,-48,0,12.58],[-35,-52,-15,-28,11.2],[-68,-69,-50,-49,10.51],[9.5,31,28.5,55,10.855],[49.5,48.5,72.5,69.5,12.235],[48,-18,72,4,12.58],[15,-48,35,-24,11.2],[50,-65,68,-45,10.51],[1,-26,7,-20,24],[-71,18,-65,24,24],[-2.265,9.8,0.945,22.2,2.78],[32.395,-1.2,35.605,11.2,2.78],[-37.605,-12.2,-34.395,0.2,2.78],[-45.605,41.8,-42.395,54.2,2.78],[42.395,-48.2,45.605,-35.8,2.78],[-23.605,-72.2,-20.395,-59.8,2.78],[-23.5,-3.5,-16.5,3.5,7],[-23.5,6.5,-16.5,13.5,7],[-68.5,-35.5,-61.5,-28.5,9],[63.5,-37.5,70.5,-30.5,9],[22.5,-17.5,29.5,-10.5,6],[22.5,-6.5,29.5,0.5,6],[19.5,62.5,26.5,69.5,5],[-23.5,61.5,-16.5,68.5,6],[2.5,-63.5,9.5,-56.5,8],[-8.5,-63.5,-1.5,-56.5,8],[-7,49.125,-2.8,50.875,1.68],[2.6,41.125,6.8,42.875,1.68],[-7.8,29.125,-3.6,30.875,3.36],[4.7,24.125,8.9,25.875,3.36],[-16.1,19.125,-11.9,20.875,1.68],[10.9,11.125,15.1,12.875,1.68],[5.9,-11.875,10.1,-10.125,1.68],[-7.1,-16.875,-2.9,-15.125,3.36],[-9.1,-29.875,-4.9,-28.125,1.68],[1.9,-36.875,6.1,-35.125,3.36],[29.3179,16.0374,33.5179,17.7874,1.68],[-52.577,-30.2199,-48.377,-28.4699,1.68],[23.9687,-71.4654,28.1687,-69.7154,3.36],[15.2222,-73.4686,19.4222,-71.7186,3.36],[-33.7918,-63.6348,-29.5918,-61.8848,1.68],[65.5199,9.7776,70.1199,10.8276,1.21],[-11.8702,-8.9663,-7.6702,-7.2163,1.68],[-17.9276,54.9702,-13.7276,56.7202,1.68],[-7.4471,-72.0988,-2.8471,-71.0488,1.21],[-64.1007,36.9742,-59.9007,38.7242,3.36],[-26.7221,-19.4857,-22.5221,-17.7357,1.68],[58.6975,25.6327,62.8975,27.3827,1.68],[-45.1161,-45.148,-40.5161,-44.098,1.21],[58.7568,-25.5311,63.3568,-24.4811,1.21],[-38.8304,51.3078,-34.2304,52.3578,1.21],[47.6336,29.1812,51.8336,30.9312,1.68],[61.2771,16.1472,65.4771,17.8972,1.68],[39.2749,57.7851,43.8749,58.8351,1.21],[-32.5019,6.51,-28.3019,8.26,3.36],[48.7615,23.4004,52.9615,25.1504,1.68],[68.8998,-72.2896,73.4998,-71.2396,1.21],[-15.5122,-69.5007,-11.3122,-67.7507,1.68],[10.9422,2.9598,15.5422,4.0098,1.21],[-41.787,65.2869,-37.587,67.0369,3.36],[49.6122,42.3556,54.2122,43.4056,1.21],[-36.1383,41.3685,-31.9383,43.1185,3.36],[30.0289,58.7792,34.2289,60.5292,1.68],[-1.4721,-31.789,2.7279,-30.039,1.68],[39.3719,70.5372,43.9719,71.5872,1.21],[-67.846,4.6875,-63.646,6.4375,1.68],[10.9625,68.7916,15.1625,70.5416,1.68],[43.3244,-71.7903,47.5244,-70.0403,1.68],[-19.1467,-20.6474,-14.5467,-19.5974,1.21],[47.4726,-30.0751,51.6726,-28.3251,3.36],[-40.5633,33.4045,-35.9633,34.4545,1.21],[43.8107,17.3161,48.0107,19.0661,1.68],[-40.2331,16.8219,-36.0331,18.5719,3.36],[7.5483,16.699,11.7483,18.449,1.68],[25.8157,-64.6422,30.4157,-63.5922,1.21],[37.2929,-12.1629,41.4929,-10.4129,1.68],[59.1702,31.6817,63.3702,33.4317,1.68],[44.6963,35.7321,49.2963,36.7821,1.21],[67.7854,33.2507,71.9854,35.0007,1.68],[-44.9492,-33.8758,-40.3492,-32.8258,1.21],[-41.7469,5.032,-37.5469,6.782,3.36],[39.7212,-65.7612,43.9212,-64.0112,1.68],[41.2931,40.7025,45.4931,42.4525,1.68],[38.9032,4.4568,43.1032,6.2068,1.68],[-60.2452,8.3291,-56.0452,10.0791,1.68],[-51.6028,5.7022,-47.0028,6.7522,1.21],[-73.0312,28.6427,-68.8312,30.3927,1.68],[40.0503,25.9844,44.2503,27.7344,1.68],[-10.2385,72.1223,-6.0385,73.8723,1.68],[13.4237,-18.2311,17.6237,-16.4811,1.68],[-58.2577,24.4899,-53.6577,25.5399,1.21],[-9.58,-53.28,-9.02,-52.72,14],[-40.58,-53.28,-40.02,-52.72,14],[-71.58,-53.28,-71.02,-52.72,14],[-9.58,52.72,-9.02,53.28,14],[9.02,-53.28,9.58,-52.72,14],[40.02,-53.28,40.58,-52.72,14],[71.02,-53.28,71.58,-52.72,14],[40.02,52.72,40.58,53.28,14]],"spawn":[[0,60],[0.25,34],[-47,57],[-23,71],[37,67],[22,29],[-63,22],[-26,9],[38,20],[-64,-24],[46,-16],[17,-50],[70,-57],[-70,-62],[-36,-54],[3,-28],[0,-73],[20,-6],[67,6]],"loot":[[1.2,55],[-1,39],[7,47],[-12,53],[-31,38],[-40,54],[-56,36],[-66,2],[-48,12],[-33,18],[31,43],[34,33],[61,46],[68,17],[46,-5],[13,15],[9,-16],[-12,-15],[-25,-22],[-60,-24],[66,-21],[37,-38],[12,-60],[41,-51],[-48,-48],[-33,-69],[-11,-60],[-3,-28],[23,72],[-39,70]]},{"blocks":[[-28.5,17.5,-11.5,34.5,7],[11.5,17.5,28.5,34.5,8],[-27.5,-27,-12.5,-5,6],[10,-25.5,26,-10.5,6],[-56,-3.5,-42,13.5,5],[-59.5,42,-42.5,56,5],[18,52.5,30,69.5,5],[-33,53.5,-19,68.5,5],[56,31,70,49,6],[56,-14.5,70,0.5,5],[53,-58,69,-42,6],[-69.5,-57.5,-54.5,-38.5,6],[9,-67,29,-51,8],[-29,-69,-15,-57,6],[-48,-40.5,-36,-27.5,5],[-10.5,15.5,-7.5,18.5,26],[-7.5,-25.5,-4.5,-22.5,19],[3.5,-52.5,6.5,-49.5,27],[-8.1,24.4,-6.78,27.6,6.85],[6.78,24.4,8.1,27.6,6.85],[-8.1,-18.6,-6.78,-15.4,6.1],[6.78,-18.6,8.1,-15.4,6.1],[44.14,-73,47.86,-59,4.18],[44.14,-57,47.86,-43,4.18],[44.14,-41,47.86,-27,4.18],[44.14,-6,47.86,8,4.18],[44.14,11,47.86,25,4.18],[44.14,34,47.86,48,4.18],[44.14,50,47.86,64,4.18],[-1.86,-56,1.86,-42,4.18],[-1.86,-73,1.86,-59,4.18],[-6.35,41.5,-3.11,48.5,2.72],[3.395,33.5,7.445,41.5,3.4],[4.785,53.5,7.215,60.5,2.04],[-6.62,5.5,-3.38,12.5,2.72],[4.785,-8,7.215,-2,2.04],[-15.62,36.5,-12.38,43.5,2.72],[11.38,45.5,14.62,52.5,2.72],[-40.215,25.5,-37.785,32.5,2.04],[31.785,-14.5,34.215,-7.5,2.04],[35.785,47.5,38.215,54.5,2.04],[-37.62,-15.5,-34.38,-8.5,2.72],[-67.62,12.5,-64.38,19.5,2.72],[61.38,10.5,64.62,17.5,2.72],[-8.215,-37.5,-5.785,-30.5,2.04],[-43.215,-64.5,-40.785,-57.5,2.04],[66.8,-74.5,69.2,-67.5,1.12],[-63.2,-21.5,-60.8,-14.5,2.52],[-48.2,18.5,-45.8,25.5,2.52],[29.5,-0.2,36.5,2.2,2.9],[-29.2,-45.5,-26.8,-38.5,2.52],[-69.5,25.8,-62.5,28.2,2.9],[-68.5,-2.2,-61.5,0.2,1.42],[-57.2,24.5,-54.8,31.5,2.52],[68.8,54.5,71.2,61.5,2.52],[-69.2,54.5,-66.8,61.5,1.12],[35.8,-29.5,38.2,-22.5,1.12],[-72.2,38.5,-69.8,45.5,2.52],[68.5,-33.2,75.5,-30.8,2.9],[12.5,-0.2,19.5,2.2,2.9],[20.5,42.8,27.5,45.2,2.9],[19.8,-41.5,22.2,-34.5,1.12],[58.8,63.5,61.2,70.5,2.52],[-10.2,-68.5,-7.8,-61.5,2.52],[-16.2,-51.5,-13.8,-44.5,1.12],[36.5,68.8,43.5,71.2,1.42],[-71.5,-70.2,-64.5,-67.8,2.9],[56.5,22.8,63.5,25.2,2.9],[6.5,-35.2,13.5,-32.8,2.9],[27.8,-38.5,30.2,-31.5,1.12],[-36.2,7.5,-33.8,14.5,1.12],[69.8,7.5,72.2,14.5,1.12],[55.5,-33.2,62.5,-30.8,1.42],[-41.2,61.5,-38.8,68.5,1.12],[55.5,55.8,62.5,58.2,1.42],[-22.2,1.5,-19.8,8.5,2.52],[-55.5,-19.2,-48.5,-16.8,2.9],[-7.12,37.61,-6.34,38.39,18],[7.41,45.61,8.19,46.39,16],[-7.84,52.61,-7.06,53.39,17],[8.41,34.61,9.19,35.39,23],[-7.39,3.61,-6.61,4.39,17],[6.61,11.61,7.39,12.39,15],[-6.39,-8.39,-5.61,-7.61,22],[5.61,-24.39,6.39,-23.61,17],[19.2508,-48.2215,20.0308,-47.4415,10.9344],[15.215,73.2834,15.995,74.0634,13.9976],[19.4523,38.8546,20.2323,39.6346,19.1973],[51.4329,-62.1616,52.2129,-61.3816,11.7465],[-57.8715,58.7977,-57.0915,59.5777,13.0125],[-38.1421,-0.7125,-37.3621,0.0675,14.071],[32.8028,20.443,33.5828,21.223,19.6985],[-21.5301,48.61,-20.7501,49.39,20.0282],[-73.558,-34.7636,-72.778,-33.9836,9.7059],[-48.2696,37.6623,-47.4896,38.4423,10.9278],[51.2031,-25.8812,51.9831,-25.1012,13.0728],[-16.6511,-0.7352,-15.8711,0.0448,20.4852],[-73.8915,59.3024,-73.1115,60.0824,20.6617],[-39.9764,71.2894,-39.1964,72.0694,22.1298],[-68.9878,-24.4438,-68.2078,-23.6638,13.8612],[-33.0026,-19.5735,-32.2226,-18.7935,9.7087],[15.0205,-45.5367,15.8005,-44.7567,22.4788],[-22.9851,44.3538,-22.2051,45.1338,21.573],[72.3003,-43.7464,73.0803,-42.9664,16.869],[59.5659,-21.3969,60.3459,-20.6169,19.5136],[-44.1353,73.1415,-43.3553,73.9215,15.3858],[-55.4334,-64.9774,-54.6534,-64.1974,18.8084],[-74.0189,18.4222,-73.2389,19.2022,13.7635],[52.5922,70.714,53.3722,71.494,15.4801],[-15.2161,-33.3185,-14.4361,-32.5385,22.5393],[68.2651,-63.4803,69.0451,-62.7003,15.2634],[-32.9453,43.4538,-32.1653,44.2338,9.6965],[-46.1785,-68.4746,-45.3985,-67.6946,20.9256],[-72.6494,-64.6657,-71.8694,-63.8857,17.7306],[-59.2241,-25.3227,-58.4441,-24.5427,21.2913],[-39.2464,40.5014,-38.4664,41.2814,12.4902],[73.7624,-71.2741,74.5424,-70.4941,11.4565],[56.0402,-27.8904,56.8202,-27.1104,11.3757],[74.3644,-3.9187,75.1444,-3.1387,10.6221],[-41.1869,-24.3577,-40.4069,-23.5777,22.9877],[-35.6288,-59.0811,-34.8488,-58.3011,14.0126],[31.1666,-27.8314,31.9466,-27.0514,19.9607],[22.6544,7.4647,23.4344,8.2447,17.3307],[-71.2372,-29.3527,-70.4572,-28.5727,13.5486],[-33.2619,-28.0496,-32.4819,-27.2696,13.6728],[28.5597,-42.9528,29.3397,-42.1728,15.7259],[-60.9224,-68.9703,-60.1424,-68.1903,13.3531],[-27.7243,42.3717,-26.9443,43.1517,20.3363],[-38.0751,-73.7095,-37.2951,-72.9295,13.1513],[31.6742,-47.3855,32.4542,-46.6055,20.3148],[-49.6175,33.0187,-48.8375,33.7987,20.7222],[-42.9516,16.7582,-42.1716,17.5382,21.6148],[-22.7934,-35.0146,-22.0134,-34.2346,22.0079],[53.0527,11.4764,53.8327,12.2564,10.3404],[-47.0795,-60.4881,-46.2995,-59.7081,18.9261],[-27.3103,-49.8846,-26.5303,-49.1046,20.0632],[-57.5169,18.07,-56.7369,18.85,21.3069],[-45.9831,65.8523,-45.2031,66.6323,19.2013],[11.4928,63.1667,12.2728,63.9467,20.3711],[39.5121,-15.9155,40.2921,-15.1355,21.9018],[33.6545,-64.8721,34.4345,-64.0921,15.8926],[-19.8047,-53.0178,-19.0247,-52.2378,19.1885],[-16.2453,68.8597,-15.4653,69.6397,18.7584],[74.163,61.5679,74.943,62.3479,18.4171],[-33.0058,-74.4853,-32.2258,-73.7053,14.1881],[33.1145,9.9362,33.8945,10.7162,16.187],[-56.1454,-31.1387,-55.3654,-30.3587,11.9605],[-59.9238,65.2601,-59.1438,66.0401,14.28],[-8.6132,-57.4056,-7.8332,-56.6256,10.2915],[-75.3232,-3.1027,-74.5432,-2.3227,16.6582]],"spawn":[[0,60],[0.25,34],[-47,58],[-23,71],[37,67],[21,37],[-66,22],[-24,10],[38,20],[-64,-24],[47,-16],[16,-48],[64,-60],[-70,-62],[-36,-54],[3,-28],[1,-75],[25,-6],[66,5]],"loot":[[1.2,55],[-1,39],[9,48],[-13,52],[-24,37],[-40,53],[-56,36],[-66,2],[-49,16],[-33,18],[23,41],[34,33],[61,51],[68,17],[50,-5],[12,14],[8,-13],[-10,-14],[-30,-22],[-59,-22],[66,-21],[26,-37],[7,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[23,72],[-37,71]]},{"blocks":[[-9.93,-7.93,-7.07,-5.07,7],[-9.93,9.07,-7.07,11.93,7],[7.07,-7.93,9.93,-5.07,7],[7.07,9.07,9.93,11.93,7],[-25,30.5,-13,43.5,11.68],[14.5,18.5,27.5,29.5,7.87],[28,57,46,67,4.06],[-47.5,40.5,-36.5,53.5,7.87],[49,35,65,45,11.68],[56,3,68,15,7.87],[-66,10,-54,26,7.87],[-45,-0.5,-35,12.5,4.06],[-26.5,-28,-15.5,-18,7.87],[9.5,-42.5,20.5,-29.5,11.68],[-57,-31.5,-41,-20.5,7.87],[33,-48.5,47,-37.5,4.06],[-25.5,-63,-12.5,-51,7.87],[46,-69,62,-57,7.87],[-74.5,55,-63.5,65,4.06],[24.2,35.2,29.8,40.8,15],[-60.8,-48.8,-55.2,-43.2,15],[66.2,-24.8,71.8,-19.2,15],[-10.605,41.22,-7.395,50.78,3.09],[8.395,40.22,11.605,49.78,3.09],[69.395,60.22,72.605,69.78,3.09],[-69.605,-15.78,-66.395,-6.22,3.09],[30.395,-27.78,33.605,-18.22,3.09],[-11.605,-44.78,-8.395,-35.22,3.09],[-12.95,21.94,-5.05,26.06,3.35],[5.05,28.94,12.95,33.06,3.35],[17.05,6.94,24.95,11.06,3.35],[-27.95,5.94,-20.05,10.06,3.35],[28.05,44.94,35.95,49.06,3.35],[-44.95,21.94,-37.05,26.06,3.35],[39.05,1.94,46.95,6.06,3.35],[56.05,-10.06,63.95,-5.94,3.35],[-46.95,-41.06,-39.05,-36.94,3.35],[14.05,-19.06,21.95,-14.94,3.35],[-21.95,-42.06,-14.05,-37.94,3.35],[2.05,-58.06,9.95,-53.94,3.35],[-6.95,-66.06,0.95,-61.94,3.35],[-65.95,32.94,-58.05,37.06,3.35],[-16.6,6.4,-11.4,11.6,11],[-16.6,-1.6,-11.4,3.6,9],[10.4,-13.6,15.6,-8.4,8],[39.4,28.4,44.6,33.6,7],[-39.6,-11.6,-34.4,-6.4,13],[-47.6,-11.6,-42.4,-6.4,9],[56.4,-36.6,61.6,-31.4,12],[53.4,63.4,58.6,68.6,7],[-69.6,0.4,-64.4,5.6,8],[8.315,25.65,9.685,28.35,5.14],[-10.185,-31.35,-8.815,-28.65,5.14],[-42.185,54.65,-40.815,57.35,5.14],[-19.185,54.65,-17.815,57.35,5.14],[30.815,-11.35,32.185,-8.65,5.14],[-6.985,52.44,-1.735,53.56,1.15],[1.875,47.44,7.125,48.56,1.15],[-5.66,34.875,-4.54,40.125,1.15],[2.425,21.44,7.675,22.56,1.15],[-7.725,16.44,-2.475,17.56,1.15],[5.14,-6.125,6.26,-0.875,1.15],[-9.025,-14.56,-3.775,-13.44,1.15],[-0.255,-20.56,4.995,-19.44,1.15],[-4.56,-29.625,-3.44,-24.375,1.15],[-21.625,50.44,-16.375,51.56,1.15],[49.7153,18.7446,50.8353,23.9946,2.26],[-71.5676,-64.1278,-66.3176,-63.0078,1.16],[28.2978,-72.7733,33.5478,-71.6533,2.26],[-57.1811,43.9128,-56.0611,49.1628,1.16],[-28.4617,0.6687,-23.2117,1.7887,1.16],[69.4889,-13.6407,70.6089,-8.3907,2.26],[4.8929,-67.5725,10.1429,-66.4525,2.26],[34.347,2.9606,35.467,8.2106,1.16],[64.4901,55.1606,65.6101,60.4106,2.26],[-69.1511,-39.2783,-68.0311,-34.0283,1.16],[42.226,-6.5319,47.476,-5.4119,1.16],[-12.1104,55.9623,-10.9904,61.2123,1.16],[68.4541,-43.9132,73.7041,-42.7932,1.16],[40.9088,37.3178,42.0288,42.5678,2.26],[70.5293,-5.0513,75.7793,-3.9313,2.26],[72.6761,46.1042,73.7961,51.3542,1.16],[68.9162,-67.3875,74.1662,-66.2675,1.16],[-21.7977,-12.1161,-16.5477,-10.9961,2.26],[-31.2997,-70.9201,-26.0497,-69.8001,2.26],[72.1236,21.4479,73.2436,26.6979,1.16],[46.3452,-11.8775,51.5952,-10.7575,1.16],[51.0922,-49.9579,56.3422,-48.8379,1.16],[25.2585,-15.7941,26.3785,-10.5441,1.16],[-9.2246,64.6167,-3.9746,65.7367,1.16],[-11.3137,70.5971,-10.1937,75.8471,2.26],[-54.4957,65.3097,-49.2457,66.4297,1.16],[14.5765,-60.4693,15.6965,-55.2193,2.26],[65.8474,-48.455,71.0974,-47.335,1.16],[45.47,-21.2368,50.72,-20.1168,2.26],[48.4791,-31.7834,49.5991,-26.5334,1.16],[30.3972,-68.2974,35.6472,-67.1774,1.16],[70.9306,-37.4577,72.0506,-32.2077,2.26],[-71.0081,-69.5901,-65.7581,-68.4701,1.16],[31.1751,70.2271,36.4251,71.3471,2.26],[-36.4501,-50.8415,-31.2001,-49.7215,1.16],[20.4438,60.6413,21.5638,65.8913,2.26],[22.9114,-51.0029,28.1614,-49.8829,1.16],[33.7182,18.8822,34.8382,24.1322,1.16],[18.4097,-5.1485,23.6597,-4.0285,2.26],[-71.9188,43.7648,-70.7988,49.0148,2.26],[37.3958,-58.6898,38.5158,-53.4398,1.16],[-50.01,28.4696,-48.89,33.7196,1.16]],"spawn":[[0,60],[0.25,34],[-48,56],[-22,67],[38,69],[22,34],[-68,23],[-23,12],[38,20],[-64,-23],[47,-16],[16,-47],[64,-56],[-69,-61],[-36,-54],[3,-28],[0,-73],[25,-7],[70,6]],"loot":[[1.2,55],[-1,39],[9,52],[-13,52],[-27,36],[-39,56],[-56,36],[-66,-2],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[48,-3],[12,14],[9,-16],[-12,-15],[-29,-22],[-60,-23],[64,-20],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-1,-29],[24,68],[-39,70]]}];
 ;
 // Shared by the match server, local team simulator and personal results.
@@ -5654,7 +6161,7 @@ async function beginOnline(r){
   input.gear=gearCode()
   let initial=await api('tick',{...sessionData(r),input})
   if(initial.slot!==slot||!initial.game?.u?.[slot])throw Error('Maç başlatılamadı.')
-  net={...sessionData(r),slot,team:!!r.team,busy:0,names:r.nicks,seq:0,trigger:0,action:0,acts:[],history:new Map(),rev:-1,last:performance.now(),ping:0,retry:0,frame:0}
+  net={...sessionData(r),hasView:false,slot,team:!!r.team,busy:0,names:r.nicks,seq:0,trigger:0,action:0,acts:[],history:new Map(),rev:-1,last:performance.now(),ping:0,retry:0,frame:0}
   start()
   receiveGame(net,initial,true)
   if(net&&state==='play'){$('onlineStatus').hidden=false;pump(net)}
@@ -5664,7 +6171,7 @@ function sendAction(kind,index=-1){
  if(!net||p.dead||state!=='play'||net.acts.length>=4)return
  let last=net.acts.at(-1);if(last?.kind===kind)return
  net.acts.push({kind,index,id:++net.action})
- if(kind==='heal'||kind==='reload'){ads=false;$('aim').classList.remove('on')}
+ if(kind==='heal'||kind==='reload'||kind==='swap'){ads=false;$('aim').classList.remove('on')}
  net.next=0;urgent()
 }
 function urgent(){
@@ -5696,7 +6203,7 @@ function scheduleTick(o){
 }
 function netFire(){
  if(p.cd>0||reload>0||med>0||swapLeft||p.dead||!p.ammo)return
- p.cd=guns[p.gun].delay;flash=.077;kick()
+ p.cd+=guns[p.gun].delay;flash=.077;kick()
  const h=(target&&save.assist)?target:null
  if(h)tracer(p,h.x,h.duck?.9:1.25,h.z)
  else{
@@ -5711,10 +6218,21 @@ function netFire(){
 function makeInput(o){
  const active=state==='play'&&!p.dead,seq=++o.seq
  let ax=yaw,ay=pitch
- if(active&&save.assist&&target&&!target.dead){
-  let dx=target.x-p.x,dz=target.z-p.z
-  let a=wrap(atan2(dx,-dz)-yaw),b=atan2((target.duck?.83:1.26)-(crouch?1.14:1.605),hypot(dx,dz))-pitch
-  if(abs(a)<.095&&abs(b)<.11){ax+=a;ay+=b*.8}
+ if(active&&cam&&o.hasView!==false){
+  // Project the centre of the glass to the depth of the visible surface.
+  // No snapping to a body centre. Manual headshots retain their vertical offset.
+  cam.getWorldDirection(dir)
+  const a=cam.position,t=!fp&&sightDepth?sightDepth:fp?65:54
+  const dx=a.x+dir.x*t-p.x,dz=a.z+dir.z*t-p.z
+  if(dx*dx+dz*dz>.04){
+   ax=yaw+wrap(atan2(dx,-dz)-yaw)
+   ay=clamp(atan2(a.y+dir.y*t-(crouch?1.14:1.605),hypot(dx,dz)),-.55,.41)
+  }
+  if(save.assist&&target&&!target.dead&&!sightDepth){
+   const tx=target.x-p.x,tz=target.z-p.z
+   const da=wrap(atan2(tx,-tz)-ax),db=atan2((target.duck?.83:1.26)-(crouch?1.14:1.605),hypot(tx,tz))-ay
+   if(abs(da)<.095&&abs(db)<.11){ax+=da*.86;ay+=db*.7}
+  }
  }
  const item={seq,gear:o.equipped?undefined:gearCode(),sprint:active&&sprinting,life:o.team?p.life:undefined,x:+p.x.toFixed(3),z:+p.z.toFixed(3),yaw:+ax.toFixed(5),pitch:+ay.toFixed(5),duck:crouch,ads,fire:active&&(fireDown||keys.has('Space')),trigger:o.trigger,act:o.acts[0]||null}
  o.history.set(seq,item);if(o.history.size>24)o.history.delete(o.history.keys().next().value)
@@ -5767,7 +6285,7 @@ function unpack(v){
  return {x,z,yaw,pitch,duck,speed,gun,hp,rank,fireSeq,impact,reload,life,shield,respawn,gone,deaths}
 }
 function resetView(o,me){
- yaw=p.yaw=me.yaw;pitch=me.pitch;clearInput()
+ o.hasView=false;sightDepth=0;yaw=p.yaw=me.yaw;pitch=me.pitch;clearInput()
  ads=crouch=false;zoom=stance=sway=flash=med=reload=camKick=sideKick=hit=damage=swapLeft=0
  near=target=null;footPhase=.48*PI;o.acts.length=0;o.history.clear()
  $('aim').classList.remove('on');$('duck').classList.remove('on');$('pick').hidden=true
@@ -5811,7 +6329,10 @@ function receiveGame(o,r,first){
    if(first)u.model.setTeam(o.team?i%2:-1)
    u.model.root.position.set(v.x,0,v.z);u.model.root.rotation.y=-v.yaw
   }
-  if(j&&v.style>=0&&u.style!==v.style){u.style=v.style;u.model.setStyle(v.style)}
+  if(j){
+   const style=v.style>=0?v.style:(i%6+1)
+   if(u.style!==style){u.style=style;u.model.setStyle(style)}
+  }
   if(v.gone)u.nick=''
   u.shield=v.shield||0
   if(!reset&&j&&u.netPose){
@@ -6136,7 +6657,7 @@ function refreshSlots(){
  $('swap').hidden=!spare
 }
 function swapGun(){
- if(net)return sendAction('swap')
+ if(net){if(spare&&!med&&!swapLeft)sendAction('swap');return}
  if(!spare||state!=='play'||med||swapLeft)return
  let old={gun:p.gun,ammo:p.ammo,reserve:p.reserve}
  Object.assign(p,spare);spare=old;reload=0;swapLeft=.32;p.cd=.32;ads=false;$('aim').classList.remove('on')
@@ -6148,7 +6669,7 @@ function arm(id){
  if(id===p.gun){p.reserve+=guns[id].cap*2;return}
  if(spare?.gun===id){spare.reserve+=guns[id].cap*2;swapGun();return}
  if(!spare)spare={gun:p.gun,ammo:p.ammo,reserve:p.reserve}
- p.gun=id;p.ammo=guns[id].cap;p.reserve=guns[id].cap*3;reload=0;swapLeft=.32;p.cd=.32
+ p.gun=id;p.ammo=guns[id].cap;p.reserve=guns[id].cap*3;reload=0;swapLeft=.32;p.cd=.32;setAim(false)
  refreshSlots()
 }
 function showPanelStats(){
@@ -6166,9 +6687,10 @@ function showPanelStats(){
 // Muzzle climb, impacts and transient aim feedback
 function kick(){
  rounds++
- let st=(crouch?.67:1)*(ads?.59:1),v=[.017,.012,.043][p.gun]*st
+ let st=(crouch?.67:1)*(ads?.59:1),v=[.016,.0095,.041][p.gun]*st
+ v*=1+.17*jolt+min(.14,p.speed*.03)
  camKick=min(.062,camKick+v)
- sideKick=(random()-.5)*v*.67
+ sideKick=sideKick*.28+(sin(rounds*1.94)*.18+(random()-.5)*.31)*v
  jolt=min(1,jolt+.33)
 }
 function impact(x,y,z,struck,critical){
@@ -6267,7 +6789,7 @@ function glass(cx,cy){
  let id=p.gun,sniper=id===2,r=min(W*.433,H*.331)
  let scope=lenses[id]||makeLens(id),slide=clamp((zoom-.64)/.36,0,1)
  let k=r/256*(.66+.34*slide)
- let x=cx+sideKick*220+(1-slide)*W*.07,y=cy+camKick*180+(1-slide)*H*.19
+ let x=cx+sideKick*220+(1-slide)*W*.009,y=cy+camKick*180+(1-slide)*H*.025
  g.save();g.globalAlpha=min(1,slide*1.45)
  if(sniper){
   g.fillStyle='#020508ee';g.beginPath();g.rect(0,0,W,H);g.arc(x,y,271*k,0,PI*2,true);g.fill('evenodd')
@@ -6505,7 +7027,7 @@ $('cancel').onclick=()=>closeEditor(false)
 
 function resize(){W=$('stage').clientWidth;H=$('stage').clientHeight
 density=min(devicePixelRatio,2,Math.sqrt(1500000/(W*H)));layer.width=W*density;layer.height=H*density;g.setTransform(density,0,0,density,0,0)
-if(gl){let d=quality*min(devicePixelRatio,1.8,Math.sqrt(900000/(W*H)));gl.setSize(Math.round(W*d),Math.round(H*d),false)}
+if(gl){let d=quality*min(max(1.26,devicePixelRatio),1.8,Math.sqrt(900000/(W*H)));gl.setSize(Math.round(W*d),Math.round(H*d),false)}
 if(cam){cam.aspect=W/H;cam.updateProjectionMatrix()}layout()}
 window.addEventListener('resize',resize);resize()
 function panel(title,body,actions,kicker='SON ÇEMBER　/　'+mapNames[current]){
@@ -6524,13 +7046,47 @@ const armory=(()=>{
  let displayScene,view,operator,raster,fallback,spin,pointer=0,lastX=0,dragging=false
  let look=0,weapon=0,mode=0,closeup=false,session=0
  let azimuth=0,desired=0,dist=3.42,phase=0,velocity=0,lastFrame=0,selectedFPS=true
+ const names=['ARAS','DEMİR','ECE','DERYA','TURGUT','YAMAN','BORA']
+ const shades=['#d6a44f57','#7195ca66','#83ddf06b','#9b66876b','#fa7c4557','#efb36168','#b4d06453']
+ let ready=false
+ function paintFace(canvas,index){
+  const tile=window.castTile(index),img=tile<4?window.faceAtlas:window.castAtlas
+  if(!img?.width)return
+  canvas.width=canvas.height=112
+  const side=img.width*.5
+  const ctx=canvas.getContext('2d')
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(img,(tile&1)*side+1,((tile>>1)&1)*side+1,side-2,side-2,0,0,112,112)
+ }
+ const portraits=kitNames.map((name,i)=>{
+  const button=document.createElement('button')
+  button.setAttribute('aria-label',name+' • '+names[i]);button.textContent=String(i+1)
+  button.onclick=()=>{look=i;refresh()}
+  $('faces9').append(button)
+  return button
+ })
+ window.faceReady.then(()=>{
+  ready=true;paintFace($('homeFace9'),styleId())
+  portraits.forEach((b,i)=>{
+   const c=document.createElement('canvas')
+   c.setAttribute('aria-hidden','true')
+   if(window.faceAtlas){paintFace(c,i);b.replaceChildren(c)}
+  })
+ })
+ ;['DENGELİ','YAKIN MESAFE','UZAK MESAFE'].forEach((title,i)=>{
+  const info=document.createElement('small');info.textContent=title
+  $('kitGun'+i).append(info)
+ })
  function showEquipped(){
+  if(ready)paintFace($('homeFace9'),styleId())
   display('kitEquipped',kitNames[styleId()]+'  •  '+guns[primaryId()].n)
  }
  showEquipped()
  function refresh(){
   display('kitName',kitNames[look])
-  display('kitIndex','0'+(look+1)+'  /  07')
+  display('kitIndex',names[look]+'  •  0'+(look+1)+' / 07')
+  stage.style.setProperty('--halo9',shades[look])
+  portraits.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===look)))
   display('kitCameraName',selectedFPS?'1. ŞAHIS':'3. ŞAHIS')
   const gun=guns[weapon]
   display('kitMeta',gun.dmg+' HASAR  •  '+gun.cap+' MERMİ')
@@ -6570,14 +7126,14 @@ const armory=(()=>{
   phase=(phase+dt*PI*velocity/strideFor(velocity))%(2*PI)
   azimuth+=wrap(desired-azimuth)*(1-exp(-dt*14))
   operator.root.rotation.y=azimuth
-  operator.update(dt,velocity,-.06,0,weapon,false,false,false,0,0,1,0,clamp((velocity-4.5)/3.55,0,1),phase)
+  operator.update(dt,velocity,closeup?-.135:-.09,0,weapon,false,false,false,0,0,1,0,clamp((velocity-4.5)/3.55,0,1),phase)
   let aspect=w/h,far=max(3.55,2.05/aspect)
-  dist=mix(dist,closeup?max(1.68,1.03/aspect):far,1-exp(-dt*11))
-  let k=clamp((far-dist)/(far-1.68),0,1)
-  view.aspect=aspect;view.position.set(0,1.18+.38*k,-dist)
-  view.lookAt(0,.93+.45*k,-.07);view.updateProjectionMatrix()
+  dist=mix(dist,closeup?max(1.19,.78/aspect):far,1-exp(-dt*11))
+  let k=clamp((far-dist)/(far-max(1.19,.78/aspect)),0,1)
+  view.aspect=aspect;view.position.set(0,1.18+.4*k,-dist)
+  view.lookAt(0,.93+.55*k,-.07);view.updateProjectionMatrix()
   if(fallback){
-   let x=Math.round(min(372,w*1.2,520*aspect))
+   let x=Math.round(min(closeup?482:384,w*1.24,620*aspect))
    fallback.render(displayScene,view,x,Math.round(x/aspect))
   }else{
    const ratio=min(devicePixelRatio,2,Math.sqrt(890000/(w*h))),x=floor(w*ratio),y=floor(h*ratio)
@@ -6589,7 +7145,7 @@ const armory=(()=>{
   if(state!=='menu'||changing)return
   const token=++session
   look=styleId();weapon=primaryId();mode=0;selectedFPS=fp;closeup=dragging=false
-  desired=azimuth=.46;velocity=phase=0;dist=3.55;lastFrame=-110
+  desired=azimuth=.59;velocity=phase=0;dist=3.55;lastFrame=-110
   state='armory';$('cover').hidden=true;bay.hidden=false;refresh()
   await Promise.all([window.rigReady,window.faceReady])
   if(session!==token||state!=='armory')return
@@ -6615,11 +7171,16 @@ const armory=(()=>{
  $('kitPrev').onclick=()=>cycle(-1);$('kitNext').onclick=()=>cycle(1)
  $('kitExit').onclick=()=>close(false);$('kitApply').onclick=()=>close(true)
  $('kitCamera').onclick=()=>{selectedFPS=!selectedFPS;refresh()}
- $('kitZoom').onclick=()=>{closeup=!closeup;refresh()}
+ $('kitZoom').onclick=()=>{
+  closeup=!closeup
+  if(closeup)mode=0
+  desired+=wrap((closeup?.14:.59)-desired)
+  refresh()
+ }
  for(let i=0;i<3;i++){
   $('kitGun'+i).onclick=()=>{weapon=i;refresh()}
   $('kitMotion'+i).onclick=()=>{
-   mode=i;desired=i===0?.46:1.03
+   mode=i;desired=i===0?.59:1.03
    if(i)closeup=false
    refresh()
   }
@@ -6686,7 +7247,7 @@ function playerMotion(dt){
 
 const row=(a,b)=>'<div class="row">'+a+'<em>'+b+'</em></div>'
 $('profile').onclick=showPanelStats
-function clearInput(){gyro.stop();stopMotion();keys.clear();tap=false;fireDown=false;lookId=fireId=null;centerStick()}
+function clearInput(){if(sightFinger){sightFinger=null;setAim(false)}gyro.stop();stopMotion();keys.clear();tap=false;fireDown=false;lookId=fireId=null;centerStick()}
 function pause(){
  if(net&&!net.local)return onlinePause()
  if(state!=='play'&&state!=='pause')return
@@ -7006,15 +7567,28 @@ function camera(){
  let k=max(0,wall(p.x,p.z,dy,p.x+dx,p.z+dz,y,.17)-.016)
  cam.position.set(p.x+dx*k,dy+(y-dy)*k+(soft?0:.022*p.recoil),p.z+dz*k)
  p.model.root.visible=!fp&&k>.49&&zoom<.64
- cam.rotation.set(pitch+(soft?0:camKick),-yaw+(soft?0:sideKick),(soft?0:(.004*sin(footPhase)*min(1,p.speed*.18)-.012*sway)*(1-.85*zoom)+.014*p.hurt/.26),'YXZ')
+ cam.rotation.set(pitch+camKick,-yaw+sideKick,(soft?0:(.004*sin(footPhase)*min(1,p.speed*.18)-.012*sway)*(1-.85*zoom)+.014*p.hurt/.26),'YXZ')
  cam.fov=61+4.6*sprintMix*(1-zoom)-[19,13,44][p.gun]*zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld()
 }
+// In shoulder view the camera ray starts above the actual muzzle.
+let sightDepth=0
 function findTarget(){
- let best=1e6;target=null
+ let best=1e6;target=null;sightDepth=0
+ const shoulder=net&&!fp
+ if(net)net.hasView=true
+ if(shoulder)cam.getWorldDirection(dir)
  for(let u of units){
   if(u===p||u.dead||u.friend||u.shield>0)continue
   let d=distance(p,u)
   if(d>86)continue
+  if(shoulder){
+   const a=cam.position,dx=u.x-a.x,dz=u.z-a.z
+   const t=(dx*dir.x+dz*dir.z)/max(.01,dir.x*dir.x+dir.z*dir.z)
+   const y=a.y+t*dir.y+(u.duck?.42:0)
+   if(t>0&&(!sightDepth||t<sightDepth)&&y>=0&&y<=1.86&&
+      abs(dx*dir.z-dz*dir.x)<.38&&clear(p,u)&&
+      wall(a.x,a.z,a.y,a.x+t*dir.x,a.z+t*dir.z,a.y+t*dir.y)>=1)sightDepth=t
+  }
   let v=project.set(u.x,net&&u.duck?.86:1.19,u.z).project(cam)
   if(v.z>1||v.z<0)continue
   let off=hypot(v.x*W/H,v.y),gate=(save.assist?.078:.006)+min(.25,.72/d)
@@ -7025,7 +7599,7 @@ function shoot(){
  if(net)return netFire()
  if(p.cd>0||reload>0||med>0||swapLeft||p.dead)return
  if(!p.ammo){if(!p.reserve&&spare?.ammo)swapGun();else loadGun();return}
- let gun=guns[p.gun];p.ammo--;p.cd=gun.delay;flash=.077;kick()
+ let gun=guns[p.gun];p.ammo--;p.cd+=gun.delay;flash=.077;kick()
  let spread=gun.spread*(1+jolt*.48)*(1+min(p.speed*.18,1))*(crouch?.72:1)*(1-.74*zoom)
  cam.getWorldDirection(dir);dir.x+=spread*(random()*2-1);dir.y+=spread*(random()*2-1);dir.z+=spread*(random()*2-1)
  let a=cam.position,X=a.x+dir.x*120,Y=a.y+dir.y*120,Z=a.z+dir.z*120
@@ -7050,7 +7624,7 @@ function shoot(){
  if(!p.ammo&&p.reserve>0)loadGun()
 }
 function loadGun(){
- if(net)return sendAction('reload')
+ if(net){if(!reload&&!med&&!swapLeft&&p.ammo<guns[p.gun].cap&&p.reserve>0)sendAction('reload');return}
  if(!p||state!=='play'||reload||med||p.ammo===guns[p.gun].cap)return
  if(!p.reserve){note('Mühimmat kasası bul');return}
  reload=guns[p.gun].load;ads=false;$('aim').classList.remove('on');sfx.reload()
@@ -7092,15 +7666,16 @@ function tick(dt){
  time+=dt;if(!net?.team)ring(dt);swapLeft=max(0,swapLeft-dt)
  stance+=((crouch?1:0)-stance)*(1-exp(-dt*15));sway+=(clamp(stickX+keys.has('KeyD')-keys.has('KeyA'),-1,1)-sway)*(1-exp(-dt*9));camKick*=exp(-dt*13);sideKick*=exp(-dt*15);jolt*=exp(-dt*5)
  if(state!=='play')return
- for(let u of units){u.cd=max(0,u.cd-dt);u.hurt=max(0,u.hurt-dt);u.recoil*=exp(-dt*17)}
+ const automatic=(fireDown||keys.has('Space'))&&!med&&!reload&&!swapLeft&&p.ammo>0
+ for(let u of units){u.cd=u===p&&automatic&&u.cd>0?u.cd-dt:max(0,u.cd-dt);u.hurt=max(0,u.hurt-dt);u.recoil*=exp(-dt*17)}
  if(!net&&reload>0&&(reload=max(0,reload-dt))===0){let n=min(guns[p.gun].cap-p.ammo,p.reserve);p.reserve-=n;p.ammo+=n}
  if(!net&&med>0&&(med=max(0,med-dt))===0){p.hp=min(100,p.hp+65);meds--;sfx.pickup()}
  gyro.tick(dt)
  if(!p.dead){
  playerMotion(dt)
- zoom+=((ads?1:0)-zoom)*(1-exp(-dt*16))
+ zoom+=((ads?1:0)-zoom)*(1-exp(-dt*(ads?[17,21,12.4][p.gun]:20)))
  camera();findTarget()
- if((fireDown||keys.has('Space'))&&target&&save.assist){
+ if((fireDown||keys.has('Space'))&&target&&save.assist&&!sightDepth){
   let u=target,a=cam.position,dx=u.x-a.x,dz=u.z-a.z,k=1-exp(-dt*6)
   let yAdjust=wrap(atan2(dx,-dz)-yaw),pAdjust=atan2((net&&u.duck?.87:1.28)-a.y,hypot(dx,dz))-pitch
   if(abs(yAdjust)>.004)yaw+=yAdjust*k
@@ -7290,7 +7865,9 @@ function overlay(dt){
   if(f.t<0)traces.splice(i,1)
  }
  if(zoom>.64)glass(cx,cy)
- let color=target?'#ff7049':'white',gap=7+p.recoil*9+min(6,p.speed)-zoom*4
+ // Readable firing cone driven by the same weapon, posture and movement as the shot.
+ const cone=guns[p.gun].spread*(1+min(p.speed*.18,1))*(crouch?.72:1)*(1-.74*zoom)
+ let color=target?'#ff7049':'white',gap=clamp(3.5+cone*H*.7+jolt*4+p.recoil*6+sprintMix*4,4,24)
  g.save();g.translate(cx,cy)
  if(zoom<=.82)for(let i=0;i<4;i++){g.rotate(PI/2);line(gap,0,gap+7,0,'#0009',3.5);line(gap,0,gap+7,0,color,1.75)}
  if(zoom<=.82)circle(0,0,2,color)
@@ -7357,9 +7934,42 @@ function frame(now){
  draw(dt)
  raf=requestAnimationFrame(frame)
 }
-function aim(){if(med||p.dead||state!=='play')return;ads=!ads;urgent();$('aim').classList.toggle('on',ads)}
+// Tap to latch the optic, hold for momentary aim, slide to track.
+let sightFinger=null
+function readyAim(){
+ return state==='play'&&p&&!p.dead&&!med&&!reload&&!swapLeft&&
+  !net?.acts?.some(a=>a.kind==='reload'||a.kind==='heal'||a.kind==='swap')
+}
+function setAim(on){
+ if(ads===on)return
+ ads=on;$('aim').classList.toggle('on',ads);urgent()
+}
+function aim(){if(readyAim())setAim(!ads)}
+const aimBtn=$('aim')
+aimBtn.onpointerdown=e=>{
+ if(!readyAim()||draft||sightFinger||e.button!==0)return
+ aimBtn.setPointerCapture(e.pointerId)
+ sightFinger={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),latched:ads,moved:false}
+ setAim(true)
+}
+aimBtn.onpointermove=e=>{
+ let f=sightFinger
+ if(!f||f.id!==e.pointerId||!ads||state!=='play')return
+ const dx=e.clientX-f.x,dy=e.clientY-f.y
+ if(!f.moved&&dx*dx+dy*dy<20)return
+ f.moved=true;f.x=e.clientX;f.y=e.clientY
+ steer(dx,dy)
+}
+aimBtn.onpointerup=aimBtn.onpointercancel=aimBtn.onlostpointercapture=e=>{
+ const f=sightFinger
+ if(!f||f.id!==e.pointerId)return
+ sightFinger=null
+ if(f.latched||f.moved||e.type!=='pointerup'||performance.now()-f.at>=240)setAim(false)
+}
+// Keyboard and assistive activations have no pointer sequence.
+aimBtn.onclick=e=>{if(e.detail===0)aim()}
 function duck(){if(state!=='play'||p.dead)return;crouch=!crouch;urgent();$('duck').classList.toggle('on',crouch)}
-$('aim').onclick=aim;$('duck').onclick=duck;$('reload').onclick=loadGun;$('heal').onclick=heal;$('pick').onclick=collect
+$('duck').onclick=duck;$('reload').onclick=loadGun;$('heal').onclick=heal;$('pick').onclick=collect
 function centerStick(){
  stickX=stickY=0;stickId=null;stopRun()
  $('pad').style.setProperty('--reach','0')
@@ -7381,30 +7991,46 @@ function stick(e){
  pad.style.setProperty('--reach',String(amount))
  $('thumb').style.transform='translate('+(.31*stickX*diameter)+'px,'+((.31*stickY-rise*amount)*diameter)+'px)'
 }
-function drag(e){
+function steer(dx,dy){
  let gain=(ads?(p.gun===2?.00126:.0021):.0052)*clamp(810/H,.75,1.36)
- yaw+=(e.clientX-lookX)*gain;pitch=clamp(pitch-(e.clientY-lookY)*gain,-.55,.41)
- lookX=e.clientX;lookY=e.clientY
+ yaw+=dx*gain;pitch=clamp(pitch-dy*gain,-.55,.41)
  if(net&&!net.local&&abs(wrap(yaw-(net.turnYaw??p.yaw)))>.16&&performance.now()-(net.lastTurn||0)>95){
   net.turnYaw=yaw;net.lastTurn=performance.now()
   if(net.ping<=220)urgent()
   else{net.rapidUntil=net.lastTurn+380;scheduleTick(net)}
  }
 }
+function drag(e){
+ steer(e.clientX-lookX,e.clientY-lookY)
+ lookX=e.clientX;lookY=e.clientY
+}
+let fireX=0,fireY=0
 for(let id of ['look','pad','fire']){
  let el=$(id)
  el.onpointerdown=e=>{
   if(state!=='play'||p.dead)return
-  if(id==='pad'&&stickId!=null)return
+  if(id==='pad'&&stickId!=null||id==='fire'&&fireId!=null||id==='look'&&lookId!=null&&lookId!==fireId)return
   el.setPointerCapture(e.pointerId)
   if(id==='pad'){stickId=e.pointerId;stick(e);urgent()}
-  else{if(id==='fire'){fireId=e.pointerId;fireDown=tap=true}lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY}
+  else{
+   if(id==='fire'){
+    fireId=e.pointerId;fireDown=tap=true;fireX=e.clientX;fireY=e.clientY
+    if(lookId!=null)return
+   }
+   lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY
+  }
  }
- el.onpointermove=e=>{if(stickId===e.pointerId)stick(e);else if(e.pointerId===lookId)drag(e)}
+ el.onpointermove=e=>{
+  if(e.pointerId===fireId){fireX=e.clientX;fireY=e.clientY}
+  if(stickId===e.pointerId)stick(e);else if(e.pointerId===lookId)drag(e)
+ }
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{
   if(e.pointerId===stickId){centerStick();urgent()}
-  if(e.pointerId===lookId)lookId=null
-  if(e.pointerId===fireId){fireDown=false;fireId=null;urgent()}
+  if(e.pointerId===fireId){
+   fireDown=false;fireId=null;if(e.type!=='pointerup')tap=false
+   urgent()
+  }
+  if(e.pointerId===lookId){lookId=fireId;lookX=fireX;lookY=fireY}
  }
 }
 window.addEventListener('keydown',e=>{
@@ -7448,7 +8074,7 @@ const showNetworkLobby=(()=>{
   navigator.serviceWorker.register('./cember-sw.js',{scope:'./son-cember.html',updateViaCache:'none'}).then(async reg=>{
    // An earlier active worker may answer ready before the new cache is complete.
    const verify=async()=>{
-    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:8.0',ignoreVary:true})){
+    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:9.0',ignoreVary:true})){
      display('offHint','✓ 8 HARİTA HAZIR');$('offHint').classList.add('ready')
     }else display('offHint',reg.installing?'İNDİRİLİYOR…':'ÖNBELLEK HAZIR DEĞİL')
    }
