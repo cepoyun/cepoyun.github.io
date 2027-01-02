@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 5.0.1 • Cep Oyun</title>
+<title>Son Çember 5.0.2 • Cep Oyun</title>
 <meta name="description" content="Son Çember 5.0 • Altı haritada tek kişi hayatta kal veya 4’e 4 takım ölüm maçına katıl. Online rakiplerle ya da çevrimdışı botlarla oyna.">
 <style>
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
@@ -381,7 +381,7 @@ em{font-style:normal;color:var(--gold)}
 </section>
 <section id="cover">
 <div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ DÜZENİ</button><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　5.0.1</div></div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　5.0.2</div></div>
 <div id="dock">
 <div id="stats" role="group" aria-label="Oyun modu"><button id="circleMode" aria-pressed="true">TEKLİ <b>16</b></button><button id="teamMode" aria-pressed="false">TAKIM ÖLÜM MAÇI <b>4v4</b></button></div>
 <div id="mission"></div>
@@ -1182,7 +1182,102 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
 ;
 
 // Breakwater cargo terminal. Coordinates are in metres, Y up.
+// One paint layer per arena. Pair opposite wall faces so exactly one of each
+// pair is marked. Placement has its own sequence and never affects level seeds.
+function oaPaint(T,scene,level){
+ const xyz=[],normals=[],uv=[],indices=[]
+ let pairs=0,edges=0,seed=527+level*263
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ function side(pos,across,force=0){
+  pairs++
+  if(force)return force
+  const toward=pos<0?1:-1
+  if(across&&Math.abs(pos)<23&&level!==3)return toward
+  if(!across&&pos>18&&pos<59&&level!==3)return 1
+  return rand()<.66?toward:-toward
+ }
+ function stamp(x,y,z,nx,nz,span){
+  // Camera-right on each outward face. This keeps OA upright on all sides.
+  const base=xyz.length/3,half=span*(.46+rand()*.04)
+  for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+   const shift=(2*u-1)*half
+   xyz.push(x+nx*.014+nz*shift,y+(v-.5)*half,z+nz*.014-nx*shift)
+   normals.push(nx,0,nz);uv.push(u,v)
+  }
+  indices.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ function building(x,z,w,d,y,width,front=width,shift=0,depth=0,lateral=0,back=false){
+  const sx=side(x,true),sz=side(z,false,back?-1:0)
+  stamp(x+sx*w/2,y,z-sx*lateral,sx,0,Math.min(d*.76,width))
+  stamp(x+sz*shift,y,z+sz*(d/2+depth),0,sz,Math.min(w*.76,front))
+ }
+ function street(x,z,w,d,wr,dr){
+  const sx=side(x,true),sz=side(z,false)
+  // Pick one shutter bay, leaving other stalls, signs and lamps visible.
+  const dx=wr%2?0:w/(2*wr),dz=dr%2?0:d/(2*dr)
+  stamp(x+sx*w/2,1.55,z+dz,sx,0,Math.min(4.44,d/dr*.74))
+  stamp(x+dx,1.55,z+sz*d/2,0,sz,Math.min(4.44,w/wr*.74))
+  return {sx,sz,dx,dz}
+ }
+ function low(x,z,w,d,y,width,force=0){
+  // Only the two long, exposed sides of a freestanding wall are paintable.
+  if(w>=d){const s=side(z,false,force);stamp(x,y,z+s*d/2,0,s,width);return s}
+  const s=side(x,true,force);stamp(x+s*w/2,y,z,s,0,width);return s
+ }
+ function edge(x,y,z,nx,nz,width){
+  // Perimeter sections have only one playable side. Alternate in pairs.
+  const n=edges++
+  if(((n>>1)^n^level)&1)return
+  stamp(x,y,z,nx,nz,width)
+ }
+ function finish(){
+  const canvas=document.createElement('canvas')
+  canvas.width=512;canvas.height=256
+  const c=canvas.getContext('2d')
+  // Hand-drawn block letters: no web font request or device-dependent glyphs.
+  const accent=['#ffb233','#e75c30','#ee653a','#2ef5dc','#168bd9','#ff982e'][level]
+  c.save();c.transform(1,-.026,-.16,1,19,7)
+  function letters(){
+   c.beginPath()
+   const shape=points=>{for(let i=0;i<points.length;i+=2)i?c.lineTo(points[i],points[i+1]):c.moveTo(points[i],points[i+1]);c.closePath()}
+   shape([51,72,92,30,218,30,248,60,248,165,207,207,81,207,51,177])
+   shape([112,90,126,76,180,76,187,83,187,147,173,161,120,161,112,153])
+   shape([233,207,307,30,400,30,469,207,404,207,394,177,310,177,297,207])
+   shape([326,133,355,71,378,133])
+  }
+  c.lineJoin='round'
+  c.save();c.translate(3,8);letters();c.strokeStyle='#101b24';c.lineWidth=22;c.stroke()
+  c.fillStyle=accent;c.fill('evenodd');c.restore()
+  letters();c.strokeStyle='#132030';c.lineWidth=14;c.stroke()
+  const paint=c.createLinearGradient(0,29,0,207)
+  paint.addColorStop(0,'#fffbee');paint.addColorStop(.72,'#ede8d6');paint.addColorStop(1,'#c6c1b0')
+  c.fillStyle=paint;c.fill('evenodd')
+  c.save();c.clip('evenodd');c.fillStyle=accent;c.fillRect(30,190,460,21);c.restore()
+  c.restore()
+  // Small worn patches reveal the original wall finish through the paint.
+  c.globalCompositeOperation='destination-out'
+  for(let i=0;i<2100;i++){
+   const x=rand()*512,y=rand()*256,r=rand()**5
+   c.fillRect(x,y,1+3*r,1+1.8*r)
+  }
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=2
+  const mat=new T.MeshLambertMaterial({map,alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setIndex(indices)
+  const layer=new T.Mesh(geo,mat)
+  layer.name='portOA';layer.userData.wallFaces=pairs*2+edges
+  layer.userData.markedFaces=indices.length/6
+  scene.add(layer)
+ }
+ return {building,street,low,edge,finish}
+}
+
 window.makeMap=function(T,scene,atlas){
+const oa=oaPaint(T,scene,0)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=1968
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI}=Math
@@ -1250,8 +1345,10 @@ let iron=0x293238,dark=0x141d21,bright=0xfac052,salt=0xe9e7d9,yellow=0xe59020
 function cargo(x,z,turn,id,count=1){
  let width=turn?2.64:8.4,depth=turn?8.4:2.64
  add(x,z,width,depth,2.82*count)
+ let face=0
  for(let n=0;n<count;n++){
  let y=n*2.82,k=(id+n)%2,c=k?0x863520:0x26495b
+ face=oa.low(x,z,width,depth,y+1.40,4.05,-face)
  mesh(0xfaf6ee,x,y+1.41,z,8.4,2.8,2.64,k+1,box,turn?PI/2:0)
  for(let s of [-1,1]){
  for(let j of [.067,2.737])mesh(c,x,y+j,z,width+.074,.13,depth+.074)
@@ -1267,12 +1364,14 @@ function cargo(x,z,turn,id,count=1){
 function barrier(x,z,turn=0){
  let w=turn?.79:4.74,d=turn?4.74:.79
  add(x,z,w,d,1.16)
+ oa.low(x,z,w,d,.45,1.85)
  mesh(0xc7c3b8,x,.55,z,w,1.1,d,3)
  mesh(iron,x,.99,z,w+.04,.19,d+.04)
  for(let i=-2;i<=2;i++)mesh(bright,x+(turn?0:i*.91),.99,z+(turn?i*.91:0),turn?.86:.41,.2,turn?.41:.86)
 }
 function depot(x,z,w,d,h,accent){
  add(x,z,w,d,h)
+ oa.building(x,z,w,d,1.93,4.55,w*.16)
  mesh(0xbdbbb6,x,h/2,z,w,h,d,3,box,null,3)
  mesh(iron,x,h,z,w+.55,.34,d+.55)
  for(let s of [-1,1]){
@@ -1339,6 +1438,7 @@ for(let s of [-1,1])for(let j=-72;j<=72;j+=18){
  for(let p=0;p<2;p++){
  let X=p?j:79*s,Z=p?79*s:j
  mesh(0x91928b,X,.31,Z,p?18:1,.62,p?1:18,3)
+ oa.edge(X+(p?0:-s*.5)+(p?2:0),.31,Z+(p?-s*.5:2),p?0:-s,p?-s:0,1.29)
  if(j%36===0){
  mesh(iron,X,7,Z,.29,14,.29)
  mesh(iron,X,14,Z,4,1.47,.69)
@@ -1380,12 +1480,14 @@ for(let k=0;k<batches.length;k++){
  }
  let o=new T.Mesh(g,new T.MeshLambertMaterial(opt));o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {blocks,spawnPoints,lootPoints,update(){}}
 }
 ;
 ;
 ;
 window.makeValley=function(T,scene,atlas){
+const oa=oaPaint(T,scene,1)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=34519
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI}=Math
@@ -1456,6 +1558,7 @@ for(let j=0;j<2;j++)for(let k=0;k<2;k++)for(let s of sides){
 }
 function wall(x,z,w,d,h=1.18){
  add(x,z,w,d,h)
+ oa.low(x,z,w,d,h*.46,2.17)
  mesh(0xffe8cb,x,h/2,z,w,h,d,3,box,0,Math.max(1,Math.round(Math.max(w,d)/3)))
  mesh(stone,x,h-.03,z,w+.08,.13,d+.08)
  for(let s of sides)mesh(sandstone,x+s*(w*.5-.14),h/2,z+s*(d*.5-.14),.28,h,.28)
@@ -1472,6 +1575,7 @@ function crate(x,z,h=1.3){
 }
 function house(x,z,w,d,h,k=1){
  add(x,z,w,d,h)
+ oa.building(x,z,w,d,h*(k===1 ? .505 : .474),Math.min(3.25,h*.355,(d-4.5)*.50),Math.min(3.25,h*.355),w>13?0:-w*.28,0,-(d*.25+.94),h<8.6)
  let tint=k===2?0x275962:0x97452a,plaster=k===2?0xccd9d4:0xe2b587
  mesh(0xfff4e4,x,h/2,z,w,h,d,k,box,0,w>13?2:1)
  mesh(plaster,x,h-.22,z,w+.44,.34,d+.44)
@@ -1530,6 +1634,7 @@ function cupola(x,z,base,r){
 }
 function tower(x,z,h){
  add(x,z,3.6,3.6,h)
+ oa.building(x,z,3.6,3.6,2.02,2.82)
  mesh(0xfff5df,x,h*.5,z,3.6,h,3.6,3)
  for(let y of [1,h-4,h-3.64,h-.3,h]){
   mesh(y===h-3.64?copper:sandstone,x,y,z,3.98,.295,3.98)
@@ -1632,6 +1737,7 @@ for(let [x,z,y,span] of [[0,47,6.8,7],[0,30,7.6,10],[-39,-4,6.7,12],[36,25,6.2,1
 for(let s of sides)for(let i=-72;i<80;i+=16){
  mesh(0xe9bb90,79*s,.71,i,1,1.42,16,3,box,0,4)
  mesh(0xe9bb90,i,.71,79*s,16,1.42,1,3,box,0,4)
+ oa.edge(78.5*s,.71,i,-s,0,2.74);oa.edge(i,.71,78.5*s,0,-s,2.74)
 }
 // Stepped red stone mesas. The edge is a continuous ring of irregular strata.
 let strata=[0x79351e,0x9c4d26,0xc47243,0x955035,0x94472e,0xc68b59,0xb46e49,0xe6a474]
@@ -1667,12 +1773,14 @@ for(let k=0;k<batches.length;k++){
  }
  let o=new T.Mesh(g,new T.MeshLambertMaterial(opt));o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {blocks,spawnPoints,lootPoints,update(){}}
 }
 ;
 ;
 ;
 window.makeSnow=function(T,scene,atlas,spruce){
+const oa=oaPaint(T,scene,2)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=33771
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI}=Math
@@ -1742,6 +1850,7 @@ for(let i=0;i<850;i++){
 function hut(x,z,w,d,h,style=1){
  let tone=style===1?0x8f271a:0x264566,binder=style===1?0xe5dcd3:0xa9bacc
  add(x,z,w,d,h+1.6)
+ oa.building(x,z,w,d,h*(style===1 ? .239 : .354),Math.min(2.87,h*.41,d*.32),Math.min(2.87,h*.41,w*.32),style===1?-w*.303:0,0,style===1?-d*.303:0)
  mesh(0xffffff,x,h/2,z,w,h,d,style,box,0,w>12?2:1)
  mesh(0xd4d7d7,x,.21,z,w+.08,.46,d+.08,3,box,0,2)
  let rise=w*(style===1?.35:.205),angle=Math.atan2(rise,w*.5),len=Math.hypot(w*.5,rise)
@@ -1784,6 +1893,7 @@ function hut(x,z,w,d,h,style=1){
 function barrier(x,z,turn){
  let w=turn?.89:4.9,d=turn?4.9:.89
  add(x,z,w,d,1.16)
+ oa.low(x,z,w,d,.35,1.42)
  mesh(0xe2dfdc,x,.55,z,w,1.1,d,3)
  mesh(ink,x,.82,z,w+.041,.25,d+.041)
  mesh(ice,x,1.095,z,w+.08,.13,d+.08)
@@ -1811,6 +1921,7 @@ for(let a of [[-4,37,2.24],[4,38],[-14,63],[-52,38,2.2],[-21,41],[-22,17,2.08],[
 // Radar facility. A tapered lattice sits on a low utility building.
 function radar(x,z){
  add(x,z,10.4,8.8,5.2)
+ oa.building(x,z,10.4,8.8,1.79,2.14)
  mesh(0xe0e9ef,x,2.53,z,10.4,5.06,8.8,2)
  mesh(iron,x,5.13,z,10.76,.25,9.2)
  mesh(snow,x,5.31,z,10.66,.19,9.14)
@@ -1955,6 +2066,7 @@ for(let i=0;i<156;i++){
 for(let s of sides){
  mesh(0xa4bccb,s*79,.44,0,1.4,.89,160)
  mesh(0xa4bccb,0,.44,s*79,160,.89,1.4)
+ oa.edge(s*78.3,.44,0,-s,0,1.77);oa.edge(0,.44,s*78.3,0,-s,1.77)
 }
 mesh(0xa2bbc9,0,-1.7,0,540,.51,540)
 for(let layer=0;layer<2;layer++){
@@ -1989,10 +2101,12 @@ for(let k=0;k<batches.length;k++){
  }
  let o=new T.Mesh(g,k===5?new T.MeshBasicMaterial(opt):new T.MeshLambertMaterial(opt));o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {blocks,spawnPoints,lootPoints,update(){}}
 };
 ;
 window.makeNight=function(T,scene,atlas){
+const oa=oaPaint(T,scene,3)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=34519
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI}=Math
@@ -2123,12 +2237,20 @@ function arcade(x,z,w,d,h,id){
  add(x,z,w,d,h)
  const c=neons[id%5],wrep=Math.max(1,Math.round(w/7)),drep=Math.max(1,Math.round(d/7)),front=x>0?-1:1
  let tex=id%4===3?3:1
+ const mark=oa.street(x,z,w,d,wrep,drep)
+ function frontPanels(X,Z,span,reps,angle,painted,offset,alongX){
+  if(!painted||tex===3)return mesh(0xffffff,X,2,Z,span,4,1,tex,plane,angle,reps)
+  for(let j=0;j<reps;j++){
+   const pos=span*((j+.5)/reps-.5)
+   mesh(0xffffff,X+(alongX?pos:0),2,Z+(alongX?0:pos),span/reps,4,1,Math.abs(pos-offset)<.01?3:tex,plane,angle)
+  }
+ }
  mesh(ink,x,2,z,w-.08,4,d-.08)
  // Each facade has a separate aspect ratio and panel count.
  for(let s of sides){
   let X=x+s*w/2,Z=z+s*d/2
-  mesh(0xffffff,X,2,z,d,4,1,tex,plane,s*PI/2,drep)
-  mesh(0xffffff,x,2,Z,w,4,1,tex,plane,s===-1?PI:0,wrep)
+  frontPanels(X,z,d,drep,s*PI/2,s===mark.sx,mark.dz,false)
+  frontPanels(x,Z,w,wrep,s===-1?PI:0,s===mark.sz,mark.dx,true)
   mesh(steel,X,2,Z,.32,4.2,.32)
   mesh(c,x,3.77,Z,w,.098,.26,5)
   mesh(c,X,3.77,z,.26,.098,d,5)
@@ -2210,6 +2332,7 @@ crates.forEach(([x,z],i)=>crate(x,z,i))
 // Road guards, rooftop silhouettes and rooftop signage.
 for(let s of sides)for(let p of [0,1]){
  mesh(steel,p?0:s*79,.68,p?s*79:0,p?160:.6,1.36,p?.6:160,3,box,null,24)
+ oa.edge(p?0:s*78.7,.68,p?s*78.7:0,p?0:-s,p?-s:0,2.72)
  for(let i=-77;i<80;i+=14){
  let x=p?i:s*90,z=p?s*90:i,h=14+Math.floor(rnd()*13)*3
  mesh(0xd2d6fa,x,h/2,z,13.8,h,14,2,box,null,1,Math.round(h/12))
@@ -2260,12 +2383,14 @@ for(let k=0;k<batches.length;k++){
  }
  let o=new T.Mesh(g,k===0||k===3?new T.MeshLambertMaterial(opt):new T.MeshBasicMaterial(opt));o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {lights,blocks,spawnPoints,lootPoints,update(){}}
 }
 ;
 ;
 ;
 window.makeIsland=function(T,scene,atlas,palm){
+const oa=oaPaint(T,scene,4)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=51341
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI,max,min,sqrt}=Math, TAU=PI*2,S=[-1,1]
@@ -2370,6 +2495,7 @@ for(let i=0;i<5500;i++)stripe(156*rnd()-78,156*rnd()-78,.27*rnd(),.12*rnd(),'#65
 function villa(x,z,w,d,h,i){
  const tint=[0xfff8f0,0xe2f3ff,0xfde4ba,0xffffff][i%4],color=[blue,0x257883,0x204b84][i%3]
  add(x,z,w,d,h)
+ oa.building(x,z,w,d,(h>=11?h/2:h)*.524,h>=11?1.87:2.22,h>=11?1.87:2.22,-w*.206)
  mesh(tint,x,h/2,z,w,h,d,1,box,null,w>=13?2:1,h>=11?2:1)
  mesh(0xe4d8ca,x,.42,z,w+.09,.85,d+.09,2,box,null,3)
  mesh(color,x,h-.08,z,w+.18,.31,d+.18)
@@ -2433,6 +2559,7 @@ function beacon(x,z){
 beacon(-1.8,16)
 for(let [x,z,w,d] of [[-4,51,3.1,1.4],[4.7,44,2.6,1.7],[-6,28,6,1.6],[11,33,2,6],[2,-11,5,2],[-16,-3,2,6],[12,3,2,5],[0,-38,4,2]]){
  add(x,z,w,d,1.23);mesh(white,x,.57,z,w,1.15,d,2,box,null,2);mesh(white,x,1.19,z,w+.1,.16,d+.1)
+ oa.low(x,z,w,d,.56,2.24)
 }
 for(let i=0;i<145;i++){
  let x=rnd()*148-74,z=rnd()*148-74
@@ -2441,6 +2568,7 @@ for(let i=0;i<145;i++){
  if(!vacant(x,z,w,d,2.65))continue
  add(x,z,w,d,h)
  if(i%2){
+  oa.low(x,z,w,d,.65,2.65)
   mesh(white,x,h*.5,z,w,h,d,2,box,null,2);mesh(white,x,h,z,w+.16,.14,d+.16)
  }else{
   mesh(i%4?0xb5dcf8:0xffeadb,x,h*.5,z,w,h,d,3)
@@ -2512,10 +2640,12 @@ for(let k=0;k<batches.length;k++){
  let o=new T.Mesh(g,k===5?new T.MeshBasicMaterial(opt):new T.MeshLambertMaterial(opt))
  o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {blocks,spawnPoints,lootPoints,update(){}}
 };
 ;
 window.makeHangar=function(T,scene,atlas){
+const oa=oaPaint(T,scene,5)
 let blocks=[],spawnPoints=[],lootPoints=[],seed=73817
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 const {abs,sin,cos,PI,max,min,sqrt}=Math, TAU=PI*2,S=[-1,1]
@@ -2626,6 +2756,7 @@ for(let s of S){
 function shelter(x,z,w,d,n){
  const r=w*.5,h=4.3,skin=[0xe1dfc4,0xc1cece,0x8f9a7d][n%3]
  add(x,z,w,d,h+r*.69)
+ oa.building(x,z,w,d,1.04,3.76,4.26,w*.19,.24)
  mesh(skin,x,h/2,z,w,h,d,1,box,null,2)
  for(let j=0;j<16;j++){
   let a=PI*j/16,b=a+PI/16
@@ -2657,6 +2788,7 @@ let count=0
 for(let s of S)for(let [x,z,w,d] of [[19,39,19,24],[61,55,23,21],[60,-11,24,22],[25,-40,20,24],[59,-59,18,20]])shelter(x*s,z+(s<0?0:4),w,d,count++)
 function tower(x,z){
  add(x,z,6,6,24)
+ oa.building(x,z,6,6,1.07,3.93)
  mesh(ivory,x,9,z,6,18,6,1,box,null,1,4)
  for(let i of [3,4,9,11,16,17])mesh(i===11?red:grey,x,i,z,6.17,.37,6.17)
  mesh(iron,x,18.6,z,9,1.44,9,0,new T.CylinderGeometry(.5,.34,1,8),PI/8)
@@ -2741,6 +2873,7 @@ for(let i=0;i<225;i++){
  if(i%3){pile(x,z,i%5?1:2);continue}
  add(x,z,4.6,1.05,1.21)
  mesh(grey,x,.2,z,4.6,.4,1.05)
+ oa.low(x,z,4.6,1.05,.2,.84)
  mesh(0xc0b8a7,x,.7,z,4.6,.99,.65)
  for(let k=-3;k<=3;k++)mesh(k%2?amber:iron,x+k*.6,.79,z,.57,.49,.7,0,box,rot(0,0,-.3))
 }
@@ -2789,6 +2922,7 @@ for(let k=0;k<batches.length;k++){
  let o=new T.Mesh(g,new T.MeshLambertMaterial(opt))
  o.name=k===4?'portGround':'port'+k;scene.add(o)
 }
+oa.finish()
 return {blocks,spawnPoints,lootPoints,update(){}}
 };
 ;
@@ -3225,7 +3359,7 @@ window.makeSoft=function(T,view,level=0){
  let w=0,h=0,frame,data,depth,near,far;
  let V=new Float32Array(0),flags=new Uint8Array(0);
  const poly=new Float64Array(20),corner=new Int32Array(3);
- let r,g,b,alpha,side,tex,mask,size,vMask,vSize;
+ let r,g,b,alpha,side,tex,mask,size,vMask,vSize,cutout;
  function readTexture(map){
    let img=map.image;
    if(!img||!img.getContext)return null;
@@ -3256,6 +3390,7 @@ window.makeSoft=function(T,view,level=0){
        if(tex){
          let A=(ua+ub*u+uc*v)*z-.5,B=(va+vb*u+vc*v)*z-.5,a=floor(A),b=floor(B);
          let t=4*((a&mask)+size*(b&vMask));
+         if(cutout&&tex[t+3]<cutout)continue;
          if(size===2048&&z<19){
            let x=A-a,y=B-b,s=t+4,q=t+size*4;
            if((a&mask)===mask|| (b&mask)===mask){fr*=tex[t];fg*=tex[t+1];fb*=tex[t+2]}
@@ -3312,6 +3447,7 @@ window.makeSoft=function(T,view,level=0){
      let img=material.map.image;size=img.width;vSize=img.height;mask=size-1;vMask=vSize-1;tex=img.data
    }
    if(tex)scale=1;
+   cutout=material.alphaTest*255;
    side=material.side;alpha=material.transparent?material.opacity:1;
    if(alpha<.01)return;
    let C;
