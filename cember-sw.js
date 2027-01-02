@@ -1,9 +1,10 @@
 // Offline shell for Son Çember. Bump this release when replacing any pinned asset.
 'use strict';
 const prefix='cepoyun:son-cember:';
-const release=prefix+'10.0';
+const release=prefix+'11.0';
 const page='/son-cember.html';
-const entry=page+'?v=10';
+const entry=page+'?v=11';
+const tracks=new Set(['/port/menu11-kuzey.mp3','/port/menu11-gece.mp3']);
 const scripts=new Map([
   ['/port/motor.js','/port/motor.js'],
   ['/port/oper9.webp','/port/oper9.webp'],
@@ -23,6 +24,10 @@ self.addEventListener('install',event=>{
       cache:'reload',mode:'same-origin',redirect:'error'
     }));
     await cache.addAll(files);
+    await Promise.allSettled([...tracks].map(async path=>{
+      const signal=AbortSignal.timeout?.(9000);
+      await cache.add(new Request(new URL(path,self.location.origin),{signal,cache:'reload'}));
+    }));
     await self.skipWaiting();
   })());
 });
@@ -69,6 +74,6 @@ self.addEventListener('fetch',event=>{
     event.respondWith(networkPage(event));
     return;
   }
-  const key=scripts.get(url.pathname);
+  const key=tracks.has(url.pathname)?url.pathname:scripts.get(url.pathname);
   if(key)event.respondWith(localScript(request,key));
 });
