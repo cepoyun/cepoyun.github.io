@@ -18,5 +18,5 @@ fs.copyFileSync('maps.jpg','dist/maps.jpg');
 fs.copyFileSync('cover.jpg','dist/cover.jpg');
 fs.writeFileSync('dist/play.js',out);
 fs.writeFileSync('dist/index.html',html);
-fs.writeFileSync('dist/Strikebound.html',html.replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=050"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
+fs.writeFileSync('dist/Strikebound.html',html.replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=050b"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
 cp.execFileSync('zip',['-9q','Strikebound.zip','Strikebound.html'],{cwd:'dist'});fs.unlinkSync('dist/Strikebound.html');

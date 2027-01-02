@@ -232,8 +232,9 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 #operator small{font:700 1.02rem BC;letter-spacing:.15em;color:#c8d7e3;display:block}
 #operator b{font:700 1.57rem BC;letter-spacing:.035em}
 #operator svg{color:#e1e9ef;width:1.78em;height:1.78em}
-[data-map="2"]:before,[data-map="3"]:before{background-image:url("expansion.jpg?v=050");background-size:100% 201%;background-position:center top}
-[data-map="3"]:before{background-position:center bottom}
+#region[data-map="2"]:before,#region[data-map="3"]:before,
+.location[data-map="2"]:before,.location[data-map="3"]:before{background-image:url("expansion.jpg?v=050");background-size:100% 201%;background-position:center top}
+#region[data-map="3"]:before,.location[data-map="3"]:before{background-position:center bottom}
 .locationList{grid-template-columns:repeat(3,1fr)}
 .location{height:clamp(96px,min(30vh,14.5vw),17rem);padding:1.1rem}
 .location .sub{font-size:1.04rem}
@@ -309,7 +310,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=050"></script><!--
+<script src="play.js?v=050b"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors

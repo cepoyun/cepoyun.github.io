@@ -96,8 +96,9 @@
 #operator small{font:700 1.02rem BC;letter-spacing:.15em;color:#c8d7e3;display:block}
 #operator b{font:700 1.57rem BC;letter-spacing:.035em}
 #operator svg{color:#e1e9ef;width:1.78em;height:1.78em}
-[data-map="2"]:before,[data-map="3"]:before{background-image:url("expansion.jpg?v=050");background-size:100% 201%;background-position:center top}
-[data-map="3"]:before{background-position:center bottom}
+#region[data-map="2"]:before,#region[data-map="3"]:before,
+.location[data-map="2"]:before,.location[data-map="3"]:before{background-image:url("expansion.jpg?v=050");background-size:100% 201%;background-position:center top}
+#region[data-map="3"]:before,.location[data-map="3"]:before{background-position:center bottom}
 .locationList{grid-template-columns:repeat(3,1fr)}
 .location{height:clamp(96px,min(30vh,14.5vw),17rem);padding:1.1rem}
 .location .sub{font-size:1.04rem}

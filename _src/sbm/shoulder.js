@@ -28,7 +28,7 @@ function inspectOperators(){
  key.position.set(3,5,5);rim.position.set(-2,2,-3);
  bench.background=new T.Color(0x243442);bench.userData.showcase=true;
  bench.add(key,rim,new T.HemisphereLight(0xddefff,0xcebeb1,2.27));
- let index=prefs.operator,actor,yaw=-.24,drag=0,scheduled=0,at=0,zoom=true;
+ let index=prefs.operator,actor,yaw=.48,drag=0,scheduled=0,at=0,zoom=true;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function schedule(){if(!scheduled)scheduled=requestAnimationFrame(display)}
  function display(now){
@@ -48,7 +48,7 @@ function inspectOperators(){
   if(!renderer.cpu&&!quiet)schedule()
  }
  function select(i){
-  index=i;yaw=-.24;at=0;
+  index=i;yaw=.48;at=0;
   buttons.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
   $('equip').textContent=personnel[i][0]+' İLE OYNA';
   try{
