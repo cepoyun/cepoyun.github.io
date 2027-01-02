@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=080">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=090">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  const expected=web.replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=080"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=090"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -187,6 +187,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'gyro','room','report','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -473,6 +474,10 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   const summary=$('summary').innerHTML.match(/<h1>([^<]+)<\/h1>/)?.[1];
   assert.equal(state,'result');assert.equal(prefs.rounds,before+1);
   assert.ok(summary&&sawEcho&&m.kills>0&&m.hits>=m.kills);
+  assert.ok(m.dealt>0&&m.hits<=m.shots);
+  assert.ok($('summary').innerHTML.includes('KİŞİSEL SKOR'));
+  assert.ok($('summary').innerHTML.includes('<dt>HASAR</dt><dd>'+Math.round(m.dealt)+'</dd>'));
+  assert.ok(!$('summary').innerHTML.includes('<table'));
   if(ops){
    assert.equal(m.count,2);
    assert.ok(zones.every(z=>z.done));
@@ -492,6 +497,66 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   }
   console.log('PASS',maps[region],types[game].name,summary,m.time.toFixed(1)+'s',m.kills,'kills',m.duels,'AI eliminations');
  }
- for(let area of [0,1,2,3,4,5,6,7])for(let type of [1,0,2])run(area,type)
+ for(let area of [0,1,2,3,4,5,6,7])for(let type of [1,0,2])run(area,type);
+ // The original match and the online report must use the same score formula.
+ assert.equal(personalScore({kills:2,assists:1,heads:1,damage:119,held:3.8,count:1}),442);
+ assert.equal(roomName('<b>Ali</b>'),'');assert.equal(roomName('  Yağız  3 '),'Yağız 3');
+ assert.equal($('joinRoom').onclick,openRoom);
+ const events=[];
+ function roomTest(host,size){
+  state='home';prefs.region=5;prefs.game=2;
+  net={host,id:host?0:1,region:0,dusk:false,players:Array.from({length:size},(_,id)=>({id,operator:2,team:id%2,name:'Oyuncu'+id})),
+   close(){net=null},send(obj){events.push(obj)},broadcast(obj){events.push(obj)}};
+  onlineBegin();resize(true);newGame();state='play';match.loaded=match.started=true;
+  match.startTime=performance.now()-4000;match.elapsed=4;match.lastTick=4;
+  for(const r of match.seats)r.ready=true;
+  assert.ok(!m.solo&&m.online&&m.team&&!m.ops);
+  assert.equal(bots.length,size-1);assert.equal(new Set(bots.map(b=>b.actor)).size,bots.length);
+  assert.ok(bots.every(b=>b.actor.person===2));assert.ok(!flag.root.visible);
+  assert.equal(btn.echo.hidden,true);assert.equal(btn.smoke.hidden,true);
+  assert.equal(new Set(match.seats.map(r=>r.pose[1]+' '+r.pose[3])).size,size);
+ }
+ roomTest(true,8);
+ const [a,b,c]=match.seats;
+ onlineReceive(1,{k:'end',kills:15});onlineReceive(1,{k:'fire',a:[0,NaN],spread:0});
+ assert.equal(state,'play');assert.equal(m.red,0);assert.equal(b.shots,0);
+ // Free starting lane. The first shot wounds. The second eliminates.
+ for(const r of [a,b,c]){
+  Object.assign(r.pose,{1:0,3:r===b?29:23,4:Math.PI,5:0,7:0,8:1});
+ }
+ resolveShot(a,.001);
+ assert.ok(b.hp>30&&b.hp<45);
+ onlineReceive(2,{k:'fire',a:c.pose,spread:.001});
+ assert.equal(m.blue,1);assert.equal(a.assists,1);assert.equal(c.kills,1);
+ assert.equal(b.deaths,1);assert.equal(a.damage+c.damage,100);assert.equal(c.heads,1);
+ const expired=b.pose.slice();
+ match.startTime-=6000;onlinePulse();
+ assert.equal(b.hp,100);assert.equal(b.life,1);assert.equal(acceptPose(b,expired),false);
+ onlineDrop(7);assert.equal(match.seats[7].left,true);assert.equal(bots[6].actor.root.visible,false);
+ // Check the exact victory frame and the same ranking from both teams.
+ c.kills=14;b.shield=0;Object.assign(b.pose,{1:0,3:29});b.hp=20;
+ resolveShot(c,.001);
+ assert.equal(state,'result');assert.equal(prefs.region,5);assert.equal(net,null);
+ const final=events.at(-1);
+ assert.equal(final.k,'end');assert.equal(final.aborted,false);assert.equal(m.blue,15);
+ const summary=$('summary').innerHTML;
+ assert.ok(summary.includes('TAKIM ZAFERİ')&&summary.includes('AYRILDI')&&summary.includes('2. SIRA'));
+ assert.equal((summary.match(/<tr class=/g)||[]).length,8);
+ assert.ok(summary.indexOf('Oyuncu2')<summary.lastIndexOf('Oyuncu0'));
+ roomTest(false,8);state='pause';
+ onlineReceive(0,final);assert.equal(state,'result');assert.equal(net,null);
+ assert.ok($('summary').innerHTML.includes('TAKIM YENİLGİSİ'));
+ assert.ok($("summary").innerHTML.includes("8. SIRA")); // players with zero deaths win score ties
+ const rounds=prefs.rounds;
+ roomTest(false,2);onlineDrop(0);
+ assert.equal(state,'result');assert.equal(prefs.rounds,rounds);
+ assert.ok($('summary').innerHTML.includes('MAÇ YARIDA KALDI'));
+ roomTest(true,2);match.startTime-=roundLength*1000;onlinePulse();
+ assert.ok($('summary').innerHTML.includes('BERABERE'));assert.equal(prefs.rounds,rounds+1);
+ state='play';newGame();resize();assert.ok(!m.online&&!btn.smoke.hidden);
+ assert.ok(onlineModels.every(a=>!a.root.visible));
+ console.log('PASS personal scores, 8 seats, validation, assist, respawn, rankings, tie, interruption and return to offline play');
+
 });
 
+require('./test-gyro.cjs');

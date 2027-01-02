@@ -220,3 +220,9 @@
 #region b{grid-area:2/1;white-space:nowrap}
 @media(max-width:680px){#region{grid-template-columns:100%;align-content:center}}
 @media(orientation:portrait){#region{grid-template-columns:100%;text-align:center}#region[data-map="7"] b{font-size:min(3.45vw,1.34rem)}}
+
+#joinRoom{padding:0 1.3rem;height:clamp(36px,3.95rem,64px);margin-left:1rem;color:#affff1;border:1px solid #73e3cfad;background:linear-gradient(112deg,#155456f7,#06232bed);font-size:1.38rem;letter-spacing:.075em;box-shadow:inset .24rem 0 #8ef8db,0 .3rem 1rem #01121c45}
+#joinRoom svg{display:block;width:1.45em;height:1.45em}
+@media(orientation:portrait),(max-width:535px){#joinRoom{position:absolute;left:0;top:calc(100% + .92rem);margin:0}}
+#gyroStatus{font-size:1.12rem;color:var(--cold);margin:0 .65rem}
+#gyroCal{min-height:3.5rem}

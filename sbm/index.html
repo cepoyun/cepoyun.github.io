@@ -1,8 +1,8 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b141d"><title>STRIKEBOUND MOBILE • SBM</title>
-<meta name="description" content="STRIKEBOUND MOBILE. Altı harita, üç mod. Operatörünü seç ve botlarla mücadeleye katıl.">
+<meta name="description" content="STRIKEBOUND MOBILE. Sekiz haritada botlarla oyna veya özel odada arkadaşlarınla takım maçına katıl.">
 <meta property="og:title" content="STRIKEBOUND MOBILE • SBM">
-<meta property="og:description" content="Altı harita, üç mod. Neon Merkez ve Kayıp Tapınak’ta operatörünü sahaya çıkar.">
+<meta property="og:description" content="Sekiz harita, üç tek oyunculu mod ve arkadaşlarınla çevrim içi takım maçı.">
 <meta property="og:url" content="https://cepoyun.github.io/sbm/">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Cep Oyun">
 <meta property="og:image" content="https://cepoyun.github.io/sbm/cover.jpg?v=050"><meta property="og:image:alt" content="Neon Merkez’de STRIKEBOUND operatörleri">
@@ -357,12 +357,176 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 @media(max-width:680px){#region{grid-template-columns:100%;align-content:center}}
 @media(orientation:portrait){#region{grid-template-columns:100%;text-align:center}#region[data-map="7"] b{font-size:min(3.45vw,1.34rem)}}
 
+#joinRoom{padding:0 1.3rem;height:clamp(36px,3.95rem,64px);margin-left:1rem;color:#affff1;border:1px solid #73e3cfad;background:linear-gradient(112deg,#155456f7,#06232bed);font-size:1.38rem;letter-spacing:.075em;box-shadow:inset .24rem 0 #8ef8db,0 .3rem 1rem #01121c45}
+#joinRoom svg{display:block;width:1.45em;height:1.45em}
+@media(orientation:portrait),(max-width:535px){#joinRoom{position:absolute;left:0;top:calc(100% + .92rem);margin:0}}
+#gyroStatus{font-size:1.12rem;color:var(--cold);margin:0 .65rem}
+#gyroCal{min-height:3.5rem}
+
+#drawer[data-kind="room"] .panel{width:min(55rem,92vw);padding:1.1rem 1.5rem 1.4rem}
+#drawer[data-kind="room"] #content{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+#drawer[data-kind="room"] input{display:block;width:100%;height:3.6rem;padding:0 .9rem;font:600 max(16px,1.3rem) Barlow,Arial,sans-serif;letter-spacing:.02em;background:#06131dc9;color:white;border:1px solid var(--line);border-radius:3px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#drawer[data-kind="room"] input:focus{outline:1px solid var(--cold)}
+#drawer[data-kind="room"] input::placeholder{color:#acbbca}
+#drawer[data-kind="room"] button:disabled{opacity:.48;cursor:default}
+#drawer[data-kind="room"] #content button{height:max(40px,3.9rem);padding:0 .8rem;font:800 1.4rem BC}
+#drawer[data-kind="room"] .actions{margin:0}
+#drawer[data-kind="room"] label{display:grid;gap:.35rem;min-width:0}
+#drawer[data-kind="room"] span:not(.idPhoto){font:700 1.08rem BC;letter-spacing:.1em;color:var(--cold)}
+.roomIdentity,.roomStrip,.roomPlayer{display:flex;align-items:center;gap:1rem}
+.roomIdentity label,.roomStrip .roomMap{flex:1;min-width:0}
+.roomIdentity .idPhoto{width:5.1rem;border:1px solid var(--line)}
+.roomIdentity strong{display:block;font:800 1.8rem BC;margin-top:.25rem}
+.roomModes,.roomTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.roomModes>div{display:grid;gap:.6rem}
+.roomModes label{align-content:center}
+.roomMap.location{display:flex;padding:.75rem 1rem;height:auto;min-height:6rem;border:0}
+.roomMap.location:after{background:linear-gradient(85deg,#04121bef,#06182b87)}
+.roomMap.location:before{inset:-50% 0}
+.roomNote{color:#acc2cf;font-size:max(12px,1.05rem);line-height:1.4}
+#roomStatus{color:var(--hot);line-height:1.3}
+#roomStatus:empty{display:none}
+#drawer[data-kind="room"] #roomInvite{width:7.2em;border:0;background:none;padding:0;height:auto;font:800 1.9rem BC;letter-spacing:.15em}
+#drawer[data-kind="room"] #roomCopy{min-width:8.5rem;color:var(--cold);font-size:1.13rem}
+.roomTeams>div{border-top:2px solid var(--cold);padding-top:.4rem}
+.roomTeams>div+div{border-color:var(--hot)}
+#drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
+.roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
+.roomPlayer>div{min-width:0}
+.roomPlayer .idPhoto{width:3.6rem}
+.roomPlayer b,.roomPlayer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.3rem}
+.roomPlayer b{font:600 1.22rem Barlow;unicode-bidi:plaintext}
+.roomPlayer small,.roomEmpty{font:700 1rem BC;letter-spacing:.045em;color:#b1c7d2}
+.roomEmpty{padding:1.2rem .65rem}
+@media(max-width:495px){
+ #drawer[data-kind="room"] .panel{padding:1rem}
+ .roomModes{grid-template-columns:auto;gap:1.55rem}
+ .roomStrip{flex-wrap:wrap}
+ .roomStrip .roomMap{flex-basis:100%}
+ .roomStrip label{flex:1}
+ .roomPlayer{gap:.4rem}
+ .roomPlayer .idPhoto{width:2.85rem}
+ .roomPlayer small{letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:405px){
+ #drawer[data-kind="room"] .panel{padding:.6rem 1rem .9rem}
+ #drawer[data-kind="room"] #heading{margin-bottom:.5rem}
+ #drawer[data-kind="room"] #content{gap:.58rem}
+ .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
+ .roomPlayer .idPhoto{width:3.05rem}
+}
+
+/* Post-match report. Keep the score and actions in view while the ranks scroll. */
+#result{padding:max(2vh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) max(2vh,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))}
+#summary{
+ --g:clamp(10px,1.26rem,22px);--muted:#a8bfcc;--light:#edf6f9;
+ width:min(100%,49rem);max-height:100%;padding:0;overflow:auto;
+ font:700 1.2rem/1.1 BC,Arial,sans-serif;color:var(--light);font-variant-numeric:tabular-nums;
+ background:linear-gradient(115deg,#152d3a,#0a1923 65%);border-top:2px solid var(--hot)
+}
+#summary[data-ranked=yes]{width:min(100%,82rem)}
+#summary .repTop{padding:var(--g);border-bottom:1px solid var(--line);background:linear-gradient(115deg,#3051666e,transparent)}
+#summary .repMeta,#summary .repOutcome,#summary .repSides,#summary .repProfile,#summary .repReward{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+#summary .repMeta{color:#bcd0db;letter-spacing:.08em;font-size:1.08rem}
+#summary .repMeta time{font-size:1.16rem;font-variant-numeric:tabular-nums}
+#summary .repOutcome{margin-top:.38rem;flex-wrap:wrap;gap:.45rem}
+#summary h1{margin:0;font-size:clamp(24px,3.08rem,62px);line-height:1.05;letter-spacing:.025em}
+#summary .repSides{font-size:1.05rem;letter-spacing:.06em;gap:.55rem}
+#summary .repSides span{display:flex;align-items:center;gap:.5rem;color:#79ece1}
+#summary .repSides i{font-style:normal;color:var(--muted)}
+#summary .repSides span:last-child{color:#ff9966}
+#summary .repSides b{font-size:2.17rem;letter-spacing:0;line-height:1;font-weight:800}
+#summary .repBody{display:grid;padding:var(--g);gap:var(--g)}
+#summary[data-ranked=yes] .repBody{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#summary .repPersonal{display:flex;flex-direction:column;gap:.87rem;min-width:0}
+#summary .repProfile .idPhoto{width:5.5rem;border:1px solid #b4d5e453;border-radius:3px}
+#summary .repName{flex:1;min-width:0}
+#summary .repName bdi,#summary .repBoard bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#summary .repName bdi{font-size:1.84rem;font-weight:800}
+#summary .repProfile small{display:block;font-size:1.03rem;color:var(--muted);letter-spacing:.06em}
+#summary .repName small{margin-top:.15rem}
+#summary .repScore{text-align:right}
+#summary .repScore b{font-size:2.75rem;color:var(--hot);line-height:1;font-weight:800}
+#summary .repMetrics{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:#294150;border:1px solid #294150}
+#summary .repMetrics div{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1923;padding:.7rem 0}
+#summary dt{font-size:1.06rem;color:var(--muted);letter-spacing:.035em}
+#summary dd{margin:.22rem 0 0;font-size:1.93rem;font-weight:800}
+#summary .repReward{font-size:1.24rem;letter-spacing:.045em;color:var(--hot)}
+#summary .repReward span:last-child{margin-left:auto}
+#summary .repRank{color:var(--cold)}
+#summary .actions{margin:0;padding:0 var(--g) var(--g)}
+#summary .actions button{height:clamp(38px,4rem,70px);font-size:1.49rem}
+#summary .repBoard{
+ --row:clamp(1.65rem,calc(6.6vh - .35rem),3.1rem);
+ overflow:auto;max-height:min(53vh,36rem);touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#506775 #0a1923;background:#0a1923;border:1px solid #294150;align-self:stretch
+}
+#summary table{width:100%;height:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:1.34rem;text-align:center}
+#summary tr{background:#0e202c}
+#summary tr:nth-child(even){background:#122734}
+#summary th,#summary td{height:var(--row);padding:0;font-weight:700;white-space:nowrap}
+#summary thead th{position:sticky;top:0;z-index:2;color:#bed2de;background:#203a4a;font-size:1.06rem;letter-spacing:.04em;height:2.5rem}
+#summary th:first-child{width:3.1rem}
+#summary th:nth-child(2){text-align:left}
+#summary tbody th{padding-right:.45rem}
+#summary tbody th div{display:flex;align-items:center;gap:.42rem;min-width:0}
+#summary thead th:nth-child(n+3){width:4.13rem}
+#summary thead th:last-child{width:5rem}
+#summary .repBoard .idPhoto{width:min(2.1rem,calc(var(--row) - .28rem));border-radius:2px}
+#summary .repBoard small{font-size:1rem;color:var(--muted);letter-spacing:.03em}
+#summary tbody td:last-child{font-weight:800;color:#fff}
+#summary tbody td:first-child{box-shadow:inset .24rem 0 var(--side,transparent);color:var(--side,#becfd9)}
+#summary .repTeal{--side:#68dfd7}
+#summary .repOrange{--side:#ff9965}
+#summary tbody tr:first-child td:first-child{color:var(--hot)}
+#summary tbody .repMe{position:sticky;top:2.5rem;bottom:0;background:#3b3426;color:#ffda90}
+#summary .repMe small,#summary .repMe td:last-child{color:var(--hot)}
+@media(orientation:landscape) and (min-width:711px){
+ #summary tr:first-child:nth-last-child(-n+4) .idPhoto,#summary tr:first-child:nth-last-child(-n+4) ~ tr .idPhoto{width:2.9rem}
+}
+@media(max-width:710px){
+ #summary .repA{display:none}
+ #summary .repBoard .idPhoto{display:none}
+ #summary .repName small{font-size:1rem;letter-spacing:.02em}
+}
+@media(orientation:portrait),(max-width:529px){
+ #summary[data-ranked=yes] .repBody{grid-template-columns:minmax(0,1fr)}
+ #summary .repBoard{--row:clamp(1.7rem,calc(11.75vh - 5.25rem),3.2rem);max-height:clamp(128px,calc(94vh - 39rem),34rem)}
+ #summary .repSides{gap:.28rem}
+ #summary .repSides b{font-size:1.85rem}
+ #summary h1{font-size:min(7.2vw,3rem)}
+ #summary .repOutcome{gap:.6rem}
+ #summary .repMeta{font-size:1rem}
+}
+@media(max-height:500px),(orientation:portrait) and (max-height:710px){
+ #summary{--g:.8rem}
+ #summary .repTop{padding:.69rem var(--g)}
+ #summary .repProfile .idPhoto{width:4rem}
+ #summary .repPersonal{gap:.55rem}
+ #summary .repMetrics div{padding:.43rem 0}
+ #summary dd{font-size:1.64rem;margin-top:.09rem}
+ #summary .repScore b{font-size:2.25rem}
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 1.95rem),2.93rem);max-height:clamp(125px,calc(94vh - 12.65rem),27rem)}
+}
+@media(orientation:portrait) and (max-height:710px){
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 4.2rem),3.15rem);max-height:clamp(105px,calc(94vh - 30.5rem),30rem)}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #summary h1{font-size:2.34rem}
+ #summary .repProfile .idPhoto{width:3.23rem}
+ #summary .repName bdi{font-size:1.55rem}
+ #summary .repMetrics div{padding:.31rem 0}
+ #summary .repReward{font-size:1.07rem}
+ #summary .repPersonal{gap:.37rem}
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 1.8rem),2.4rem);max-height:clamp(118px,calc(94vh - 11.55rem),22rem)}
+}
+
 </style></head><body>
 <img id="faces" alt="" decoding="async" src="dossier.jpg?v=060" hidden><img id="weave" alt="" decoding="async" fetchpriority="low" src="weave.jpg?v=060" hidden>
 <canvas id="view"></canvas>
 <section class="fill" id="home"><img alt="" id="cover" src="cover.jpg?v=050" fetchpriority="high"><div id="embers"></div>
 <header><button id="rank" aria-label="Kariyer"><svg viewBox="0 0 50 54"><path d="M25 2L47 14V39L25 52L3 39V14Z" fill="#091c24" stroke="#edc083" stroke-width="2"/><path d="M10 22L25 13L40 22V29L25 20L10 29ZM10 33L25 24L40 33V39L25 31L10 39Z" fill="#edc083"/></svg><span><strong id="lvl"></strong><i><b id="xp"></b></i><small id="points"></small></span></button>
-<button class="square push" id="light" aria-label="Aydınlatma"></button><button class="square" id="help" aria-label="Kılavuz" data-i="help"></button><button class="square" id="sound" aria-label="Ses"></button><button class="square" id="full" aria-label="Tam ekran" data-i="full"></button><button class="square" id="settings" aria-label="Ayarlar" data-i="settings"></button></header>
+<button id="joinRoom" class="glass" aria-label="Çevrim içi"><span data-i="team"></span>ÇEVRİM İÇİ</button><button class="square push" id="light" aria-label="Aydınlatma"></button><button class="square" id="help" aria-label="Kılavuz" data-i="help"></button><button class="square" id="sound" aria-label="Ses"></button><button class="square" id="full" aria-label="Tam ekran" data-i="full"></button><button class="square" id="settings" aria-label="Ayarlar" data-i="settings"></button></header>
 <div id="logo"><svg viewBox="0 0 719 163" role="img" aria-label="STRIKEBOUND MOBILE"><defs>
 <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#fffef4"/><stop offset=".57" stop-color="#eff0e8"/><stop offset="1" stop-color="#bfcdd2"/></linearGradient>
 <linearGradient id="ember" x2="1" y2=".1"><stop stop-color="#ff9e35"/><stop offset=".5" stop-color="#ffbf55"/><stop offset="1" stop-color="#ff8b23"/></linearGradient>
@@ -390,7 +554,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=080"></script><!--
+<script src="play.js?v=090"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -598,5 +762,135 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+@msgpack/msgpack 2.8.0
+Copyright 2019 The MessagePack Community.
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+peerjs 1.5.5
+Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
+
+(The MIT License)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+peerjs-js-binarypack 2.1.0
+Copyright (c) 2012 Eric Zhang, http://binaryjs.com
+
+(The MIT License)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+webrtc-adapter 9.0.6
+Copyright (c) 2014, The WebRTC project authors. All rights reserved.
+Copyright (c) 2018, The adapter.js project authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in
+    the documentation and/or other materials provided with the
+    distribution.
+
+  * Neither the name of Google nor the names of its contributors may
+    be used to endorse or promote products derived from this software
+    without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+eventemitter3 4.0.7
+The MIT License (MIT)
+
+Copyright (c) 2014 Arnout Kazemier
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+sdp 3.2.3
+Copyright (c) 2017 Philipp Hancke
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 --></body></html>

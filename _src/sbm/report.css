@@ -1,0 +1,104 @@
+/* Post-match report. Keep the score and actions in view while the ranks scroll. */
+#result{padding:max(2vh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) max(2vh,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))}
+#summary{
+ --g:clamp(10px,1.26rem,22px);--muted:#a8bfcc;--light:#edf6f9;
+ width:min(100%,49rem);max-height:100%;padding:0;overflow:auto;
+ font:700 1.2rem/1.1 BC,Arial,sans-serif;color:var(--light);font-variant-numeric:tabular-nums;
+ background:linear-gradient(115deg,#152d3a,#0a1923 65%);border-top:2px solid var(--hot)
+}
+#summary[data-ranked=yes]{width:min(100%,82rem)}
+#summary .repTop{padding:var(--g);border-bottom:1px solid var(--line);background:linear-gradient(115deg,#3051666e,transparent)}
+#summary .repMeta,#summary .repOutcome,#summary .repSides,#summary .repProfile,#summary .repReward{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+#summary .repMeta{color:#bcd0db;letter-spacing:.08em;font-size:1.08rem}
+#summary .repMeta time{font-size:1.16rem;font-variant-numeric:tabular-nums}
+#summary .repOutcome{margin-top:.38rem;flex-wrap:wrap;gap:.45rem}
+#summary h1{margin:0;font-size:clamp(24px,3.08rem,62px);line-height:1.05;letter-spacing:.025em}
+#summary .repSides{font-size:1.05rem;letter-spacing:.06em;gap:.55rem}
+#summary .repSides span{display:flex;align-items:center;gap:.5rem;color:#79ece1}
+#summary .repSides i{font-style:normal;color:var(--muted)}
+#summary .repSides span:last-child{color:#ff9966}
+#summary .repSides b{font-size:2.17rem;letter-spacing:0;line-height:1;font-weight:800}
+#summary .repBody{display:grid;padding:var(--g);gap:var(--g)}
+#summary[data-ranked=yes] .repBody{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#summary .repPersonal{display:flex;flex-direction:column;gap:.87rem;min-width:0}
+#summary .repProfile .idPhoto{width:5.5rem;border:1px solid #b4d5e453;border-radius:3px}
+#summary .repName{flex:1;min-width:0}
+#summary .repName bdi,#summary .repBoard bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#summary .repName bdi{font-size:1.84rem;font-weight:800}
+#summary .repProfile small{display:block;font-size:1.03rem;color:var(--muted);letter-spacing:.06em}
+#summary .repName small{margin-top:.15rem}
+#summary .repScore{text-align:right}
+#summary .repScore b{font-size:2.75rem;color:var(--hot);line-height:1;font-weight:800}
+#summary .repMetrics{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:#294150;border:1px solid #294150}
+#summary .repMetrics div{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1923;padding:.7rem 0}
+#summary dt{font-size:1.06rem;color:var(--muted);letter-spacing:.035em}
+#summary dd{margin:.22rem 0 0;font-size:1.93rem;font-weight:800}
+#summary .repReward{font-size:1.24rem;letter-spacing:.045em;color:var(--hot)}
+#summary .repReward span:last-child{margin-left:auto}
+#summary .repRank{color:var(--cold)}
+#summary .actions{margin:0;padding:0 var(--g) var(--g)}
+#summary .actions button{height:clamp(38px,4rem,70px);font-size:1.49rem}
+#summary .repBoard{
+ --row:clamp(1.65rem,calc(6.6vh - .35rem),3.1rem);
+ overflow:auto;max-height:min(53vh,36rem);touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#506775 #0a1923;background:#0a1923;border:1px solid #294150;align-self:stretch
+}
+#summary table{width:100%;height:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:1.34rem;text-align:center}
+#summary tr{background:#0e202c}
+#summary tr:nth-child(even){background:#122734}
+#summary th,#summary td{height:var(--row);padding:0;font-weight:700;white-space:nowrap}
+#summary thead th{position:sticky;top:0;z-index:2;color:#bed2de;background:#203a4a;font-size:1.06rem;letter-spacing:.04em;height:2.5rem}
+#summary th:first-child{width:3.1rem}
+#summary th:nth-child(2){text-align:left}
+#summary tbody th{padding-right:.45rem}
+#summary tbody th div{display:flex;align-items:center;gap:.42rem;min-width:0}
+#summary thead th:nth-child(n+3){width:4.13rem}
+#summary thead th:last-child{width:5rem}
+#summary .repBoard .idPhoto{width:min(2.1rem,calc(var(--row) - .28rem));border-radius:2px}
+#summary .repBoard small{font-size:1rem;color:var(--muted);letter-spacing:.03em}
+#summary tbody td:last-child{font-weight:800;color:#fff}
+#summary tbody td:first-child{box-shadow:inset .24rem 0 var(--side,transparent);color:var(--side,#becfd9)}
+#summary .repTeal{--side:#68dfd7}
+#summary .repOrange{--side:#ff9965}
+#summary tbody tr:first-child td:first-child{color:var(--hot)}
+#summary tbody .repMe{position:sticky;top:2.5rem;bottom:0;background:#3b3426;color:#ffda90}
+#summary .repMe small,#summary .repMe td:last-child{color:var(--hot)}
+@media(orientation:landscape) and (min-width:711px){
+ #summary tr:first-child:nth-last-child(-n+4) .idPhoto,#summary tr:first-child:nth-last-child(-n+4) ~ tr .idPhoto{width:2.9rem}
+}
+@media(max-width:710px){
+ #summary .repA{display:none}
+ #summary .repBoard .idPhoto{display:none}
+ #summary .repName small{font-size:1rem;letter-spacing:.02em}
+}
+@media(orientation:portrait),(max-width:529px){
+ #summary[data-ranked=yes] .repBody{grid-template-columns:minmax(0,1fr)}
+ #summary .repBoard{--row:clamp(1.7rem,calc(11.75vh - 5.25rem),3.2rem);max-height:clamp(128px,calc(94vh - 39rem),34rem)}
+ #summary .repSides{gap:.28rem}
+ #summary .repSides b{font-size:1.85rem}
+ #summary h1{font-size:min(7.2vw,3rem)}
+ #summary .repOutcome{gap:.6rem}
+ #summary .repMeta{font-size:1rem}
+}
+@media(max-height:500px),(orientation:portrait) and (max-height:710px){
+ #summary{--g:.8rem}
+ #summary .repTop{padding:.69rem var(--g)}
+ #summary .repProfile .idPhoto{width:4rem}
+ #summary .repPersonal{gap:.55rem}
+ #summary .repMetrics div{padding:.43rem 0}
+ #summary dd{font-size:1.64rem;margin-top:.09rem}
+ #summary .repScore b{font-size:2.25rem}
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 1.95rem),2.93rem);max-height:clamp(125px,calc(94vh - 12.65rem),27rem)}
+}
+@media(orientation:portrait) and (max-height:710px){
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 4.2rem),3.15rem);max-height:clamp(105px,calc(94vh - 30.5rem),30rem)}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #summary h1{font-size:2.34rem}
+ #summary .repProfile .idPhoto{width:3.23rem}
+ #summary .repName bdi{font-size:1.55rem}
+ #summary .repMetrics div{padding:.31rem 0}
+ #summary .repReward{font-size:1.07rem}
+ #summary .repPersonal{gap:.37rem}
+ #summary .repBoard{--row:clamp(1.65rem,calc(11.75vh - 1.8rem),2.4rem);max-height:clamp(118px,calc(94vh - 11.55rem),22rem)}
+}

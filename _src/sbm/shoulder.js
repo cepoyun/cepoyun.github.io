@@ -114,7 +114,7 @@ function updateShoulder(dt,roll){
  if(ratio<.32||focus<.78)return;
  for(const b of bots){
   if(b.hp<=0||b.ally)continue;
-  const u=b.x-p.x,v=b.z-p.z,t=(u*sy-v*cy)/Math.max(.01,cp),eye=p.eye+dy*t;
+  const u=b.x-p.x,v=b.z-p.z,t=(u*sy-v*cy)/Math.max(.01,cp),eye=p.eye+dy*t-(b.y||0);
   if(t>.2&&t<focus&&Math.abs(u*cy+v*sy)<.42&&eye>=0&&eye<1.92-.44*b.crouch)focus=t
  }
  camera.position.set(p.x+x*ratio,p.eye+y*ratio,p.z+z*ratio);

@@ -113,7 +113,7 @@ const fieldDisplay=(()=>{
     if(id)label(id,x,y+.2,10*scale,pale,'center',800);
     else disk(x,y,2.4*scale,color)
   }
-  if(m.team&&flag)marker(flag,'',pulseColor());
+  if(m.team&&!m.online&&flag)marker(flag,'',pulseColor());
   if(m.ops)for(const z of zones)if(z.root.visible)marker(z,zoneNames[z.id],z.id===2?aqua:amber);
   h.save();h.translate(p.x*k,p.z*k);h.rotate(p.yaw);h.scale(scale,scale);
   path([0,-7.2,5.25,5,-.1,2.1,-5.25,5,0,-7.2],pale,ink,1.2);h.restore();h.restore();
@@ -143,13 +143,17 @@ const fieldDisplay=(()=>{
   if(m.team){
     label(t1,(l+cx-31)/2,sy+16,23,aqua,'center',800);
     label(t2,(r+cx+31)/2,sy+16,23,'#ffab7b','center',800);
-    rect(cx-36-(half-39)*clamp(t1/60),sy+31,(half-39)*clamp(t1/60),2.3,aqua);
-    rect(cx+36,sy+31,(half-39)*clamp(t2/60),2.3,amber);
+    rect(cx-36-(half-39)*clamp(t1/(m.online?roundGoal:60)),sy+31,(half-39)*clamp(t1/(m.online?roundGoal:60)),2.3,aqua);
+    rect(cx+36,sy+31,(half-39)*clamp(t2/(m.online?roundGoal:60)),2.3,amber);
+    if(m.online){
+     panel(cx-74,45,148,19,'#06141bcc',4);label((m.myTeam?'TURUNCU':'TURKUAZ')+' · HEDEF '+roundGoal,cx,54.5,12,m.myTeam?amber:aqua,'center',800)
+    }else{
     const title=points[prefs.region][m.index]||'VERİCİ',col=pulseColor(),left=Math.max(0,Math.ceil(m.rotation-m.time)),
       word=m.pointOwner===2?'ÇEKİŞMELİ':title;
     panel(cx-74,45,148,19,'#06141bcc',4);diamond(cx-61,54,4.4,col,col,1);
     label(word,cx-50,54.5,12,pale,'left',800,84);
     label(left+' sn',cx+62,54.5,12,col,'right');
+    }
   }else{
     const xL=(l+cx-31)*.5,xR=(r+cx+31)*.5;
     label(m.ops?'VERİ':'KALAN',xL,sy+7.4,9.5,muted);label(t1,xL,sy+22,17.3,aqua,'center',800);
@@ -257,7 +261,7 @@ const fieldDisplay=(()=>{
  }
  function worldMarkers(){
   lastMarkX=-100;lastMarkY=-100;
-  if(m.team&&flag)marker(flag,'',pulseColor(),dist(p,flag)<flag.r);
+  if(m.team&&!m.online&&flag)marker(flag,'',pulseColor(),dist(p,flag)<flag.r);
   if(m.ops)for(const zone of zones){
     if(zone.root.visible)marker(zone,zoneNames[zone.id],zone.id===2?aqua:amber,m.active===zone||dist(p,zone)<zone.r)
   }
@@ -267,7 +271,7 @@ const fieldDisplay=(()=>{
   }
   if(m.team)for(const b of bots){
    if(!b.ally||b.hp<=0)continue;
-   const v=projection.set(b.x,2.07-.38*(b.crouch||0),b.z).project(camera);
+   const v=projection.set(b.x,(b.y||0)+2.07-.38*(b.crouch||0),b.z).project(camera);
    if(v.z<0||v.z>=1||Math.abs(v.x)>.97||Math.abs(v.y)>.88)continue;
    const x=cx*(1+v.x),y=cy*(1-v.y);
    if(y<90||Math.abs(x-cx)<20&&Math.abs(y-cy)<28)continue;
@@ -389,9 +393,9 @@ const fieldDisplay=(()=>{
   if(!m.dead){
     worldMarkers();aimOverlay();
     footer();paceIndicator();
-    action('echo',p.cool,'YANKI','Q');action('smoke',p.fog,'SİS','G');
+    if(!m.online){action('echo',p.cool,'YANKI','Q');action('smoke',p.fog,'SİS','G')}
     if(m.time<m.noticeTill&&m.notice)banner(m.notice,cy+((m.active&&m.ops)?105:53),pale,portrait?185:242);
-    if(m.time<m.msgTill&&m.msg&&(!m.team||dist(p,flag)>flag.r))banner(m.msg,m.team?101:84,aqua,portrait?184:270);
+    if(m.time<m.msgTill&&m.msg&&(!m.team||m.online||dist(p,flag)>flag.r))banner(m.msg,m.team?101:84,aqua,portrait?184:270);
     else if(m.outside)banner('ÇEMBERİN DIŞINDASIN',83,'#ff996c',191);
   }else{
     rect(0,0,w,height,'#020a1399');panel(cx-111,cy-29,222,58,dark);

@@ -41,7 +41,7 @@ try{Object.assign(prefs,profile(key=>localStorage.getItem(key)))}catch{}
 if(!Number.isInteger(prefs.region)||!maps[prefs.region])prefs.region=2;
 if(!Number.isInteger(prefs.operator)||!personnel[prefs.operator])prefs.operator=2;
 prefs.footVolume=Number.isFinite(prefs.footVolume)?clamp(prefs.footVolume,0,100):60;
-function save(){try{localStorage.setItem('sbm_5',JSON.stringify(prefs))}catch{}}
+function save(){try{localStorage.setItem('sbm_5',JSON.stringify(typeof match!=='undefined'&&match?{...prefs,...match.prev}:prefs))}catch{}}
 const S=makeAudio();
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,state='home',panel='',editing=false;
 function unlock(){S.unlock();S.enable(prefs.sound)}
@@ -63,8 +63,9 @@ function refresh(){
  $('viewmode').title=prefs.third?'Omuz üstü • Birinci şahsa geç':'Birinci şahıs • Omuz üstüne geç';
  $('full').hidden=!document.fullscreenEnabled
 }
-function close(){if(panel==='gun'||panel==='operator')endInspection();panel='';show('drawer',false)}
+function close(){if(panel==='settings')gyroStop();if(panel==='gun'||panel==='operator')endInspection();panel='';show('drawer',false)}
 function dialog(key,title,html,back=close){
+ if(panel==='settings')gyroStop();
  panel=key;$('drawer').dataset.kind=key;$('title').textContent=title;$('content').innerHTML=html;show('drawer',true);$('drawer').firstElementChild.scrollTop=0;$('close').onclick=back
 }
 function picker(key,title,items){
@@ -74,19 +75,19 @@ function picker(key,title,items){
 function settings(back=close){
  const row=(k,title,items)=>'<div class="row"><h3>'+title+'</h3><div class="opts">'+items.map((s,i)=>'<button class="opt '+(+prefs[k]===i?'on':'')+'" data-key="'+k+'" data-val="'+i+'">'+s+'</button>').join('')+'</div></div>';
  const slider=(k,title,l,r)=>'<div class="row"><h3>'+title+' <span class="hot" id="n'+k+'">%'+prefs[k]+'</span></h3><input type="range" aria-label="'+title+'" data-k="'+k+'" min="'+l+'" max="'+r+'" step="5" value="'+prefs[k]+'"></div>';
- dialog('settings','AYARLAR','<div class="flow"><button class="pick on" id="edit">'+icon('move')+'<div><h3>DÜĞMELERİ DÜZENLE</h3><p>Taşı, boyutu ve saydamlığı değiştir.</p></div><small>AÇ</small></button>'+row('third','Kamera',['BİRİNCİ ŞAHIS','OMUZ ÜSTÜ'])+row('left','Ateş düğmesi',['SAĞ','SOL'])+slider('sensitivity','Bakış hassasiyeti',40,185)+slider('controls','Düğme boyutu',80,115)+slider('footVolume','Kendi adım sesin',0,100)+row('quality','Görüntü',['AKICI','DENGELİ','YÜKSEK'])+row('stabilize','Kamera hareketi',['NORMAL','AZALT'])+row('assist','Nişan yardımı',['KAPALI','AÇIK'])+row('auto','Hedefte otomatik ateş',['KAPALI','AÇIK'])+row('sound','Ses efektleri',['KAPALI','AÇIK'])+'</div>',back);
- $('edit').onclick=()=>editStart(()=>settings(back));
- $('content').querySelectorAll('input').forEach(r=>r.oninput=()=>{const k=r.dataset.k;prefs[k]=+r.value;$('n'+k).textContent='%'+r.value;save();layout()});
+ dialog('settings','AYARLAR','<div class="flow"><button class="pick on" id="edit">'+icon('move')+'<div><h3>DÜĞMELERİ DÜZENLE</h3><p>Taşı, boyutu ve saydamlığı değiştir.</p></div><small>AÇ</small></button>'+row('third','Kamera',['BİRİNCİ ŞAHIS','OMUZ ÜSTÜ'])+row('left','Ateş düğmesi',['SAĞ','SOL'])+slider('sensitivity','Bakış hassasiyeti',40,185)+gyroSettings()+slider('controls','Düğme boyutu',80,115)+slider('footVolume','Kendi adım sesin',0,100)+row('quality','Görüntü',['AKICI','DENGELİ','YÜKSEK'])+row('stabilize','Kamera hareketi',['NORMAL','AZALT'])+row('assist','Nişan yardımı',['KAPALI','AÇIK'])+row('auto','Hedefte otomatik ateş',['KAPALI','AÇIK'])+row('sound','Ses efektleri',['KAPALI','AÇIK'])+'</div>',back);
+ $('edit').hidden=!!match;$('edit').onclick=()=>editStart(()=>settings(back));
+ $('content').querySelectorAll('input[data-k]').forEach(r=>r.oninput=()=>{const k=r.dataset.k;prefs[k]=+r.value;$('n'+k).textContent='%'+r.value;save();layout()});
  $('content').querySelectorAll('input[data-k="footVolume"]').forEach(r=>r.onchange=()=>{
   if(prefs.sound&&prefs.footVolume){unlock();S.step(2.4)}
  });
- $('content').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+ $('content').querySelectorAll('.opt[data-key]').forEach(b=>b.onclick=()=>{
  let k=b.dataset.key;prefs[k]=k==='quality'?+b.dataset.val:!!+b.dataset.val;
  for(let x of b.parentNode.children)x.classList.toggle('on',x===b);save();unlock();refresh();layout();if(k==='quality')resize(true)
- })
+ });attachGyroSettings()
 }
 function guide(back=close){
- let g=types[prefs.game];dialog('guide','SAHA KILAVUZU','<div class="flow"><h3 class="hot">'+g.name+'</h3><p>'+g.tip+'</p><h3>Yürüyüş ve depar</h3><p>Çubuğu hafifçe iterek yürü. Tam ileri iterek koş, üst sınırını geçerek depar at. Koşucu düğmesi otomatik deparı açar. Durdurmak için tekrar dokun veya çubuğu geri çek. Nişan ve ateş de deparı durdurur.</p><p>Ayarlar menüsünde kendi adım sesini ayrı kısabilirsin.</p><h3>Yankı · Q</h3><p>Kopyan son dört saniyedeki hareketlerini tekrarlar. Yakındaki rakipler ona yönelir. Tarama, rakipleri sis ve duvarların ardından gösterir.</p><h3>Sis · G</h3><p>Baktığın yöne sis bombası gönder. Bulut altı saniye boyunca görüşü keser. Yankı ile birlikte kullan.</p><h3>Siper aşma</h3><p>Alçak bir sipere doğru ilerlerken zıpla. Uygun bir geçiş varsa karakter siperin üstünden atlar.</p><h3>Kamera · V</h3><p>TPS ile operatörünü omuz üstünden gör. Nişan alınca görüntü silahın hizasına geçer. FPS ile daima birinci şahısta oyna. Kamerayı menüden veya maç sırasında Ayarlar’dan değiştirebilirsin.</p><h3>Kontroller</h3><p>'+(touch?'Boş alanda sürükleyerek bak. Mermi simgesini basılı tutarak ateş et, sürükleyerek nişan al. Haritayı büyütmek için ona dokun. Ayarlar menüsünde düğmeleri taşıyabilirsin.':'WASD ile hareket et. X tuşunu basılı tutarak yavaş yürü, Shift ile koş. W tuşuna iki kez basarak otomatik deparı aç, S ile dur. C ile kay, boşluk ile zıpla. Sol tık ateş, sağ tık nişan, R şarjör, F veya 1–4 silah, M harita, P duraklatma.')+'</p>'+(location.protocol.startsWith('http')?'<a class="glass btn cold" href="Strikebound.zip" download="Strikebound.zip">ÇEVRİMDIŞI KOPYAYI İNDİR</a><p>ZIP dosyasını çıkar ve içindeki Strikebound.html dosyasını tarayıcıyla aç. Kariyerini taşımak için seviye simgesinden yedek kodu al.</p>':'')+'<p class="build">STRIKEBOUND MOBILE · 0.8.0 &nbsp; / &nbsp; BOTLARLA TEK OYUNCULU</p></div>',back)
+ let g=match?{name:'ÇEVRİM İÇİ',tip:'Takımınla 15 elemeye ulaş veya üç dakika sonunda önde ol.'}:types[prefs.game];dialog('guide','SAHA KILAVUZU','<div class="flow"><h3 class="hot">'+g.name+'</h3><p>'+g.tip+'</p><h3>Özel oda</h3><p>Çevrim İçi menüsünden oda kur. Kodu arkadaşlarınla paylaş. 2–8 oyuncuyla takım maçı yapabilirsiniz. Kurucunun seçtiği haritada ilk 15 elemeye ulaşan veya üç dakika sonunda önde olan takım kazanır. Kurucu ayrılırsa oda kapanır. Yankı ve sis tek oyunculu modlarda kullanılabilir.</p><h3>Maç skoru</h3><p>Her eleme 100 puan, asist 50 puan, kafadan eleme ek 25 puan kazandırır. Verdiğin her 10 hasar için 1, her kontrol saniyesi için 2, her veri için 150 puan alırsın. Eşitlikte sırasıyla eleme, hasar, az ölüm ve odaya katılma sırası belirleyicidir.</p><h3>Jiroskop</h3><p>Ayarlar’da Nişanda veya Sürekli modunu seçip istenirse hareket izni ver. Kamerada kayma varsa telefonu sabit tutarak kalibre et. Parmakla bakış açık kalır.</p><h3>Yürüyüş ve depar</h3><p>Çubuğu hafifçe iterek yürü. Tam ileri iterek koş, üst sınırını geçerek depar at. Koşucu düğmesi otomatik deparı açar. Durdurmak için tekrar dokun veya çubuğu geri çek. Nişan ve ateş de deparı durdurur.</p><p>Ayarlar menüsünde kendi adım sesini ayrı kısabilirsin.</p><h3>Yankı · Q</h3><p>Kopyan son dört saniyedeki hareketlerini tekrarlar. Yakındaki rakipler ona yönelir. Tarama, rakipleri sis ve duvarların ardından gösterir.</p><h3>Sis · G</h3><p>Baktığın yöne sis bombası gönder. Bulut altı saniye boyunca görüşü keser. Yankı ile birlikte kullan.</p><h3>Siper aşma</h3><p>Alçak bir sipere doğru ilerlerken zıpla. Uygun bir geçiş varsa karakter siperin üstünden atlar.</p><h3>Kamera · V</h3><p>TPS ile operatörünü omuz üstünden gör. Nişan alınca görüntü silahın hizasına geçer. FPS ile daima birinci şahısta oyna. Kamerayı menüden veya maç sırasında Ayarlar’dan değiştirebilirsin.</p><h3>Kontroller</h3><p>'+(touch?'Boş alanda sürükleyerek bak. Mermi simgesini basılı tutarak ateş et, sürükleyerek nişan al. Haritayı büyütmek için ona dokun. Ayarlar menüsünde düğmeleri taşıyabilirsin.':'WASD ile hareket et. X tuşunu basılı tutarak yavaş yürü, Shift ile koş. W tuşuna iki kez basarak otomatik deparı aç, S ile dur. C ile kay, boşluk ile zıpla. Sol tık ateş, sağ tık nişan, R şarjör, F veya 1–4 silah, M harita, P duraklatma.')+'</p>'+(location.protocol.startsWith('http')?'<a class="glass btn cold" href="Strikebound.zip" download="Strikebound.zip">ÇEVRİMDIŞI KOPYAYI İNDİR</a><p>ZIP dosyasını çıkar ve içindeki Strikebound.html dosyasını tarayıcıyla aç. Kariyerini taşımak için seviye simgesinden yedek kodu al.</p>':'')+'<p class="build">STRIKEBOUND MOBILE · 0.9.0 &nbsp; / &nbsp; TEK OYUNCU + ÖZEL ODA</p></div>',back)
 }
 const stat=(t,v)=>'<div><b>'+v+'</b>'+t+'</div>';
 function career(){
@@ -117,16 +118,33 @@ function transfer(out){
  }
 }
 function pauseMenu(){
- dialog('pause','DURAKLATILDI','<p>'+maps[prefs.region]+'  /  '+types[prefs.game].name+'  /  '+clock(m.left)+'</p><div class="actions"><button class="main" id="resume">DEVAM ET</button><button class="btn glass" id="guide">KILAVUZ</button></div><div class="actions"><button class="btn glass" id="cfg">AYARLAR</button><button class="btn glass" id="quit">GÖREVDEN ÇIK</button></div>',resume);
+ dialog('pause',m.online?'MAÇ DEVAM EDİYOR':'DURAKLATILDI','<p>'+maps[prefs.region]+'  /  '+(m.online?'ÇEVRİM İÇİ':types[prefs.game].name)+'  /  '+clock(m.left)+'</p><div class="actions"><button class="main" id="resume">DEVAM ET</button><button class="btn glass" id="guide">KILAVUZ</button></div><div class="actions"><button class="btn glass" id="cfg">AYARLAR</button><button class="btn glass" id="quit">GÖREVDEN ÇIK</button></div>',resume);
  $('resume').onclick=resume;$('guide').onclick=()=>guide(pauseMenu);$('cfg').onclick=()=>settings(pauseMenu);$('quit').onclick=()=>{
- dialog('quit','GÖREVDEN ÇIKILSIN MI?','<p>Bu eldeki ilerlemen kaybolacak.</p><div class="actions"><button class="glass btn" id="no">VAZGEÇ</button><button class="main" id="yes">ÇIK</button></div>',pauseMenu);
+ dialog('quit','GÖREVDEN ÇIKILSIN MI?','<p>'+(match&&net.host?'Oda kapanacak ve maç herkes için sona erecek.':'Bu eldeki ilerlemen kaybolacak.')+'</p><div class="actions"><button class="glass btn" id="no">VAZGEÇ</button><button class="main" id="yes">ÇIK</button></div>',pauseMenu);
  $('yes').onclick=home;$('no').onclick=pauseMenu}
 }
-function results(win,reason){
- const xp=Math.round((m.kills*40+m.assists*20+m.count*120+m.heads*10+(win?330:0)+Math.floor(m.held)*6)*(1+.2*prefs.diff));
- prefs.rounds++;prefs.xp+=xp;prefs.frags+=m.kills;if(win){prefs.wins++;if(m.ops&&(!prefs.best||m.time<prefs.best))prefs.best=m.time}
- save();refresh();
- const details=m.team?stat('KONTROL',Math.floor(m.held)+' sn'):m.ops?stat('VERİ',m.count+'/2'):stat('SIRALAMA','#'+(win?1:1+bots.filter(b=>b.hp>0).length));
- $('summary').innerHTML='<h3 class="'+(win?'cold':'hot')+'">'+types[prefs.game].name+'  /  '+maps[prefs.region]+'</h3><h1>'+reason+'</h1><p>'+(m.team?'TURKUAZ  '+Math.floor(m.blue)+'  —  '+Math.floor(m.red)+'  TURUNCU':win?'Başarı süresi  '+clock(m.time):'Siper alıp beş saniye hasar görmeden beklersen iyileşmeye başlarsın.')+'</p><div class="stats">'+stat('ELEME',m.kills)+details+stat('İSABET','%'+Math.round(100*m.hits/Math.max(1,m.shots)))+stat('KAZANÇ','+'+xp+' TP')+'</div><div class="actions"><button id="goHome" class="glass btn">ANA MENÜ</button><button class="main" id="retry">TEKRAR OYNA</button></div>';
- show('result',true);$('goHome').onclick=home;$('retry').onclick=begin
+function personalScore(r){
+ return 100*r.kills+50*r.assists+25*r.heads+Math.floor(r.damage/10)+2*Math.floor(r.held)+150*r.count
+}
+function results(win,reason,final=null){
+ const rows=final?.rows||[],online=!!final;
+ const me=online?rows.find(r=>r.id===final.id):{
+  id:0,operator:prefs.operator,name:personnel[prefs.operator][0],team:0,
+  kills:m.kills,assists:m.assists,deaths:m.deathCount+Number(!m.team&&p.hp<=0),
+  damage:m.dealt,shots:m.shots,hits:m.hits,heads:m.heads,held:m.held,count:m.count
+ };
+ me.score=personalScore(me);
+ const xp=final?.aborted?0:Math.round((me.kills*40+me.assists*20+me.count*120+me.heads*10+(win?330:0)+Math.floor(me.held)*6)*(online?1:1+.2*prefs.diff));
+ if(!final?.aborted){
+  prefs.rounds++;prefs.xp+=xp;prefs.frags+=me.kills;
+  if(win){prefs.wins++;if(m.ops&&(!prefs.best||m.time<prefs.best))prefs.best=m.time}
+  save()
+ }
+ refresh();
+ const placement=online?1+rows.indexOf(me):m.solo?(win?1:1+bots.filter(b=>b.hp>0).length):0;
+ renderReport({win,reason,online,xp,me,rows,placement,team:m.team,ops:m.ops,solo:m.solo,
+  time:final?.duration??m.time,blue:m.blue,red:m.red,map:maps[final?.region??prefs.region],
+  mode:online?'ÇEVRİM İÇİ · TAKIM MAÇI':types[prefs.game].name,
+  onHome:home,retryLabel:online?'YENİ ODA':undefined,onRetry:online?()=>{home();openRoom()}:()=>begin()});
+ show('result',true)
 }

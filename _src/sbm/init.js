@@ -33,6 +33,6 @@ $('viewmode').onclick=toggleView;
 $('region').onclick=chooseRegion;
 $('choose').onclick=()=>picker('game','MOD SEÇ',types.map(g=>[icon(g.ic),g.name,g.sub]));
 $('diff').onclick=()=>picker('diff','ZORLUK SEÇ',diffs.map((name,i)=>['',name,['Daha yavaş tepki, daha düşük hasar.','Dengeli hasar ve tepki süresi.','Hızlı tepki veren, isabetli rakipler.'][i]]));
-$('rank').onclick=career;$('start').onclick=begin;
+$('rank').onclick=career;$('start').onclick=begin;$('joinRoom').onclick=openRoom;
 function backAction(){if(editing){endEdit(false);return true}if(panel){$('close').click();return true}if(state==='play'){if(m.largeMap)m.largeMap=false;else pause();return true}if(state==='result'){home();return true}return state==='load'}
 window.backAction=backAction;window.gamePause=pause;refresh();

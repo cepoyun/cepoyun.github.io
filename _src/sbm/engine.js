@@ -56,33 +56,35 @@ function playerAt(pt){
 }
 function newGame(){
  m={team:prefs.game===0,ops:prefs.game===1,solo:prefs.game===2,time:0,left:[180,[360,300,240][prefs.diff],150][prefs.game],
- kills:0,shots:0,hits:0,heads:0,count:0,active:null,msg:'',msgTill:0,notice:'',noticeTill:0,trace:[],traceAt:0,damage:[],qualityAt:0,frames:0,avg:17,spawnQueue:[],
+ dealt:0,kills:0,shots:0,hits:0,heads:0,count:0,active:null,msg:'',msgTill:0,notice:'',noticeTill:0,trace:[],traceAt:0,damage:[],qualityAt:0,frames:0,avg:17,spawnQueue:[],
  red:0,blue:0,held:0,index:0,rotation:35,dead:0,pointOwner:0,largeMap:false,deathCount:0,assists:0,duels:0};
+ if(match)Object.assign(m,{team:true,ops:false,solo:false,online:true,left:roundLength});
  loadRegion();p=playerAt(map.start);p.shield=4;arms.setWeapon(p.gun);
  echo=null;smoke=null;ghost.root.visible=false;bots=[];for(let a of [...actors,...friends])a.root.visible=false;
- resetModes();evac.update(0,false);fx.reset();resetInput();show('play',true);lastFrame=0;
+ if(m.online)onlineSetup();else resetModes();
+ evac.update(0,false);fx.reset();resetInput();show('play',true);lastFrame=0;
  updateCamera(0);draw()
 }
 function begin(){
  if(state==='load'||state==='play')return;
- unlock();close();state='load';show('loading',true);show('result',false);$('loadtext').textContent=maps[prefs.region]+'   /   '+types[prefs.game].name;
+ unlock();close();state='load';show('loading',true);show('result',false);$('loadtext').textContent=maps[prefs.region]+'   /   '+(match?'ÇEVRİM İÇİ':types[prefs.game].name);
  if(touch&&!document.fullscreenElement&&document.fullscreenEnabled)full();
  if(!touch){show('play',true);lockPointer()}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
  try{
- if(!ready)init();resize(true);newGame();show('home',false);show('loading',false);state='play';S.ambient(true);frameId=requestAnimationFrame(frame)
+ if(!ready)init();resize(true);newGame();show('home',false);show('loading',false);state='play';gyroStart();if(m.online)onlineReady();if(state!=="play")return;S.ambient(true);frameId=requestAnimationFrame(frame)
  }catch(e){
- console.error(e.stack||e);state='home';show('loading',false);show('play',false);show('home',true);document.exitPointerLock?.();
+ console.error(e.stack||e);gyroStop();onlineLeave();state='home';show('loading',false);show('play',false);show('home',true);document.exitPointerLock?.();
  dialog('error','3B SAHNE AÇILAMADI','<p>Bu sayfayı WebGL destekli güncel bir tarayıcıda aç. Telefonunda uygulama içi görünüm kullanıyorsan bağlantıyı Chrome ile açmayı dene.</p>')
  }
  }))
 }
-function pause(){if(state!=='play')return;state='pause';cancelAnimationFrame(frameId);resetInput();S.ambient(false);document.exitPointerLock?.();pauseMenu()}
-function resume(){if(state!=='pause')return;close();resetInput();state='play';lastFrame=0;unlock();S.ambient(true);if(!touch)lockPointer();frameId=requestAnimationFrame(frame)}
-function home(){state='home';cancelAnimationFrame(frameId);S.ambient(false);resetInput();close();document.exitPointerLock?.();show('play',false);show('home',true);show('result',false);refresh()}
+function pause(){if(state!=='play')return;state='pause';gyroStop();cancelAnimationFrame(frameId);resetInput();S.ambient(false);document.exitPointerLock?.();pauseMenu()}
+function resume(){if(state!=='pause')return;close();resetInput();state='play';gyroStart();lastFrame=0;unlock();S.ambient(true);if(!touch)lockPointer();frameId=requestAnimationFrame(frame)}
+function home(){state='home';gyroStop();onlineLeave();cancelAnimationFrame(frameId);S.ambient(false);resetInput();close();document.exitPointerLock?.();show('play',false);show('home',true);show('result',false);refresh()}
 function finish(win,reason){
  if(state!=='play')return;
- state='result';resetInput();document.exitPointerLock?.();S.ambient(false);S.cue(win?'win':'lose');show('play',false);results(win,reason)
+ state='result';gyroStop();resetInput();document.exitPointerLock?.();S.ambient(false);S.cue(win?'win':'lose');show('play',false);results(win,reason)
 }
 function message(s,duration=2){m.msg=s;m.msgTill=m.time+duration}
 function notice(s,duration=1.2){m.notice=s;m.noticeTill=m.time+duration}
@@ -153,12 +155,13 @@ function movement(dt){
  p.air=smooth(p.air,0,14,dt);
  const bob=p.weight*(.010+.004*p.run+.002*p.sprint)*(.84*Math.sin(p.bob*2-.86)+.16*Math.sin(p.bob*4+.25));
  p.eye=p.y+1.62-.67*p.duck+(prefs.stabilize?.18:1)*(p.air+bob*(1-.91*p.aim)+.0031*Math.sin(m.time*2.9)*(1-p.aim));
- if(m.time-p.lastHurt>5)p.hp=Math.min(100,p.hp+dt*11.5);
+ if(!m.online&&m.time-p.lastHurt>5)p.hp=Math.min(100,p.hp+dt*11.5);
  p.sx*=Math.exp(-dt*12);p.sy*=Math.exp(-dt*12);
- if(m.time>=m.traceAt){m.trace.push({t:m.time,x:p.x,z:p.z,y:p.y,yaw:p.yaw,v:advance,strafe:lateral,gait:p.gait,sprint:p.sprint,air:!p.ground,duck:p.duck,pitch:p.pitch,fire:m.time-p.lastShot<.08});
+ if(!m.online&&m.time>=m.traceAt){m.trace.push({t:m.time,x:p.x,z:p.z,y:p.y,yaw:p.yaw,v:advance,strafe:lateral,gait:p.gait,sprint:p.sprint,air:!p.ground,duck:p.duck,pitch:p.pitch,fire:m.time-p.lastShot<.08});
  if(m.trace.length>84)m.trace.shift();m.traceAt=m.time+.05}
 }
 function useEcho(){
+ if(m.online)return;
  if(p.hp<=0||p.cool>0||!m.trace.length)return;
  p.cool=16;echo={time:0,path:m.trace.slice(),x:p.x,z:p.z,y:p.y,yaw:p.yaw};
  S.cue('echo');message('YANKI AKTİF  •  4 SN',1.4);fx.scan(new V(p.x,p.y+.3,p.z))
@@ -177,6 +180,7 @@ function updateEcho(dt){
   gait:(a.gait+stride*f+1)%1,sprint:mix(a.sprint,b.sprint,f),airborne:a.air,pitch:a.pitch,slide:a.duck,fire:a.fire?1:0})
 }
 function useSmoke(){
+ if(m.online)return;
  if(p.hp<=0||p.fog>0||smoke)return;
  p.fog=20;const yaw=p.yaw,angle=clamp(p.pitch+.34,-.36,.87);
  smoke={x:p.x,y:p.eye-.1,z:p.z,vx:Math.sin(yaw)*Math.cos(angle)*12,vy:Math.sin(angle)*12,vz:-Math.cos(yaw)*Math.cos(angle)*12,t:0,start:0,r:0};S.cue('swap')
@@ -228,10 +232,12 @@ function updateCamera(dt){
 }
 function tick(dt){
  if(state!=='play'||dt<=0)return;
- m.time+=dt;m.left-=dt;
+ m.time+=dt;
+ if(m.online)return onlineTick(dt);
+ m.left-=dt;
  if(m.left<=0){if(m.team)return teamEnd();return finish(false,'SÜRE DOLDU')}
  if(m.dead&&m.time>=m.dead)respawnPlayer();
- if(!m.dead){movement(dt);weaponTick(dt)}
+ if(!m.dead){gyroTick(dt);movement(dt);weaponTick(dt)}
  updateEcho(dt);updateSmoke(dt);botTick(dt);
  if(p.hp<=0&&!m.dead){
  if(!m.team)return finish(false,'GÖREV BAŞARISIZ');

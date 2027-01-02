@@ -26,7 +26,7 @@ function layout(){
   if(k!=='pause'&&prefs.left)x=W-x;
   x=clamp(x,sx+r+3,W-sx-r-3);y=clamp(y,top+r+3,H-bottom-r-3);
   pos[k]={x,y,r};
-  const el=btn[k];el.hidden=!editing&&!touch&&k!=='pause';el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=q.opacity||1;el.style.setProperty('--size',r*2+'px');
+  const el=btn[k];el.hidden=!editing&&(!touch&&k!=='pause'||typeof net!=='undefined'&&!!net&&(k==='echo'||k==='smoke'));el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=q.opacity||1;el.style.setProperty('--size',r*2+'px');
   el.classList.toggle('mark',editing&&selected===k)
  }
  function l(k,x,y,r){button(k,edge+x*U,floor-y*U,r)}

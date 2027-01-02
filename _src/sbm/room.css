@@ -1,0 +1,52 @@
+#drawer[data-kind="room"] .panel{width:min(55rem,92vw);padding:1.1rem 1.5rem 1.4rem}
+#drawer[data-kind="room"] #content{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+#drawer[data-kind="room"] input{display:block;width:100%;height:3.6rem;padding:0 .9rem;font:600 max(16px,1.3rem) Barlow,Arial,sans-serif;letter-spacing:.02em;background:#06131dc9;color:white;border:1px solid var(--line);border-radius:3px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#drawer[data-kind="room"] input:focus{outline:1px solid var(--cold)}
+#drawer[data-kind="room"] input::placeholder{color:#acbbca}
+#drawer[data-kind="room"] button:disabled{opacity:.48;cursor:default}
+#drawer[data-kind="room"] #content button{height:max(40px,3.9rem);padding:0 .8rem;font:800 1.4rem BC}
+#drawer[data-kind="room"] .actions{margin:0}
+#drawer[data-kind="room"] label{display:grid;gap:.35rem;min-width:0}
+#drawer[data-kind="room"] span:not(.idPhoto){font:700 1.08rem BC;letter-spacing:.1em;color:var(--cold)}
+.roomIdentity,.roomStrip,.roomPlayer{display:flex;align-items:center;gap:1rem}
+.roomIdentity label,.roomStrip .roomMap{flex:1;min-width:0}
+.roomIdentity .idPhoto{width:5.1rem;border:1px solid var(--line)}
+.roomIdentity strong{display:block;font:800 1.8rem BC;margin-top:.25rem}
+.roomModes,.roomTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.roomModes>div{display:grid;gap:.6rem}
+.roomModes label{align-content:center}
+.roomMap.location{display:flex;padding:.75rem 1rem;height:auto;min-height:6rem;border:0}
+.roomMap.location:after{background:linear-gradient(85deg,#04121bef,#06182b87)}
+.roomMap.location:before{inset:-50% 0}
+.roomNote{color:#acc2cf;font-size:max(12px,1.05rem);line-height:1.4}
+#roomStatus{color:var(--hot);line-height:1.3}
+#roomStatus:empty{display:none}
+#drawer[data-kind="room"] #roomInvite{width:7.2em;border:0;background:none;padding:0;height:auto;font:800 1.9rem BC;letter-spacing:.15em}
+#drawer[data-kind="room"] #roomCopy{min-width:8.5rem;color:var(--cold);font-size:1.13rem}
+.roomTeams>div{border-top:2px solid var(--cold);padding-top:.4rem}
+.roomTeams>div+div{border-color:var(--hot)}
+#drawer[data-kind="room"] .roomTeams>div+div>span{color:var(--hot)}
+.roomPlayer,.roomEmpty{background:#a9deff0d;margin-top:.35rem;gap:.75rem}
+.roomPlayer>div{min-width:0}
+.roomPlayer .idPhoto{width:3.6rem}
+.roomPlayer b,.roomPlayer small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.3rem}
+.roomPlayer b{font:600 1.22rem Barlow;unicode-bidi:plaintext}
+.roomPlayer small,.roomEmpty{font:700 1rem BC;letter-spacing:.045em;color:#b1c7d2}
+.roomEmpty{padding:1.2rem .65rem}
+@media(max-width:495px){
+ #drawer[data-kind="room"] .panel{padding:1rem}
+ .roomModes{grid-template-columns:auto;gap:1.55rem}
+ .roomStrip{flex-wrap:wrap}
+ .roomStrip .roomMap{flex-basis:100%}
+ .roomStrip label{flex:1}
+ .roomPlayer{gap:.4rem}
+ .roomPlayer .idPhoto{width:2.85rem}
+ .roomPlayer small{letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:405px){
+ #drawer[data-kind="room"] .panel{padding:.6rem 1rem .9rem}
+ #drawer[data-kind="room"] #heading{margin-bottom:.5rem}
+ #drawer[data-kind="room"] #content{gap:.58rem}
+ .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
+ .roomPlayer .idPhoto{width:3.05rem}
+}

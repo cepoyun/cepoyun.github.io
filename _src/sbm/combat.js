@@ -80,8 +80,8 @@ function assist(dt){
  if((!prefs.assist&&!prefs.auto)||m.largeMap)return false;
  for(let b of bots){
  if(b.ally||b.hp<=0||b.shield>m.time)continue;
- const d=dist(p,b),a=wrap(bearing(p,b)-p.yaw),q=Math.atan2(1.31-b.crouch*.42-p.eye,d)-p.pitch;
- if(Math.abs(a)>.108+.26/d||Math.abs(q)>.135+.5/d||!sight(p,p.eye,b,1.31-b.crouch*.42))continue;
+ const d=dist(p,b),a=wrap(bearing(p,b)-p.yaw),q=Math.atan2((b.y||0)+1.31-b.crouch*.42-p.eye,d)-p.pitch;
+ if(Math.abs(a)>.108+.26/d||Math.abs(q)>.135+.5/d||!sight(p,p.eye,b,(b.y||0)+1.31-b.crouch*.42))continue;
  const s=Math.hypot(a,q*.72);if(s<score){b0={a,q,d};score=s}
  if(Math.abs(a-p.recoilSide)*d<.245&&Math.abs(q-p.lift)*d<.38&&d<([48,32,68,14][p.gun]))auto=true
  }
@@ -102,7 +102,8 @@ function shoot(){
  }
  const count=pump?9:1,spread=g.spread*(pump?mix(1,.73,p.aim):mix(1,.095,p.aim)*(1+p.speed*.09+p.kick*.8));
  let scored=false;
- for(let i=0;i<count;i++){
+ if(m.online)onlineShoot(spread);
+ else for(let i=0;i<count;i++){
  const d=spread*Math.sqrt(Math.random()),a=rand(0,tau),yaw=p.yaw+p.recoilSide+d*Math.sin(a),pitch=p.pitch+p.lift+d*Math.cos(a);
  const dx=Math.sin(yaw)*Math.cos(pitch),dy=Math.sin(pitch),dz=-Math.cos(yaw)*Math.cos(pitch);
  let distance=wall(p.x,p.eye,p.z,dx,dy,dz,105),target=null,head=false;
@@ -120,7 +121,9 @@ function shoot(){
   continue
  }
  const b=target;b.hit=1;b.hitSide=Math.sin(yaw-b.yaw);b.hitByPlayer=m.time;b.alert=true;b.search={x:p.x,z:p.z};b.alertTill=m.time+4;
+ const before=b.hp;
  b.hp-=g.damage*(head?1.82:1)*clamp(1-Math.max(0,distance-g.fall)*(pump?.052:.011),pump?.21:.62,1);
+ m.dealt+=before-Math.max(0,b.hp);
  if(!scored){m.hits++;scored=true;p.hit=1;S.cue(head?'head':'hit')}
  if(head)p.head=1;
  if(b.hp<=0){

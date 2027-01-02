@@ -1,6 +1,26 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.8.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.0
+
+## Çevrim içi takım maçı
+
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+
+- İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
+- Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
+- Özel odalar PeerJS üzerinden eşleşir. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
+
+## Maç raporu
+
+Kişisel skor, kariyer TP’sinden ve takım skorundan ayrıdır. Her eleme 100, asist 50, kafadan eleme ek 25, verdiğin her 10 hasar 1, kontrol ettiğin her tam saniye 2, her veri 150 puan kazandırır. Hasar rakibin kalan canıyla sınırlıdır. Bir pompalı atışı birden fazla saçma isabet etse de tek isabet sayılır. Çevrim içi maçta elemeden önceki son beş saniye içinde aynı rakibe hasar veren takım arkadaşları asist alır.
+
+Odadaki tüm oyuncular skora göre sıralanır. Eşitlikte sırasıyla çok eleme, çok hasar, az ölüm ve katılım sırası kullanılır. Kendi satırın **SEN** etiketiyle gösterilir. Ayrılanların maç içindeki skorları tabloda kalır.
+
+## Jiroskop
+
+**Ayarlar → Jiroskop** varsayılan olarak kapalıdır. **Nişanda** yalnızca nişan alırken, **Sürekli** normal bakışta da çalışır. Destekleyen telefonlarda HTTPS bağlantısını aç ve istenirse hareket izni ver. Hassasiyeti ayarlayabilir, kayma olursa kalibrasyon sırasında telefonu bir saniye sabit tutabilirsin. Mod ve hassasiyet tarayıcıda saklanır. Kalibrasyon oturuma özeldir. Sensör bulunmadığında dokunmatik bakış kullanılabilir.
+
+## Tek oyuncu
 
 Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
@@ -27,7 +47,7 @@ Dokunmatik çubuğu hafifçe iterek yürü. Tam ileri iterek koş, üst sınır�
 
 Ayarlar → Kendi adım sesin ile yürüyüş, koşu, iniş ve kayma sesini değiştirebilirsin. Başlangıç değeri %60. Sıfırda kendi hareket seslerin kapanır. Seçim aynı tarayıcıya kaydedilir.
 
-Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
+Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Tek oyunculu modlarda Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
 
 Sekiz haritanın her birinde duvar yüzlerinin yarısında küçük OA işaretleri var. Bazı tabelaların sağ kenarında ve ahşap kasalarda da aynı işaret yer alıyor. Konumları maçtan maça değişmiyor.
 
@@ -45,6 +65,7 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 
 - arena.js sekiz ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
 - footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
+- room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
 - soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
 - ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.
@@ -52,4 +73,4 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 
 İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
 
-test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, yön değiştirirken ayakların yere basmasını, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 24 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.
+test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, yön değiştirirken ayakların yere basmasını, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 24 maç simülasyonunu, çevrim içi puanlamayı ve yapay sensör verisi ile jiroskop davranışını sınar. Gerçek cihaz performansını ölçmez.
