@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 5.0 • Cep Oyun</title>
+<title>Son Çember 5.0.1 • Cep Oyun</title>
 <meta name="description" content="Son Çember 5.0 • Altı haritada tek kişi hayatta kal veya 4’e 4 takım ölüm maçına katıl. Online rakiplerle ya da çevrimdışı botlarla oyna.">
 <style>
 /* Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
@@ -381,7 +381,7 @@ em{font-style:normal;color:var(--gold)}
 </section>
 <section id="cover">
 <div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ DÜZENİ</button><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　5.0</div></div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　5.0.1</div></div>
 <div id="dock">
 <div id="stats" role="group" aria-label="Oyun modu"><button id="circleMode" aria-pressed="true">TEKLİ <b>16</b></button><button id="teamMode" aria-pressed="false">TAKIM ÖLÜM MAÇI <b>4v4</b></button></div>
 <div id="mission"></div>
@@ -3978,9 +3978,22 @@ function urgent(){
  const o=net
  if(!o||o.local||state!=='play')return
  o.priority=true
- if(o.busy>=2)return
+ scheduleTick(o)
+}
+// A slow round trip must not stall new input. Bound the number of in-flight
+// requests, keep a spare slot for direct interactions, and back off on errors.
+function sendLimit(o){
+ const active=state==='play'&&!o.retry&&o.ping>130&&o.ping<950
+ return (active?2:1)+(o.priority?1:0)
+}
+function scheduleTick(o){
+ if(o!==net||o.local||!['play','pause'].includes(state))return
  clearTimeout(o.timer)
- o.timer=setTimeout(pump,max(0,30-(performance.now()-(o.sent??-100))),o)
+ if(o.busy>=sendLimit(o))return
+ const gap=state==='pause'?500:o.priority?30:fireDown||keys.has('Space')||o.acts.length?62:p.speed>.15?85:125
+ const rate=gap===30?gap:max(gap,min(475,o.ping*.49))
+ const delay=o.retry?min(1450,210*o.retry):max(2,rate-performance.now()+(o.sent??-500))
+ o.timer=setTimeout(pump,delay,o)
 }
 function netFire(){
  if(p.cd>0||reload>0||med>0||swapLeft||p.dead||!p.ammo)return
@@ -4008,11 +4021,12 @@ function makeInput(o){
  o.history.set(seq,item);if(o.history.size>24)o.history.delete(o.history.keys().next().value)
  return item
 }
-// Keep normal polling serial. One extra priority packet is allowed while a request is in flight.
+// Sequence and revision guards handle responses arriving out of order.
 async function pump(o){
- if(o!==net||o.local||o.busy>=2||o.busy&&!o.priority||!['play','pause'].includes(state))return
+ if(o!==net||o.local||o.busy>=sendLimit(o)||!['play','pause'].includes(state))return
  o.busy++;o.priority=false
  const started=o.sent=performance.now()
+ scheduleTick(o)
  try{
   let update=await api('tick',{...sessionData(o),compact:true,input:makeInput(o)})
   if(o!==net||!['play','pause'].includes(state))return
@@ -4022,17 +4036,10 @@ async function pump(o){
  }catch(e){
   if(o!==net||started<o.last||state==='finish')return
   if(e.status===410||e.status===403||performance.now()-o.last>10500)return lostOnline(o)
-  o.retry++;display('onlineStatus','YENİDEN BAĞLANIYOR…')
+  o.retry++;o.priority=false;display('onlineStatus','YENİDEN BAĞLANIYOR…')
  }finally{
   o.busy--
-  if(o===net&&['play','pause'].includes(state)){
-   if(o.priority)urgent()
-   else if(!o.busy){
-    const rate=state==='pause'?500:fireDown||keys.has('Space')||o.acts.length?62:p.speed>.15?85:125
-    const delay=o.retry?min(1450,210*o.retry):max(5,rate-performance.now()+o.sent)
-    clearTimeout(o.timer);o.timer=setTimeout(pump,delay,o)
-   }
-  }
+  scheduleTick(o)
  }
 }
 function startLocalTeam(){
