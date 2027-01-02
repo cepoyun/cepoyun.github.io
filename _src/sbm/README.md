@@ -1,10 +1,20 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.12.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.13.0
+
+## Battle Royale · Veyra
+
+Ana menüde **BATTLE ROYALE** düğmesine bas. Harita çiziminde altı iniş noktasından birini seçip **İNİŞ YAP** ile başla. İnişi dokunarak veya boşluk tuşuyla hızlandırabilirsin. Veyra 250 × 250 metre sınırları olan ayrı bir sahadır. Tek canla 23 bota karşı oynarsın. Bu sürümde Royale tek oyunculudur. Arkadaş odaları aşağıdaki takım maçına aittir.
+
+- Ana menüde seçtiğin silahla başlarsın. Sarı sandık yeni silah açar, tüm silahlar açılınca cephane verir. Mavi zırh, yeşil can, turuncu cephanedir. Yaklaşınca ihtiyaç duyulan malzeme otomatik alınır. Silah değiştirme düğmesi veya F ile buldukların arasında geçiş yap.
+- Zırh mermi hasarının %55’ini kapasitesi bitene kadar karşılar. Güvenli bölgede dokuz saniye hasar almazsan canın yavaşça 60’a kadar yenilenir. Çember hasarı zırhı aşar.
+- Küçük haritaya dokunarak veya M tuşuyla taktik haritayı aç. Dokunmatik cihazlarda büyük haritada bir noktaya dokunarak işaret koy. Kesik beyaz çizgi bir sonraki çemberi, turkuaz çizgi şu anki güvenli alanı gösterir. Alan yedi aşamada daralır.
+- Radar binasının önündeki vericinin yanında iki saniye kalarak sekiz saniyelik taramayı başlat. Tüm rakiplerin konumunu görebilirsin. Yakınlardaki rakipler de sinyale yönelebilir. Bir maçta bir kez kullanılabilir.
+- Eski Kasaba sokaklarına, liman depolarına ve kalenin geçitlerine girilebilir. Zeytinlik ve Mermer Ocağı’nda açık alanda siperleri takip et. Maç sonunda sıralaman, ikmal ve çatışma istatistiklerin görünür.
 
 ## Çevrim içi takım maçı
 
-Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.12.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.13.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
@@ -36,7 +46,7 @@ Maç yüklenirken, oyun duraklatıldığında, sonuç ekranında ve sayfa arka p
 
 ## Tek oyuncu
 
-Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
+Veyra dışında sekiz arenada botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
 | Harita | Öne çıkan yerler |
 | --- | --- |

@@ -42,8 +42,8 @@ function offlinePage(){
 }
 function checkBuild(){
  const web=read('dist/index.html'),script=read('dist/play.js'),cover=binary('dist/cover.jpg');
- for(const file of ['maps.jpg','expansion.jpg','dossier.jpg','weave.jpg','frontier.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
- assert.doesNotMatch(web,/VEYRA|v=040/);
+ for(const file of ['maps.jpg','expansion.jpg','dossier.jpg','weave.jpg','veyra.jpg','frontier.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
+ assert.doesNotMatch(web,/<title>[^<]*VEYRA|v=040/);assert.match(web,/id="royale"[^>]*Veyra/);
  assert.ok(cover.equals(binary('cover.jpg')),'Cover differs from release source');
  assert.equal(cover.subarray(0,3).toString('hex'),'ffd8ff');
  assert.ok(script.length>100000,'Missing game bundle');
@@ -54,7 +54,7 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0120">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0130">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  for(const track of ['watch-1.mp3','watch-2.mp3']){
@@ -64,8 +64,8 @@ function checkBuild(){
   assert.ok(embedded.includes('data:audio/mpeg;base64,'+mp3.toString('base64')));
  }
  assert.doesNotMatch(embedded,/watch-[12]\.mp3/);
- const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0120"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+ const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("veyra.jpg?v=0130")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('veyra.jpg').toString('base64')+'")').replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0130"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -195,7 +195,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
- if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','packets','transport','room','report','online');
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'districts','veyra','royale','music','gyro','packets','transport','room','report','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -205,7 +205,7 @@ function scenario(files,body){
   render(scene){scene.updateMatrixWorld(true)}
  }
  const T={...THREE,WebGLRenderer:NullRenderer,BufferGeometryUtils:require('three/examples/jsm/utils/BufferGeometryUtils.js')};
- const deps={T,THREE:T,assert,document,Math:math,innerWidth:844,innerHeight:390,devicePixelRatio:2,
+ const deps={T,THREE:T,assert,document,Path2D:class {moveTo(){}lineTo(){}closePath(){}},Math:math,innerWidth:844,innerHeight:390,devicePixelRatio:2,
   matchMedia:()=>({matches:true}),getComputedStyle:()=>({}),window:{addEventListener:noop},
   addEventListener:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop};
  const run=new Function(...Object.keys(deps),"'use strict';\n"+source(files)+'\nreturn ('+body+')()');
@@ -646,3 +646,64 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
 });
 
 require('./test-gyro.cjs');
+// Dedicated battle royale stays independent of the 8-map arena selector.
+scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
+ init();prefs.region=2;prefs.game=1;state='play';prefs.gun=0;
+ const clear=q=>!map.blocks.some(b=>Math.abs(q.x-b.x)<b.w/2+.31&&Math.abs(q.z-b.z)<b.d/2+.31);
+ for(let i=0;i<6;i++){
+  landingIndex=i;newGame(true);
+  const d=m.drop;
+  assert.ok(d&&m.royale&&m.solo&&!m.team&&!m.ops&&!m.online);
+  assert.equal(map.limit,125);assert.equal(m.remaining,24);assert.equal(bots.length,23);
+  assert.equal(new Set(bots.map(b=>b.actor)).size,23);
+  assert.equal(new Set(map.spawns.map(q=>q.x+','+q.z)).size,23);
+  assert.ok(map.spawns.every(q=>clear(q)&&dist(q,d.at)>20));
+  assert.ok(m.brLoot.length>76&&m.brLoot.every(clear));
+  assert.ok(m.brLoot.some(q=>q.kind==='armor'&&dist(q,d.at)<7));
+  assert.ok(supply.every(s=>!s.root.visible));
+  assert.ok(clear(d.at)&&dist(d.at,dropSites[i])<1);
+  for(let k=0;k<25;k++)tick(1/60);
+  assert.ok(p.y>0&&p.y<44&&m.time===0);updateCamera(.017);draw();
+  if(i!==0)press('jump');else for(let k=0;k<230&&m.drop;k++)tick(1/60);
+  assert.ok(!m.drop&&p.ground&&p.y===0&&p.shield===5);
+  assert.equal(p.unlocked.filter(Boolean).length,1);
+  press('swap');assert.equal(p.swap,0);switchGun(1);assert.equal(p.swap,0);
+  updateCamera(0);draw();press('map');draw();royalePing(W/U/2,H/U/2);press('map');assert.ok(m.pin);
+  press('smoke');for(let k=0;k<32;k++)tick(1/60);
+  assert.ok(dist(smoke,p)<9);updateCamera(1/60);draw();
+  assert.ok(bots.every(b=>Number.isFinite(b.x+b.z+b.hp)));
+  for(const kind of ['armor','med','weapon','ammo']){
+   const it=m.brLoot.find(o=>o.active&&o.kind===kind);
+   if(kind==='med')p.hp=38;
+   Object.assign(p,{x:it.x,z:it.z});
+   m.checkLoot=0;tickRoyale(.01);
+   assert.ok(!it.active);assert.ok(!takeRoyaleLoot(it,p))
+  }
+  assert.equal(p.armor,55);assert.equal(p.hp,88);assert.equal(m.supplies,4);
+  assert.equal(p.unlocked.filter(Boolean).length,2);
+  assert.equal(p.reserve[0],guns[0].cap*4);
+  press('swap');for(let k=0;k<30;k++){m.time+=1/60;weaponTick(1/60)}
+  assert.equal(p.gun,1);
+  Object.assign(p,snap({x:0,z:-7.3}));
+  for(let j=0;j<130;j++){m.time+=1/60;tickRoyale(1/60)}
+  assert.ok(m.radarUsed&&m.revealUntil>m.time+7);draw();
+  for(let j=0;j<brStages.length;j++){
+   assert.equal(m.phase,j);
+   assert.ok(clear(m.nextCircle)&&dist(m.center,m.nextCircle)+m.nextRadius<=m.radius+.001);
+   const r=m.radius;
+   m.time=m.closesAt+.1;tickRoyale(1/60);assert.ok(m.shrinking&&m.radius<r);
+   m.time=m.phaseEnd+.01;tickRoyale(1/60);assert.equal(m.radius,brStages[j][0])
+  }
+  assert.equal(state,'play')
+ }
+ const b=bots[0],cases=m.brLoot.length;
+ b.hp=0;royaleDefeat(b);royaleDefeat(b);assert.equal(m.brLoot.length,cases+1);
+ for(const q of bots)q.hp=0;
+ tickRoyale(.01);assert.equal(state,'result');assert.ok($('summary').innerHTML.includes('1 / 24'));
+ state='play';newGame(true);tickDrop(10);
+ p.hp=0;tick(.01);assert.equal(state,'result');assert.ok($('summary').innerHTML.includes('24 / 24'));
+ assert.equal(prefs.game,1);assert.equal(prefs.region,2);
+ state='play';newGame();assert.ok(m.ops&&!m.royale&&!royaleNav&&actors.length===11&&!world.getObjectByName('VEYRA'));
+ prefs.game=2;newGame();assert.ok(bots.length===11&&supply.every(s=>s.root.visible));
+ console.log('PASS Veyra: 6 drops, 24 unique slots, safe spawns, full map, smoke, 4 loot types, radar, 7 nested phases, both results, arena restoration')
+});

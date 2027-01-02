@@ -15,7 +15,7 @@ function tryVault(){
  }
  if(near>.98||far>3.02||far+.14>=wallAt||p.y>.08)return false;
  const length=far+.14,x=p.x+length*dx,z=p.z+length*dz;
- if(Math.max(Math.abs(x),Math.abs(z))>36.4||map.blocks.some(b=>Math.abs(b.x-x)<b.w/2+.32&&Math.abs(b.z-z)<b.d/2+.32))return false;
+ if(Math.max(Math.abs(x),Math.abs(z))>(map.limit?map.limit-.6:36.4)||map.blocks.some(b=>Math.abs(b.x-x)<b.w/2+.32&&Math.abs(b.z-z)<b.d/2+.32))return false;
  // Never clip a second, taller obstacle overlapping the path.
  for(const b of map.blocks)if(b.h>height)for(let i=1;i<=18;i++){
   if(Math.abs(b.x-(p.x+length*dx*i/18))<b.w/2+.34&&Math.abs(b.z-(p.z+length*dz*i/18))<b.d/2+.34)return false

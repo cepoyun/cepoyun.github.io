@@ -44,19 +44,22 @@ function init(){
  fx=makeEffects(world);ready=true
 }
 function loadRegion(){
- if(region!==prefs.region){
+ const area=m.royale?maps.length:prefs.region;
+ if(region!==area){
+ if(map?.royaleKit)map.royaleKit.dispose();
  map?.dispose();map=null;region=-1;
- map=makeArena(world,renderer,prefs.region);
+ map=m.royale?makeVeyra(world,renderer):makeArena(world,renderer,prefs.region);
  buildNav();prepareMap();
  if(!evac){evac=makeEvac(world,map.exit);setupModes()}else evac.setExit(map.exit);
- region=prefs.region
+ region=area
  }
  map.setDusk(prefs.dusk);map.shadowQuality(prefs.quality);
  if(!m.online){
   offlineCast();
-  for(const a of [...actors,...friends,ghost]){
+  royaleCast(!!m.royale);
+  for(const a of (m.royale?[...actors,ghost]:[...actors,...friends,ghost])){
    if(!a.root.parent)world.add(a.root);
-   a.setRegion(region,prefs.dusk)
+   a.setRegion(m.royale?5:region,prefs.dusk)
   }
  }else if(ghost){
   for(const a of [...actors,...friends,ghost])a.root.removeFromParent()
@@ -68,10 +71,11 @@ function playerAt(pt){
  ammo:guns.map(g=>g.cap),reserve:guns.map(g=>g.cap*4),aim:0,run:0,kick:0,sx:0,sy:0,lift:0,recoilSide:0,bob:0,gait:.23,stepAt:-2,impact:0,weight:0,sprint:0,blocked:0,slide:0,duck:0,slideReady:0,
  lastHurt:-99,lastShot:-99,shootIn:0,reload:0,swap:0,cool:0,fog:0,hurt:0,hit:0,kill:0,head:0,eye:1.62,air:0,vault:null,vaultWeight:0,lean:0,shock:0,ally:true,shield:0}
 }
-function newGame(){
+function newGame(royale=false){
  m={team:prefs.game===0,ops:prefs.game===1,solo:prefs.game===2,time:0,left:[180,[360,300,240][prefs.diff],150][prefs.game],
  dealt:0,kills:0,shots:0,hits:0,heads:0,count:0,active:null,msg:'',msgTill:0,notice:'',noticeTill:0,trace:[],traceAt:0,damage:[],qualityAt:0,frames:0,avg:17,spawnQueue:[],
  red:0,blue:0,held:0,index:0,rotation:35,dead:0,pointOwner:0,largeMap:false,deathCount:0,assists:0,duels:0};
+ if(royale&&!match)Object.assign(m,{royale:true,team:false,ops:false,solo:true,left:brStages.reduce((t,s)=>t+s[1]+s[2],5)});
  if(match)Object.assign(m,{team:true,ops:false,solo:false,online:true,left:roundLength});
  loadRegion();p=playerAt(map.start);p.shield=4;arms.setWeapon(p.gun);
  echo=null;smoke=null;if(ghost)ghost.root.visible=false;bots=[];for(let a of [...actors,...friends])a.root.visible=false;
@@ -79,14 +83,15 @@ function newGame(){
  evac.update(0,false);fx.reset();resetInput();show('play',true);lastFrame=0;
  updateCamera(0);draw()
 }
-function begin(){
+function begin(choice){
+ const royale=choice==='royale'&&!match;
  if(state==='load'||state==='play')return;
- state='load';unlock();close();show('loading',true);show('result',false);$('loadtext').textContent=maps[prefs.region]+'   /   '+(match?'ÇEVRİM İÇİ':types[prefs.game].name);
+ state='load';unlock();close();show('loading',true);show('result',false);$('loadtext').textContent=royale?'VEYRA   /   BATTLE ROYALE':maps[prefs.region]+'   /   '+(match?'ÇEVRİM İÇİ':types[prefs.game].name);
  if(touch&&!document.fullscreenElement&&document.fullscreenEnabled)full();
  if(!touch){show('play',true);lockPointer()}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
  try{
- if(!ready)init();resize(true);newGame();show('home',false);show('loading',false);state='play';gyroStart();if(m.online)onlineReady();if(state!=="play")return;S.ambient(true);frameId=requestAnimationFrame(frame)
+ if(!ready)init();resize(true);newGame(royale);show('home',false);show('loading',false);state='play';gyroStart();if(m.online)onlineReady();if(state!=="play")return;S.ambient(true);frameId=requestAnimationFrame(frame)
  }catch(e){
  console.error(e.stack||e);gyroStop();onlineLeave();state='home';syncMusic();show('loading',false);show('play',false);show('home',true);document.exitPointerLock?.();
  dialog('error','3B SAHNE AÇILAMADI','<p>Bu sayfayı WebGL destekli güncel bir tarayıcıda aç. Telefonunda uygulama içi görünüm kullanıyorsan bağlantıyı Chrome ile açmayı dene.</p>')
@@ -149,7 +154,7 @@ function movement(dt){
  p.vx=smooth(p.vx,vx,response,dt);p.vz=smooth(p.vz,vz,response,dt);
  if(!len&&!sprintLock&&!p.slide&&p.ground&&Math.abs(p.vx)+Math.abs(p.vz)<.05)p.vx=p.vz=0;
  p.vy-=16.1*dt;let floor=0;
- for(const b of map.blocks)if(b.h<=p.y+.08&&Math.abs(b.x-p.x)<b.w*.5+.31&&Math.abs(b.z-p.z)<b.d*.5+.31)floor=Math.max(floor,b.h);
+ for(const b of m.royale?royaleNav.local(p.x,p.z):map.blocks)if(b.h<=p.y+.08&&Math.abs(b.x-p.x)<b.w*.5+.31&&Math.abs(b.z-p.z)<b.d*.5+.31)floor=Math.max(floor,b.h);
  p.y+=p.vy*dt;
  if(p.y<=floor){if(!p.ground&&p.vy< -3)land(-p.vy/7);p.y=floor;p.vy=0;p.ground=true}else p.ground=false;
  const x=p.x,z=p.z;move(p,p.vx*dt,p.vz*dt,.31,p.y+.045);
@@ -169,7 +174,8 @@ function movement(dt){
  p.air=smooth(p.air,0,14,dt);
  const bob=p.weight*(.010+.004*p.run+.002*p.sprint)*(.84*Math.sin(p.bob*2-.86)+.16*Math.sin(p.bob*4+.25));
  p.eye=p.y+1.62-.67*p.duck+(prefs.stabilize?.18:1)*(p.air+bob*(1-.91*p.aim)+.0031*Math.sin(m.time*2.9)*(1-p.aim));
- if(!m.online&&m.time-p.lastHurt>5)p.hp=Math.min(100,p.hp+dt*11.5);
+ if(m.royale&&!m.outside&&p.hp>0&&p.hp<60&&m.time-p.lastHurt>9)p.hp=Math.min(60,p.hp+dt*3.5);
+ if(!m.royale&&!m.online&&m.time-p.lastHurt>5)p.hp=Math.min(100,p.hp+dt*11.5);
  p.sx*=Math.exp(-dt*12);p.sy*=Math.exp(-dt*12);
  if(!m.online&&m.time>=m.traceAt){m.trace.push({t:m.time,x:p.x,z:p.z,y:p.y,yaw:p.yaw,v:advance,strafe:lateral,gait:p.gait,sprint:p.sprint,air:!p.ground,duck:p.duck,pitch:p.pitch,fire:m.time-p.lastShot<.08});
  if(m.trace.length>84)m.trace.shift();m.traceAt=m.time+.05}
@@ -218,8 +224,9 @@ function updateSmoke(dt){
   if(!q.bounces||q.bounces<2)S.cue('tin');
   q.bounces=(q.bounces||0)+1;
  }
- if(Math.abs(q.x)>36.5){q.vx*=-.55;q.x=clamp(q.x,-36.5,36.5)}
- if(Math.abs(q.z)>36.5){q.vz*=-.55;q.z=clamp(q.z,-36.5,36.5)}
+ const edge=map.limit?map.limit-.5:36.5;
+ if(Math.abs(q.x)>edge){q.vx*=-.55;q.x=clamp(q.x,-edge,edge)}
+ if(Math.abs(q.z)>edge){q.vz*=-.55;q.z=clamp(q.z,-edge,edge)}
  if(q.t>1.7||q.bounces>=3){q.start=q.t;S.cue('smoke');q.y=Math.max(q.y,.08)}
  }else{
  const t=q.t-q.start;q.r=4.2*clamp(t*2.1)*clamp((6.6-t)*2);if(t>6.6)smoke=null
@@ -232,6 +239,7 @@ function blockedSmoke(a,b){
  return Math.hypot(a.x+x*t-smoke.x,a.z+z*t-smoke.z)<smoke.r
 }
 function updateCamera(dt){
+ if(m.royale){map.royaleKit.sync();map.stream?.(p.x,p.z,prefs.quality,!!m.drop);if(m.drop)return dropCamera(dt)}
  camera.position.set(p.x,p.eye,p.z);
  const fall=m.dead?clamp((m.time-m.dead+4)*1.8):0;
  camera.position.y=mix(p.eye,.57,fall);
@@ -249,10 +257,11 @@ function updateCamera(dt){
  }
  p.armsDelay=0;
  arms.update(armsDt,{sun:map?.lightDir,view:camera.quaternion,time:m.time,speed:clamp(p.speed/5.7),run:p.run,sprint:p.sprint,slide:p.duck,aim:p.aim,kick:p.kick,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.vaultWeight,p.swap?Math.sin(p.swap/.44*pi):0),swayX:p.sx,swayY:p.sy,dusk:prefs.dusk,
- vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
+ vertical:p.vy,landing:p.air,strafe:(Math.cos(p.yaw)*p.vx+Math.sin(p.yaw)*p.vz)/5.7,ground:p.ground,region:m.royale?5:prefs.region,empty:p.ammo[p.gun]===0,rounds:p.ammo[p.gun],operator:prefs.operator,bob:p.bob,stabilize:prefs.stabilize,obstruction:p.obstruction})
 }
 function tick(dt){
  if(state!=='play'||dt<=0)return;
+ if(m.drop)return tickDrop(dt);
  m.time+=dt;
  if(m.online)return onlineTick(dt);
  m.left-=dt;
@@ -261,7 +270,7 @@ function tick(dt){
  if(!m.dead){gyroTick(dt);movement(dt);weaponTick(dt)}
  updateEcho(dt);updateSmoke(dt);botTick(dt);
  if(p.hp<=0&&!m.dead){
- if(!m.team)return finish(false,'GÖREV BAŞARISIZ');
+ if(!m.team)return finish(false,m.royale?'VEYRA’DA ELENDİN':'GÖREV BAŞARISIZ');
  m.dead=m.time+4;m.deathCount++;p.aim=0;m.largeMap=false;resetInput()
  }
  modeTick(dt);fx.update(dt)

@@ -17,7 +17,7 @@ function openRoom(inviteCode){
     <button class="glass btn" id="roomJoin">ODAYA KATIL</button></div>
   </div>
   <div id="roomStatus" role="status"></div>
-  <div class="roomNote">Her iki cihazda da v0.12.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
+  <div class="roomNote">Her iki cihazda da v0.13.0 kullan. WebRTC üzerinden IP adresin diğer oyunculara görünebilir. Kodu yalnızca güvendiğin kişilerle paylaş.</div>`,()=>{leaveRoom();close()});
  const name=$('roomNickname'),code=$('roomCode');
  name.value=roomName(prefs.nickname)||personnel[op][0];
  if(typeof inviteCode==='string'&&/^\d{8}$/.test(inviteCode))code.value=inviteCode;

@@ -16,8 +16,8 @@ function renderReport(data){
  const field=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
  const ratio=num(me.deaths)?(num(me.kills)/num(me.deaths)).toFixed(2).replace('.',','):num(me.kills);
  const objective=online&&team?field('K/D',ratio):team?field('KONTROL',num(me.held)+' sn'):ops?field('VERİ',num(me.count)+' / 2'):
-  field('SIRALAMA',rank?rank+'.':'—');
- const detail=field('ELEME',num(me.kills))+field('ÖLÜM',num(me.deaths))+field('ASİST',num(me.assists))+
+  field('SIRALAMA',rank?rank+(data.royale?' / 24':'.'):'—');
+ const detail=field('ELEME',num(me.kills))+field('ÖLÜM',num(me.deaths))+(data.royale?field('İKMAL',num(data.supplies)):field('ASİST',num(me.assists)))+
   field('HASAR',num(Math.round(me.damage)))+field('KAFADAN',num(me.heads))+objective+
   field('ATIŞ',num(me.shots))+field('İSABET',num(me.hits))+field('İSABET ORANI','%'+accuracy);
  const teams=team?'<div class="repSides"><span>TURKUAZ <b>'+num(data.blue)+'</b></span><i>–</i><span><b>'+num(data.red)+'</b> TURUNCU</span></div>':'';

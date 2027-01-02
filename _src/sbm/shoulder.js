@@ -10,7 +10,7 @@ function operatorIn(scene,i){
  const actor=locker[i]||(locker[i]=makeSoldier(scene,i%3,i,prefs.gun));
  if(actor.root.parent!==scene)scene.add(actor.root);
  actor.root.visible=true;
- actor.setRegion(prefs.region,prefs.dusk);
+ actor.setRegion(scene===world&&m?.royale?5:prefs.region,prefs.dusk);
  return actor
 }
 function dress(){
@@ -146,8 +146,8 @@ function updateShoulder(dt,roll){
   safe=Math.min(safe,wall(p.x+cy*.135*r,p.eye+(r?-.1:.09),p.z+sy*.135*r,x,y,z,1))
  }
  if(y<0)safe=Math.min(safe,(p.eye-.125)/-y);
- if(x)safe=Math.min(safe,(Math.sign(x)*36.77-p.x)/x);
- if(z)safe=Math.min(safe,(Math.sign(z)*36.77-p.z)/z);
+ if(x)safe=Math.min(safe,(Math.sign(x)*(map.limit?map.limit-.23:36.77)-p.x)/x);
+ if(z)safe=Math.min(safe,(Math.sign(z)*(map.limit?map.limit-.23:36.77)-p.z)/z);
  safe=clamp(safe-.073);
  p.boom=!dt||p.boom===undefined?safe:Math.min(safe,smooth(p.boom,safe,13,dt));
  const pull=clamp(p.aim/.62),clearance=clamp((focus-.58)/.68);
@@ -252,7 +252,7 @@ function createFootprint(){
 }
 function shoulderShade(){
  if(!renderer.isWebGLRenderer||!m.third||!prefs.quality||dyn<.82||
-    !map.lightDir||(p.ground&&p.y>.05)||p.vault){
+    m.drop||!map.lightDir||(p.ground&&p.y>.05)||p.vault){
   if(cast)cast.plane.visible=false;
   return
  }

@@ -62,9 +62,10 @@ function respawnPlayer(){
  arms.setWeapon(id);m.trace=[];m.traceAt=m.time;m.damage=[];resetInput();message('KORUMA  •  2 SN',1.45)
 }
 function resetModes(){
- m.supplies=0;placeSupply();
+ m.supplies=0;if(m.royale)for(const s of supply)s.root.visible=false;else placeSupply();
  for(const z of zones){let pt=z.id===2?map.exit:map.goals[z.id];Object.assign(z,pt);z.root.position.set(pt.x,0,pt.z);z.done=false;z.progress=0;z.root.visible=m.ops&&z.id!==2}
  flag.root.visible=m.team;storm.root.visible=m.solo;
+ if(m.royale)return setupRoyale();
  if(m.team){
  m.lineup=teamLineup(prefs.operator);
  placeFlag();for(let i=0;i<3;i++)spawnTeam(true,i,true);for(let i=0;i<4;i++)spawnTeam(false,i,true);
@@ -114,6 +115,7 @@ function reinforce(){
  const b=spawn(idx,false,true);if(b){b.home={x:target.x,z:target.z};m.spawnQueue.shift()}
 }
 function modeTick(dt){
+ if(m.royale)return tickRoyale(dt);
  if(m.team)return teamTick(dt);if(m.solo)return stormTick(dt);
  m.active=null;
  for(const z of zones){

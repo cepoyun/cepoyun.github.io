@@ -1,8 +1,8 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b141d"><title>STRIKEBOUND MOBILE • SBM</title>
-<meta name="description" content="STRIKEBOUND MOBILE. Sekiz haritada botlarla oyna veya özel odada arkadaşlarınla takım maçına katıl.">
+<meta name="description" content="STRIKEBOUND MOBILE. Veyra’da 23 bota karşı Battle Royale oyna veya sekiz arenada takım maçına katıl.">
 <meta property="og:title" content="STRIKEBOUND MOBILE • SBM">
-<meta property="og:description" content="Sekiz harita, üç tek oyunculu mod ve arkadaşlarınla çevrim içi takım maçı.">
+<meta property="og:description" content="Veyra’da solo Battle Royale ve sekiz arenada çevrim içi takım maçı.">
 <meta property="og:url" content="https://cepoyun.github.io/sbm/">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Cep Oyun">
 <meta property="og:image" content="https://cepoyun.github.io/sbm/cover.jpg?v=050"><meta property="og:image:alt" content="Neon Merkez’de STRIKEBOUND operatörleri">
@@ -113,11 +113,11 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <g fill="url(#ember)"><path d="M243 122H472L467 162H238ZM216 122H233L228 162H211ZM198 122H206L201 162H193ZM482 122H499L494 162H477ZM509 122H517L512 162H504Z"/><path d="M6 140H183L182 144H5ZM527 140H702L701 144H526Z" opacity=".82"/></g>
 <text x="263" y="154" textLength="193" lengthAdjust="spacingAndGlyphs" font-family="BC,Arial,sans-serif" font-weight="800" font-size="34" letter-spacing="7" fill="#101c23">MOBILE</text>
 </svg></div>
-<div id="nav"><button id="choose"></button><button class="glass" id="diff"></button><button class="glass" id="viewmode"></button></div>
+<button id="royale" aria-label="Battle Royale · Veyra"><span data-i="aim"></span><span><small>VEYRA &nbsp; / &nbsp; SOLO</small>BATTLE ROYALE</span><b>›</b></button><div id="nav"><button id="choose"></button><button class="glass" id="diff"></button><button class="glass" id="viewmode"></button></div>
 <footer><button class="main" id="start">MAÇA BAŞLA <span data-i="aim"></span></button><button class="btn glass" id="gear"><span data-i="rifle"></span>TEÇHİZAT</button><button class="btn glass" id="operator"></button><button class="glass push" id="region"><small>HARİTA SEÇ</small><b id="maptitle"></b><span data-i="map"></span></button></footer></section>
 <section class="fill" id="play" hidden><canvas id="hud"></canvas><div id="pad" class="fill"></div></section>
 <section class="fill" id="editor" hidden><div id="toolbar"><p id="bartext">Düğmeleri sürükle</p><div class="opts"><button id="smaller" class="opt">−</button><button class="opt" id="bigger">+</button><button class="opt" id="dim">◐</button><button class="opt" id="shiftbar">Panel</button></div><div class="actions"><button class="btn glass" id="reset">SIFIRLA</button><button class="btn glass" id="cancel">İPTAL</button><button id="apply" class="main">KAYDET</button></div></div></section>
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=0120"></script><!--LICENSES--></body></html>
+<script src="play.js?v=0130"></script><!--LICENSES--></body></html>

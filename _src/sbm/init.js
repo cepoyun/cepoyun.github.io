@@ -30,7 +30,7 @@ $('settings').onclick=()=>settings();$('help').onclick=()=>guide();
 $('gear').onclick=inspectWeapons;
 $('operator').onclick=inspectOperators;
 $('viewmode').onclick=toggleView;
-$('region').onclick=chooseRegion;
+$('region').onclick=chooseRegion;$('royale').onclick=royaleMenu;
 $('choose').onclick=()=>picker('game','MOD SEÇ',types.map(g=>[icon(g.ic),g.name,g.sub]));
 $('diff').onclick=()=>picker('diff','ZORLUK SEÇ',diffs.map((name,i)=>['',name,['Daha yavaş tepki, daha düşük hasar.','Dengeli hasar ve tepki süresi.','Hızlı tepki veren, isabetli rakipler.'][i]]));
 $('rank').onclick=career;$('start').onclick=begin;$('joinRoom').onclick=openRoom;

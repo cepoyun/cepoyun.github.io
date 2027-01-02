@@ -3,7 +3,7 @@
 function softwareView(canvas){
  const ctx=canvas.getContext('2d',{alpha:false});
  const cv=new T.Matrix4(),mv=new T.Matrix4(),v=new T.Vector3(),tmp=new T.Vector3(),textures=new WeakMap(),cache=new WeakMap();
- let w=0,h=0,im,pix,depth,zoom,near,hand=false,bench=false,requestedW=0,requestedH=0;
+ let climate=0,w=0,h=0,im,pix,depth,zoom,near,hand=false,bench=false,requestedW=0,requestedH=0;
  const r={cpu:true,shadowMap:{},capabilities:{getMaxAnisotropy(){return 1}},info:{reset(){}},setSize,clear(){},clearDepth(){depth.fill(0)},render};
  function setSize(a,b){
  // Inspection renders only on changes. Reserve the extra face detail for this static view.
@@ -18,7 +18,7 @@ function softwareView(canvas){
  const rgb=(r,g,b)=>0xff000000|Math.min(255,r)|Math.min(255,g)<<8|Math.min(255,b)<<16;
  function bg(){
  depth.fill(0);
- const dusk=prefs.dusk,ice=prefs.region===4,city=prefs.region===2,jungle=prefs.region===3,pine=prefs.region===6,solar=prefs.region===7,mid=h*.5+zoom*Math.tan(camera.rotation.x);
+ const dusk=prefs.dusk,ice=climate===4,city=climate===2,jungle=climate===3,pine=climate===6,solar=climate===7,mid=h*.5+zoom*Math.tan(camera.rotation.x);
  for(let y=0;y<h;y++){
  const t=clamp((mid-y)/(h*.64));
  const c=pine?(dusk?rgb(246-192*t,183-99*t,138-41*t):rgb(218-116*t,228-90*t,226-75*t)):
@@ -61,7 +61,7 @@ function softwareView(canvas){
   const light=patch?.82+.15*key:bounce;
   const shine=skinTex?s8*3.2:s8*5+s32*(13+86*gloss)+gloss*gloss*(11+69*Math.max(0,ny));
   const edge=rim*(skinTex?36:42+39*gloss)*(bench?1.24:1);
-  const city=!bench&&prefs.region===2,dusk=!bench&&!city&&prefs.dusk;
+  const city=!bench&&climate===2,dusk=!bench&&!city&&prefs.dusk;
   const r=255*Math.sqrt(colors[j]),g=255*Math.sqrt(colors[j+1]),bl=255*Math.sqrt(colors[j+2]);
   const fill=sky*.045;
   q.r=r*(light+(city?-.069:dusk?.085:.064*key-.019))+edge*.46+shine;
@@ -170,7 +170,7 @@ function softwareView(canvas){
  function mesh(o){
  if(!o.isMesh||o.isInstancedMesh||o.material?.isShaderMaterial)return;
  const mat=o.material,g=o.geometry;if(!mat||mat.visible===false||mat.opacity<.12)return;
- if(!hand&&g.boundingSphere&&g.boundingSphere.radius<12&&!frustum.intersectsObject(o))return;
+ if(!hand&&g.boundingSphere&&(g.boundingSphere.radius<12||o.userData.veyraChunk)&&!frustum.intersectsObject(o))return;
  const attr=g.attributes,count=attr.position.count,index=g.index?.array,uv=attr.uv,col=mat.vertexColors?attr.color:null;
  mv.multiplyMatrices(cv,o.matrixWorld);
  if(!g.boundingSphere)g.computeBoundingSphere();
@@ -209,7 +209,7 @@ function softwareView(canvas){
  if(!portrait){
  const light=mat.isMeshBasicMaterial?1:clamp(.75+.35*(-.48*nx+.76*ny+.45*nz)/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1),.48,1.15);
  const k=255*light;
- const neon=prefs.region===2&&!hand&&!o.isSkinnedMesh&&!mat.isMeshBasicMaterial;
+ const neon=climate===2&&!hand&&!o.isSkinnedMesh&&!mat.isMeshBasicMaterial;
  red=k*Math.sqrt(m.r*(col?col.getX(j):1));green=k*Math.sqrt(m.g*(col?col.getY(j):1))*(prefs.dusk?.88:1);blue=k*Math.sqrt(m.b*(col?col.getZ(j):1))*(prefs.dusk?.78:1);
  if(neon){red*=prefs.dusk?.58:.77;green*=.92;blue*=prefs.dusk?1.27:1.09}
  }
@@ -227,7 +227,7 @@ function softwareView(canvas){
  }
  function render(scene,cam){
  if(bench!==!!scene.userData.showcase){bench=!!scene.userData.showcase;setSize(requestedW,requestedH)}
- hand=scene===viewScene;zoom=h*.5/Math.tan(cam.fov*Math.PI/360);near=cam.near;
+ climate=!bench&&scene.userData?.climate!=null?scene.userData.climate:prefs.region;hand=scene===viewScene;zoom=h*.5/Math.tan(cam.fov*Math.PI/360);near=cam.near;
  cam.updateMatrixWorld(true);cv.copy(cam.matrixWorldInverse);scene.updateMatrixWorld(true);frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cv));
  
  if(bench){depth.fill(0);pix.fill(rgb(36,52,66))}else if(!hand)bg();
@@ -245,7 +245,7 @@ function softwareView(canvas){
     pix[i]=rgb(mix(px&255,r,f),mix((px>>8)&255,g,f),mix((px>>16)&255,b,f))
    }
   }
-  if(prefs.region===2){
+  if(climate===2){
    for(let j=0;j<115;j++){
     const x=((j*379.13-m.time*23)%w+w)%w|0,y=(j*171.7+m.time*(255+j%8*37))%h|0;
     for(let q=0;q<5&&y+q<h;q++){

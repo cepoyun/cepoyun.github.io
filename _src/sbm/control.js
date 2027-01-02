@@ -123,6 +123,7 @@ function press(name){
  if(editing)return;
  if(name==='pause'){if(state==='pause'&&panel==='pause')resume();else if(state==='play')pause();return}
  if(state!=='play')return;
+ if(m.drop){if(name==='fire'||name==='jump')tickDrop(10);return}
  if(name==='map'){resetInput();m.largeMap=!m.largeMap;return}
  if(m.largeMap||!p||p.hp<=0)return;
  if(sprintLock&&['aim','fire','reload','slide','swap'].includes(name))setSprintLock(false);
@@ -133,14 +134,21 @@ function press(name){
  case 'jump':if(p.ground&&p.slide<=0&&!tryVault()){p.vy=6.55;p.ground=false}break;
  case 'slide':if(p.ground&&m.time>=p.slideReady){p.slide=.58;p.slideReady=m.time+1.6;p.slideYaw=p.speed>.45?Math.atan2(p.vx,-p.vz):p.yaw;touchAim=mouseAim=false;updateInput();S.cue('slide')}break;
  case 'reload':reload();break;
- case 'swap':switchGun((p.gun+1)%guns.length);break;
+ case 'swap':cycleWeapon(1);break;
  case 'echo':useEcho();break;
  case 'smoke':useSmoke();break
  }
 }
+function cycleWeapon(dir){
+ if(m.drop)return;
+ let g=p.gun;
+ do{g=(g+guns.length+dir)%guns.length}while(m.royale&&!p.unlocked[g]&&g!==p.gun);
+ if(m.royale&&g===p.gun)return notice('SARI SANDIK  •  YENİ SİLAH');
+ switchGun(g)
+}
 function lockPointer(){if(touch||!ui.requestPointerLock||document.pointerLockElement===ui)return;try{ui.requestPointerLock()?.catch(()=>{})}catch{}}
 function look(dx,dy,isTouch){
- if(state!=='play'||!p||p.hp<=0||m.largeMap||(!dx&&!dy))return;
+ if(state!=='play'||!p||p.hp<=0||m.drop||m.largeMap||(!dx&&!dy))return;
  const rate=(isTouch?(portrait?3.43:2.69)/Math.max(245,Math.min(W,H)):.00258)*mix(1,p.gun===2?.265:.54,p.aim)*prefs.sensitivity/100;
  const yaw=clamp(dx*rate,-1.15,1.15),pitch=clamp(-dy*rate,-.97,.97);
  p.yaw+=yaw;p.pitch=clamp(p.pitch+pitch,-1.31,1.31);p.sx=clamp(p.sx+yaw*3,-1,1);p.sy=clamp(p.sy-pitch*3,-1,1)
@@ -154,7 +162,9 @@ function inputHit(x,y){
 ui.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||state!=='play'||editing)return;
  e.preventDefault();if(!touch){touch=true;layout()}
- const x=e.clientX,y=e.clientY,id=e.pointerId;let key=inputHit(x,y);
+ const x=e.clientX,y=e.clientY,id=e.pointerId;if(m.drop){tickDrop(10);return}
+ if(m.largeMap&&m.royale)royalePing(x/U,y/U);
+ let key=inputHit(x,y);
  if(key==='pause'||key==='map'){press(key);return}
  if(!p||p.hp<=0)return;try{ui.setPointerCapture(id)}catch{}
  if(!key)key=(prefs.left?x>W*.56:x<W*.44)&&y>H*.34&&joyPointer===null?'joy':'look';
@@ -184,6 +194,8 @@ ui.oncontextmenu=e=>e.preventDefault();
 ui.onmousedown=e=>{
  if(state!=='play'||editing||e.sourceCapabilities?.firesTouchEvents)return;e.preventDefault();
  const key=document.pointerLockElement===ui?'':inputHit(e.clientX,e.clientY);
+ if(m.drop){tickDrop(10);return}
+ if(m.largeMap&&m.royale&&document.pointerLockElement!==ui)royalePing(e.clientX/U,e.clientY/U);
  if(m.largeMap||key==='map'){press('map');return}
  if(key==='pause'){pause();return}
  if(!p||p.hp<=0)return;lockPointer();
@@ -191,7 +203,7 @@ ui.onmousedown=e=>{
 };
 window.addEventListener('mousemove',e=>{if(document.pointerLockElement===ui||mouseFire||mouseAim)look(e.movementX,e.movementY,false)});
 window.addEventListener('mouseup',e=>{if(!e.button)mouseFire=false;if(e.button===2)mouseAim=false;updateInput()});
-ui.onwheel=e=>{if(state==='play'&&!m.largeMap&&!m.dead)switchGun((p.gun+guns.length+(e.deltaY>0?1:-1))%guns.length)};
+ui.onwheel=e=>{if(state==='play'&&!m.largeMap&&!m.dead)cycleWeapon(e.deltaY>0?1:-1)};
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='play'&&!touch)pause()});
 const keys={KeyC:'slide',ControlLeft:'slide',Space:'jump',KeyR:'reload',KeyF:'swap',KeyG:'smoke',KeyQ:'echo'};
 window.addEventListener('keydown',e=>{
@@ -201,6 +213,7 @@ window.addEventListener('keydown',e=>{
  if(state!=='play'||editing)return;
  if(k==='KeyV'){toggleView();return}
  if(k==='KeyM'){press('map');return}
+ if(m.drop){if(k==='Space')tickDrop(10);return}
  if(m.largeMap||!keys[k]&&!/^(Digit[1234]|Key[WASDX]|ShiftLeft|ShiftRight)$/.test(k))return;
  e.preventDefault();
  if(k==='KeyW'&&!held.KeyW&&p.hp>0){

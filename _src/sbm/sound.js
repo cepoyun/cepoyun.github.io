@@ -1,3 +1,4 @@
+function matchClimate(){return typeof m!=='undefined'&&m?.royale&&state!=='home'?5:prefs.region}
 // STRIKEBOUND MOBILE • Original boot Foley and locally synthesised effects. No streaming.
 // Render the transients, shock waves and exterior reflections once, then reuse
 // AudioBuffers. A burst only costs one lifetime-limited voice per shot.
@@ -145,7 +146,7 @@ function makeAudio(){
  function beds(){
   if(!ctx)return;
   if(!coast&&running){coast=continuous(false);rotor=continuous(true)}
-  if(!rainBed&&running&&prefs.region===2){
+  if(!rainBed&&running&&matchClimate()===2){
    const a=samples(5),gain=ctx.createGain(),src=ctx.createBufferSource();
    let s=0;
    for(let i=0;i<a.length;i++){
@@ -154,7 +155,7 @@ function makeAudio(){
    for(let k=0;k<262;k++)noise(a,Math.abs(white())*4.85,.08,.035,5240,932);
    src.buffer=store('rain',a);src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(master);src.start();rainBed=gain
   }
-  if(rainBed)target(rainBed.gain,running&&prefs.region===2?.47:0,.17);
+  if(rainBed)target(rainBed.gain,running&&matchClimate()===2?.47:0,.17);
   if(coast)target(coast.gain,running?.82:0,.21);
   if(rotor)target(rotor.gain,running?flightGain*.62:0,.19)
  }
@@ -240,7 +241,7 @@ function makeAudio(){
  }
  function step(speed=2,landing=false,force=0,foot=0){
   if(!ctx||!on||!prefs.footVolume)return;
-  const region=prefs.region,soft=region===1||region===3||region===4||region===6;
+  const region=matchClimate(),soft=region===1||region===3||region===4||region===6;
   side=foot||-side;
   const bank=soft?1:0;
   // Draw from six variations without repeating the prior heel strike.

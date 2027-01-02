@@ -38,6 +38,7 @@ const fieldDisplay=(()=>{
  }
  function pulseColor(){return m.pointOwner===1?aqua:m.pointOwner===2?'#ffdb81':m.pointOwner===-1?red:amber}
  function prepare(){
+  if(map.limit)return prepareVeyra();
   const side=740;
   atlas.width=atlas.height=side;
   ag.save();ag.translate(side/2,side/2);ag.scale(10,10);
@@ -60,13 +61,39 @@ const fieldDisplay=(()=>{
   }
   ag.restore()
  }
+ function prepareVeyra(){
+  const side=900;
+  atlas.width=atlas.height=side;ag.save();ag.translate(side/2,side/2);ag.scale(side/250,side/250);
+  ag.fillStyle='#304943';ag.fillRect(-125,-125,250,250);
+  // District terrain under the actual street network and collision plan.
+  for(const s of dropSites){
+   const {x,z}=s.target,g=ag.createRadialGradient(x,z,4,x,z,52);
+   g.addColorStop(0,s===dropSites[1]?'#486641':'#786849');g.addColorStop(1,'#5e664600');
+   ag.fillStyle=g;ag.fillRect(x-52,z-52,104,104)
+  }
+  ag.lineCap=ag.lineJoin='round';
+  for(const road of veyraRoads){
+   const path=new T.CatmullRomCurve3(road.map(([x,z])=>new V(x,0,z)));
+   ag.beginPath();for(const q of path.getPoints(road.length*11))ag.lineTo(q.x,q.z);
+   ag.lineWidth=5.7;ag.strokeStyle='#afa076';ag.stroke();ag.lineWidth=4.4;ag.strokeStyle='#646552';ag.stroke()
+  }
+  for(const b of map.blocks){
+   ag.fillStyle='#142620b5';ag.fillRect(b.x-b.w/2+.75,b.z-b.d/2+.85,b.w,b.d);
+   ag.fillStyle=b.h<1.8?'#9a916d':b.w*b.d>2?'#d4c8a1':'#22382f';
+   ag.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d)
+  }
+  for(let i=-100;i<=100;i+=25){
+   ag.fillStyle='#f7fff424';ag.fillRect(i,-125,.29,250);ag.fillRect(-125,i,250,.29)
+  }
+  ag.restore()
+ }
  function drawMap(big){
   const size=big?Math.min(w-40,height-97):mini;
   const left=big?cx-size/2:15,top=big?cy-size/2+1:13,x0=left+size/2,y0=top+size/2,
-    k=size/74,scale=big?1.5:1;
+    k=size/(m.royale?map.limit*2:74),scale=big?1.5:1;
   if(big){
    rect(0,0,w,height,'#020a10df');
-   label(maps[prefs.region],left,top-24,19,pale,'left',800);
+   label(m.royale?'VEYRA':maps[prefs.region],left,top-24,19,pale,'left',800);
    label('TAKTİK HARİTA',left+size,top-24,13,aqua,'right');
   }
   h.save();h.translate(x0,y0);
@@ -80,7 +107,19 @@ const fieldDisplay=(()=>{
     disk(x,y,m.radius*k,null,aqua,1.45*scale);
     if(m.outside){h.setLineDash([3,3]);line(p.x*k,p.z*k,x,y,aqua,1.5);h.setLineDash([])}
   }
-  if(m.solo)for(const s of supply)if(!s.taken){
+  if(m.royale){
+   h.setLineDash([5,3]);disk(m.nextCircle.x*k,m.nextCircle.z*k,m.nextRadius*k,null,'#fffff4ec',1.35*scale);h.setLineDash([]);
+   for(const it of m.brLoot)if(it.active&&(big||dist(p,it)<34)){
+    disk(it.x*k,it.z*k,big?2.4:1.8,brKinds[it.kind][0],ink,.66)
+   }
+   if(big)for(const site of dropSites)outline(site.name,site.target.x*k,site.target.z*k-9,12,pale,size*.29);
+   if(!m.radarUsed)diamond(0,radarStation.z*k,big?6:3.7,aqua,ink,1.8);
+   if(m.pin){
+    const x=m.pin.x*k,z=m.pin.z*k;
+    line(p.x*k,p.z*k,x,z,'#ffdf72a9',1.2);diamond(x,z,big?6.7:4.7,ink,'#ffcf46',1.45)
+   }
+  }
+  if(m.solo&&!m.royale)for(const s of supply)if(!s.taken){
     const x=s.x*k,y=s.z*k,r=3.4*scale;
     disk(x,y,r+1,'#042821cc');
     line(x-r,y,x+r,y,'#87ffb1',1.7*scale);line(x,y-r,x,y+r,'#87ffb1',1.7*scale)
@@ -95,7 +134,7 @@ const fieldDisplay=(()=>{
    if(b.hp<=0)continue;
    const x=b.x*k,y=b.z*k;
    if(b.ally)disk(x,y,2.95*scale,aqua,ink,1.2);
-   else if(b.seen||echo||b.fire>.04||m.time-b.lastShot<.8){
+   else if(m.royale?m.revealUntil>m.time||dist(b,p)<48&&(b.seen||echo||b.fire>.04||m.time-b.lastShot<.8):b.seen||echo||b.fire>.04||m.time-b.lastShot<.8){
      if(m.time-b.lastShot<.8)disk(x,y,(4+Math.max(0,m.time-b.lastShot)*6)*scale,null,'#ff734699',1.2);
      diamond(x,y,3.75*scale,ink,red,1);
    }
@@ -122,6 +161,13 @@ const fieldDisplay=(()=>{
     line(left+size-4,top+4,left+size-13,top+13,pale,1.4);
   }else{
     const lineY=top+size+17;
+    if(m.royale){
+     label('● SEN',left,lineY,12,pale,'left');label('◆ RAKİP',left+42,lineY,12,'#ff856b','left');
+     label('─ ÇEMBER',left+99,lineY,12,aqua,'left');
+     label('- - SONRAKİ ALAN',left+size,lineY,12,pale,'right');
+     label(touch?'HEDEFE DOKUN  /  KAPATMAK İÇİN HARİTA DIŞINA DOKUN':'M   /   KAPAT',cx,lineY+18,11.5,muted,'center',700,size);
+     return
+    }
     disk(left+3,lineY,3.5,pale);label('SEN',left+12,lineY,12,pale,'left');
     diamond(left+57,lineY,4.3,red,red);label('RAKİP',left+67,lineY,12,pale,'left');
     if(m.solo)label('+ İKMAL',left+117,lineY,12,'#87ffb1','left');
@@ -272,9 +318,37 @@ const fieldDisplay=(()=>{
   if(m.ops)for(const zone of zones){
     if(zone.root.visible)marker(zone,zoneNames[zone.id],zone.id===2?aqua:amber,m.active===zone||dist(p,zone)<zone.r)
   }
+  if(m.royale&&!m.drop){
+   if(dist(p,m.center)<m.radius-3.8&&m.pin)marker(m.pin,'','#ffda64',false);
+   if(!m.radarUsed&&dist(p,radarStation)<25){
+    if(m.scan>0){
+     panel(cx-68,cy+32,136,23,dark);label('RADAR TARANIYOR',cx,cy+43,12,aqua);
+     rect(cx-67,cy+52,134*m.scan,2.8,aqua)
+    }else if(!m.pin)marker(radarStation,'R',aqua,false)
+   }
+   if(p.aim<.33&&m.time-p.lastShot>.4){
+    let near=13,found;
+    for(const q of m.brLoot){
+     if(!q.active||q.kind==='med'&&p.hp>=100||q.kind==='armor'&&p.armor>=100)continue;
+     const d=dist(p,q);if(d>near||d<1.3)continue;
+     const v=projection.set(q.x,.98,q.z).project(camera);
+     if(v.z<0||v.z>1||Math.abs(v.x)>.82||Math.abs(v.y)>.67||!sight(p,p.eye,q,.54))continue;
+     near=d;found=q
+    }
+    if(found){
+     const [col,title]=brKinds[found.kind],v=projection.set(found.x,1.1,found.z).project(camera);
+     const x=cx*(1+v.x),y=cy*(1-v.y);
+     if(y<height-77&&y>92&&!(x<mini+33&&y<mini+48)){
+      const dy=Math.abs(x-cx)<37&&Math.abs(y-cy)<32?cy-30:y;
+      outline(title+' · '+Math.ceil(near)+' m',x,dy,12,col)
+     }
+    }
+   }
+  }
   if(m.solo&&m.center){
    const near=dist(m.center,p)>m.radius-3.8;
    if(near)marker(m.center,'',aqua,false)
+   else if(m.royale&&m.shrinking&&!m.pin&&dist(p,m.nextCircle)>m.nextRadius)marker(m.nextCircle,'',pale,false)
   }
   if(m.team)for(const b of bots){
    if(!b.ally||b.hp<=0)continue;
@@ -315,7 +389,10 @@ const fieldDisplay=(()=>{
   path([left+135,y,left+290,y,left+282,y+34,left+143,y+34],dark);
   rect(left+8,y+12,12,4,color);rect(left+12,y+8,4,12,color);
   label(hp,left+28,y+14,19,pale,'left',800);
-  if(p.shield>m.time)label('KORUMA',left+123,y+14,10.7,aqua,'right');
+  if(m.royale&&p.armor>0){
+   label('ZIRH '+Math.ceil(p.armor),left+123,y+14,12,'#90d7ff','right');
+   rect(left+9,y+30,118*clamp(p.armor/100),2.45,'#69caff')
+  }else if(p.shield>m.time)label('KORUMA',left+123,y+14,10.7,aqua,'right');
   else if(hp<=30)label('SIĞIN',left+123,y+14,11.5,'#ff916d','right');
   for(let j=0;j<10;j++){
     rect(left+9+j*11.9,y+24,10.8,4.2,'#94abb555');
@@ -394,7 +471,17 @@ const fieldDisplay=(()=>{
   mini=portrait?88:103;
   h.save();h.clearRect(0,0,W,H);h.scale(U,U);
   h.lineJoin='round';h.lineCap='butt';
-  if(pad.hidden!==!!m.largeMap)pad.hidden=!!m.largeMap;
+  const hidden=!!(m.largeMap||m.drop);if(pad.hidden!==hidden)pad.hidden=hidden;
+  if(m.drop){
+   const d=m.drop;
+   panel(cx-110,17,220,44,dark,6);
+   label('VEYRA   /   '+d.site.name,cx,30,15,pale,'center',800);
+   label('İNİŞ     '+Math.ceil(p.y)+' m     •     24 KİŞİ',cx,47,12,aqua);
+   panel(cx-92,height-51,184,30,dark);
+   rect(cx-92,height-51,184*d.t/d.end,2.6,amber);
+   label(touch?'HEMEN İNMEK İÇİN DOKUN':'BOŞLUK    /    HEMEN İN',cx,height-35,12,pale);
+   h.restore();return
+  }
   if(m.largeMap){drawMap(true);h.restore();return}
   effects();
   if(!m.dead){
@@ -409,7 +496,14 @@ const fieldDisplay=(()=>{
     label('YENİDEN DOĞUŞ',cx,cy-12,15,pale);
     label(Math.max(1,Math.ceil(m.dead-m.time)),cx,cy+11,26,aqua,'center',800)
   }
-  drawMap(false);scoreboard();h.restore()
+  drawMap(false);scoreboard();
+  if(m.royale){
+   const t=Math.max(0,Math.ceil((m.shrinking?m.phaseEnd:m.closesAt)-m.time));
+   const scan=m.revealUntil>m.time;
+   panel(15,mini+15,mini,19,dark,3);
+   label(scan?'RADAR  '+Math.ceil(m.revealUntil-m.time)+' sn':(m.shrinking?'DARALIYOR':'ÇEMBER '+(m.phase+1))+'   '+t+' sn',15+mini/2,mini+24,11.7,scan?amber:m.shrinking?'#ffce80':aqua,'center',700,mini-5)
+  }
+  h.restore()
  }
  return {render,prepare}
 })();
