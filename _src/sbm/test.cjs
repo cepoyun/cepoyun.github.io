@@ -42,23 +42,23 @@ function offlinePage(){
 }
 function checkBuild(){
  const web=read('dist/index.html'),script=read('dist/play.js'),cover=binary('dist/cover.jpg');
- for(const file of ['maps.jpg','expansion.jpg','dossier.jpg','weave.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
+ for(const file of ['maps.jpg','expansion.jpg','dossier.jpg','weave.jpg','frontier.jpg'])assert.ok(binary('dist/'+file).equals(binary(file)),'Release art mismatch');
  assert.doesNotMatch(web,/VEYRA|v=040/);
  assert.ok(cover.equals(binary('cover.jpg')),'Cover differs from release source');
  assert.equal(cover.subarray(0,3).toString('hex'),'ffd8ff');
  assert.ok(script.length>100000,'Missing game bundle');
  new Function(script); // Parse only.
  assert.match(web,/<title>STRIKEBOUND/);
- for(const i of [2,3])assert.ok(web.includes('#region[data-map="'+i+'"]:before'),'New selection must use expansion art');
+ for(const i of [2,3,6,7])assert.ok(web.includes('#region[data-map="'+i+'"]:before'),'New selection must use expansion art');
  assert.match(web,/id="view"/);
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=070">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=080">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
- const expected=web.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=070"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+ const expected=web.replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=080"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -120,16 +120,16 @@ function connectivity(map){
 }
 function checkMaps(){
  const world=new THREE.Scene();
- for(const region of [0,1,2,3,4,5]){
+ for(const region of [0,1,2,3,4,5,6,7]){
   const map=makeArena(world,rendererStub,region);
   assert.equal(world.userData.arenaBlocks,map.blocks);
   const count=connectivity(map);
   const paint=world.getObjectByName('OA');
   assert.ok(paint?.isMesh&&paint.material.alphaTest>0&&!paint.castShadow);
   const {total,marked,signs,crates}=paint.userData.walls;
-  assert.equal(total,[84,64,94,120,56,120][region]);
+  assert.equal(total,[84,64,94,120,56,120,68,64][region]);
   assert.equal(marked*2,total);
-  assert.ok(signs>0&&crates===[5,5,3,0,4,5][region]);
+  assert.ok(signs>0&&crates===[5,5,3,0,4,5,4,3][region]);
   // A letter can span multiple stone courses. Count its bottom edge only.
   const {position,uv,normal}=paint.geometry.attributes;
   let stamps=0;
@@ -167,6 +167,8 @@ function checkMaps(){
  for(let i=0;i<2400;i++){
   fx.shot(from,to,i%2===1,i%3===1);
   if(i%30===0)fx.scan(from);
+  if(i%5===0)fx.expel(from,i/40,i%4);
+  if(i%10===0)fx.scuff(1,0,1,3.3,1,.7);
   fx.fog(i%600===0?null:{x:0,y:.1,z:10,r:4.2,start:1,t:1+(i%600)/60});
   fx.update(1/60)
  }
@@ -176,7 +178,7 @@ function checkMaps(){
   assert.ok(o.instanceMatrix.array.every(Number.isFinite))
  });
  fx.reset();fx.dispose();assert.equal(world.children.length,0);
- console.log('PASS hit, tracer, scan and smoke pools after 2400 shots')
+ console.log('PASS hit, tracer, casing, scan, dust and smoke pools after 2400 shots')
 }
 
 if(!process.argv.includes('--source'))checkBuild();
@@ -217,7 +219,7 @@ scenario(['soldiers','weapon','evac','footsteps','sound','ui','control','engine'
   assert.deepEqual(profile(key=>key==='yanki_3'?JSON.stringify(old):null),{...old,region:r<2?r:r+2});
   assert.deepEqual(profile(key=>key==='sbm_5'?JSON.stringify(old):null),old)
  }
- assert.equal(maps.join(','),'SARP ADA,KIZIL VADİ,NEON MERKEZ,KAYIP TAPINAK,BUZ LİMANI,SAFRAN');
+ assert.equal(maps.join(','),'SARP ADA,KIZIL VADİ,NEON MERKEZ,KAYIP TAPINAK,BUZ LİMANI,SAFRAN,ÇAM SIRTI,GÜNEŞ SANTRALİ');
  assert.ok(points.every(q=>q.length===3));
  const air=makeEvac(world,{x:0,z:-34});
  for(let gun=0;gun<guns.length;gun++){
@@ -279,6 +281,44 @@ scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control
  map.blocks=[];toggleView();updateCamera(0);assert.ok(!m.third);
  toggleView();updateCamera(0);assert.ok(m.third);
  console.log('PASS legacy profile, nine operators, face UVs, LOD, 36 weapon/ADS combinations and shoulder camera collision')
+});
+
+// Isolated locomotion checks use the actual skeleton and an advancing world
+// transform. They do not draw random numbers from the match simulation.
+scenario(['soldiers'],function(){
+ const scene=new THREE.Scene(),dt=1/60;
+ for(let id=0;id<9;id++){
+  const actor=makeSoldier(scene,id%3,id,0);
+  const lod=actor.root.children.find(child=>child.isLOD),bones=lod.children[0].skeleton.bones;
+  actor.update(0,{player:true});
+  let raised=0;
+  for(let j=0;j<60;j++){
+   actor.root.rotation.y=Math.min(j/30,1)*1.3;
+   actor.update(dt,{time:j*dt,pin:true,player:true});
+   const y1=bones[9].position.y,y2=bones[12].position.y;
+   assert.ok(Math.min(y1,y2)<=.107,'Both feet lifted during pivot');
+   raised=Math.max(raised,y1,y2)
+  }
+  assert.ok(raised>.14,'Pivot did not lift a foot');
+  for(let gun=0;gun<4;gun++){
+   actor.root.position.set(0,0,0);actor.root.rotation.y=0;actor.update(0,{player:true,gun});
+   let phase=0;
+   for(let j=0;j<180;j++){
+    const speed=j<45?1.72:j<82?6.25:j<117?8.15:j<142?2.6:0;
+    const side=j>=117&&j<142?-1.3:0,net=Math.hypot(speed,side);
+    phase=(phase+dt*net/strideMeters(net,side/Math.max(.01,net)))%1;
+    actor.root.position.z+=speed*dt;actor.root.position.x+=side*dt;
+    actor.update(dt,{time:j*dt,pin:true,player:true,gun,gait:phase,walk:speed,strafe:-side,
+     sprint:speed>7?1:0,focus:j>=117&&j<142,fire:j===122?1:0,hit:j===133?1:0,
+     hitSide:-.7,reload:j>=142?(j-142)/38:0});
+    scene.updateMatrixWorld(true);
+    for(const bone of bones)assert.ok(bone.matrixWorld.elements.every(Number.isFinite));
+    assert.ok(bones[9].position.x<0&&bones[12].position.x>0,'Crossed boots');
+   }
+  }
+  actor.root.removeFromParent()
+ }
+ console.log('PASS pivot and 36 combinations of stride, sprint, fire, impact and reload')
 });
 
 // Locomotion, audible contacts and camera motion share actual world displacement.
@@ -345,7 +385,7 @@ scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control
  }
  const audio=new Function('window','prefs',source(['footsteps','sound'])+';return makeAudio()')({AudioContext},prefs);
  audio.unlock();
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
   prefs.region=i;
   const buffers=new Set();
   for(let j=0;j<36;j++){
@@ -364,14 +404,15 @@ scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control
  audio.step(8.15);audio.step(1,true,1);audio.cue('slide');audio.cue('vault');
  assert.equal(played.length,n);
  audio.shot(0);assert.equal(played.length,n+1);
- console.log('PASS six surface mixes, step variation, volume and independent mute')
+ console.log('PASS eight surface mixes, step variation, volume and independent mute')
 }
 
 // Drive actual gameplay input through complete 60 Hz matches, including AI,
 // objective changes and post-match accounting. No teleporting or HP overrides.
 scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui','control','engine','combat','mode','hud','lobby','traversal','shoulder','init'],function(){
  init();
- assert.equal(maps.length,6);
+ assert.equal(maps.length,8);
+ assert.ok(maps.every((name,i)=>name&&points[i]?.length===3));
  assert.ok(arms.previewModel().isGroup);
  map={blocks:[{x:0,z:0,w:3,d:.6,h:1.05}]};buildNav();p=playerAt({x:0,z:1.3});
  m={time:2};p.speed=4;p.vz=-4;assert.equal(tryVault(),true);
@@ -384,6 +425,9 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   prefs.region=regionId;prefs.game=game;prefs.dusk=!!regionId;
   const before=prefs.rounds;
   state='play';newGame();
+  assert.equal(world.children.find(o=>o.name===maps[region])?.name,maps[region]);
+  assert.ok(supply.every(pt=>Number.isFinite(pt.x+pt.z)&&!grid[nodeAt(pt)]));
+  assert.equal(new Set(supply.map(nodeAt)).size,4);
   const {team,solo,ops}=m;
   const startingBots=bots.length,initialRadius=m.radius;
   let fireTime=false,wasHit=false,sawEcho=false,sawFog=false,respawned=false;
@@ -408,7 +452,8 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
     const d=dist(p,b);if(d<nearest){target=b;nearest=d}
    }
    // Let opposing squads contest the first flag before returning fire.
-   if(team&&m.time<28)target=null;
+   // Leave the solo bots time to fight each other and expose the shrinking zone.
+   if((team&&m.time<28)||(solo&&m.time<9))target=null;
    firing=ads=!!target&&!m.dead;
    p.yaw=target?bearing(p,target)-p.recoilSide:heading;
    p.pitch=target?Math.atan2(targetHeight(target)-p.eye,nearest)-p.lift:0;
@@ -436,7 +481,8 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   }else if(team){
    assert.equal(startingBots,7);
    assert.ok(flags.size>1&&respawned&&m.duels>0,'Flag rotation or AI respawn failed');
-   assert.ok(fireTime&&wasHit&&sawFog,'No exchange of fire or smoke');
+   assert.ok(fireTime&&sawFog,'No exchange of fire or smoke');
+   assert.ok(wasHit,'Player never hit on '+maps[region]);
    assert.ok(m.blue>=60||m.red>=60||m.left<=0,'Premature team result')
   }else{
    assert.equal(startingBots,11);
@@ -446,6 +492,6 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
   }
   console.log('PASS',maps[region],types[game].name,summary,m.time.toFixed(1)+'s',m.kills,'kills',m.duels,'AI eliminations');
  }
- for(let area of [0,1,2,3,4,5])for(let type of [1,0,2])run(area,type)
+ for(let area of [0,1,2,3,4,5,6,7])for(let type of [1,0,2])run(area,type)
 });
 

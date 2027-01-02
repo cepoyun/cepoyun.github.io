@@ -13,11 +13,11 @@ for(let [name,alias,wt] of [['barlow','Barlow',600],['barlow-condensed','BC',700
  }}
 const html=read('index.tpl').replace('/*THEME*/',()=>read('theme.css')).replace('/*FONTS*/',()=>fonts).replace('<!--LICENSES-->',()=>'<!--\n'+licenses.replace(/--/g,'- -')+'\n-->');
 fs.mkdirSync('dist',{recursive:true});
-for(const file of ['dossier.jpg','weave.jpg'])fs.copyFileSync(file,'dist/'+file);
+for(const file of ['dossier.jpg','weave.jpg','frontier.jpg'])fs.copyFileSync(file,'dist/'+file);
 fs.copyFileSync('expansion.jpg','dist/expansion.jpg');
 fs.copyFileSync('maps.jpg','dist/maps.jpg');
 fs.copyFileSync('cover.jpg','dist/cover.jpg');
 fs.writeFileSync('dist/play.js',out);
 fs.writeFileSync('dist/index.html',html);
-fs.writeFileSync('dist/Strikebound.html',html.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=070"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
+fs.writeFileSync('dist/Strikebound.html',html.replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"','src="data:image/jpeg;base64,'+fs.readFileSync('cover.jpg').toString('base64')+'"').replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=080"></script>',()=>'<script>'+out.replace(/<\/script/gi,'<\\/script')+'</script>'));
 cp.execFileSync('zip',['-9q','Strikebound.zip','Strikebound.html'],{cwd:'dist'});fs.unlinkSync('dist/Strikebound.html');

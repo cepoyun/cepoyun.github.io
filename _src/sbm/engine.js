@@ -90,6 +90,7 @@ function notice(s,duration=1.2){m.notice=s;m.noticeTill=m.time+duration}
 // adjacent heel strike, so vaults and short jumps never double-trigger.
 function land(hardness){
  p.impact=clamp(hardness);
+ if(m.third&&prefs.quality&&fx&&!renderer.cpu)fx.scuff(p.x,p.y,p.z,p.vx,p.vz,p.impact);
  p.air=-.059*p.impact;
  p.stepAt=m.time;
  p.gait=p.gait<.5?.5:0;
@@ -146,6 +147,9 @@ function movement(dt){
  p.run=smooth(p.run,run*clamp((p.speed-3.8)/2.1),10,dt);
  p.sprint=smooth(p.sprint,boost?clamp((p.speed-5.8)/2.15):0,busy?16:10,dt);
  groundCycle(dt,p.speed*dt,lateral);
+ if(m.third&&p.slide>0&&p.ground&&p.speed>2&&prefs.quality&&fx&&!renderer.cpu&&m.time>=(p.scuffAt||0)){
+  p.scuffAt=m.time+.105;fx.scuff(x,p.y,z,p.vx,p.vz,.62)
+ }
  p.air=smooth(p.air,0,14,dt);
  const bob=p.weight*(.010+.004*p.run+.002*p.sprint)*(.84*Math.sin(p.bob*2-.86)+.16*Math.sin(p.bob*4+.25));
  p.eye=p.y+1.62-.67*p.duck+(prefs.stabilize?.18:1)*(p.air+bob*(1-.91*p.aim)+.0031*Math.sin(m.time*2.9)*(1-p.aim));
@@ -169,7 +173,7 @@ function updateEcho(dt){
  e.x=mix(a.x,b.x,f);e.z=mix(a.z,b.z,f);e.y=mix(a.y,b.y,f);e.yaw=a.yaw+wrap(b.yaw-a.yaw)*f;
  ghost.root.visible=dist(p,e)>.84;ghost.root.position.set(e.x,e.y,e.z);ghost.root.rotation.y=pi-e.yaw;
  const stride=(b.gait-a.gait+1.5)%1-.5;
- ghost.update(dt,{time:m.time,walk:mix(a.v,b.v,f),strafe:mix(a.strafe,b.strafe,f),
+ ghost.update(dt,{pin:true,time:m.time,walk:mix(a.v,b.v,f),strafe:mix(a.strafe,b.strafe,f),
   gait:(a.gait+stride*f+1)%1,sprint:mix(a.sprint,b.sprint,f),airborne:a.air,pitch:a.pitch,slide:a.duck,fire:a.fire?1:0})
 }
 function useSmoke(){

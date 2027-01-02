@@ -100,8 +100,8 @@ function updateShoulder(dt,roll){
  p.obstruction=clamp((1.1-focus)*1.6);
  m.third=hero.root.visible=false;
  if(!prefs.third||m.dead||p.aim>.62){p.boom=undefined;return}
- const narrow=W/H<1.15,back=(narrow?2.4:2.2)+.28*p.run+.29*p.sprint,side=narrow?clamp(W/H,.45,.63):.68;
- const x=-back*dx+cy*side,y=.39-back*dy+.094*p.duck,z=-back*dz+sy*side;
+ const narrow=W/H<1.15,back=(narrow?2.4:2.2)+(narrow?.3:.48)*p.run+(narrow?.34:.78)*p.sprint,side=narrow?clamp(W/H,.45,.63):.68;
+ const x=-back*dx+cy*side,y=.39-back*dy+.094*p.duck-(narrow?.064:.23)*p.sprint,z=-back*dz+sy*side;
  let safe=1;
  for(let r=-1;r<=1;r++){
   safe=Math.min(safe,wall(p.x+cy*.135*r,p.eye+(r?-.1:.09),p.z+sy*.135*r,x,y,z,1))
@@ -123,7 +123,7 @@ function updateShoulder(dt,roll){
  camera.fov+=ratio*3.6;
  m.third=hero.root.visible=true;hero.root.position.set(p.x,p.y,p.z);hero.root.rotation.y=pi-yaw;
  const pace=clamp(p.speed/Math.max(.01,Math.hypot(p.vx,p.vz)));
- hero.update(dt,{time:m.time,player:true,gun:p.gun,gait:p.gait,sprint:p.sprint,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,
+ hero.update(dt,{time:m.time,player:true,pin:true,hitSide:p.hitSide,gun:p.gun,gait:p.gait,sprint:p.sprint,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,
   pitch:angle,slide:p.duck,lean:clamp(p.lean,-1,1),focus:!!(p.aim>.05||firing||m.time-p.lastShot<.65),fire:clamp(1-(m.time-p.lastShot)*12),
   hit:p.hurt,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.obstruction*.52,p.swap?Math.sin(p.swap/.44*pi):0),
   airborne:!p.ground,vault:p.vaultWeight})

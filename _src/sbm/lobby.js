@@ -1,10 +1,10 @@
 // All previews reuse match geometry, materials and the renderer. Only draw on changes.
 function chooseRegion(){
- const sub=['Radar üssü ve kıyı rıhtımları','Demiryolu köprüsü ve maden','Yağmurlu kavşak ve metro','Şelale ve orman kalıntıları','Karlı tersane ve yük vinçleri','Saat kulesi ve dar çarşı sokakları'];
+ const sub=['Radar üssü ve kıyı rıhtımları','Demiryolu köprüsü ve maden','Yağmurlu kavşak ve metro','Şelale ve orman kalıntıları','Karlı tersane ve yük vinçleri','Saat kulesi ve dar çarşı sokakları','Kereste sahası ve gözetleme kulesi','Panel sıraları ve alıcı kule'];
  dialog('region','HARİTA SEÇ','<div class="locationList">'+maps.map((name,i)=>{
   const active=i===prefs.region;
   return '<button class="location '+(active?'on':'')+'" data-map="'+i+'" aria-pressed="'+active+'">'+
-   '<span class="tag">0'+(i+1)+(active?' &nbsp; SEÇİLİ':i===2||i===3?' &nbsp; YENİ':'')+'</span><strong>'+name+'</strong><span class="sub">'+sub[i]+'</span></button>'
+   '<span class="tag">0'+(i+1)+(active?' &nbsp; SEÇİLİ':i===6||i===7?' &nbsp; YENİ':'')+'</span><strong>'+name+'</strong><span class="sub">'+sub[i]+'</span></button>'
  }).join('')+'</div>');
  $('content').querySelectorAll('.location').forEach((b,i)=>b.onclick=()=>{prefs.region=i;save();refresh();close()})
 }

@@ -14,6 +14,25 @@ function makeEffects(world){
  const newItem=()=>({p:new T.Vector3(),v:new T.Vector3(),t:0,c:new T.Color()});
  const debris=Array.from({length:110},newItem),traces=Array.from({length:24},newItem);
  let next=0,trace=0,mark=0,dustSlot=0;
+ // Nearby third-person casings reuse the same instanced pass as chips.
+ // Their motion never consumes simulation RNG or adds audio voices.
+ const groundTint=[0xbeb7a2,0xcc956c,0x7baaca,0xbaa486,0xe1eff7,0xe4cda6,0xb89c74,0xedcc97];
+ function expel(origin,yaw,type){
+  const a=debris[next++%debris.length],sn=Math.sin(yaw),cs=Math.cos(yaw);
+  const e=1.06+rnd()*.89;
+  a.p.copy(origin);a.v.set(e*cs-.4*sn,.93+rnd()*.57,e*sn+.4*cs);
+  a.t=a.max=1.24+rnd()*.28;a.shell=true;a.spin=rnd()*6.28;a.bumps=0;
+  a.w=type===3?.021:.013;a.h=type===1?.028:type===3?.065:.047;
+  a.c.setHex(type===3?0xb83718:0xf6ba58)
+ }
+ function scuff(x,y,z,vx,vz,energy){
+  const region=world.userData.climate;
+  if(region===2||!energy)return;
+  const a=puffs[dustSlot++%puffs.length];
+  a.p.set(x,y+.055,z);a.v.set(-vx*.072,.24*energy,-vz*.072);
+  a.t=a.max=.23+energy*.18;a.spin=rnd()*6.28;a.strength=.27*energy;
+  a.o.material.color.setHex(groundTint[region]||0xbeb7a2)
+ }
  function shot(from,to,body,player){
   dir.subVectors(to,from);const length=dir.length();
   if(length<.01)return;dir.multiplyScalar(1/length);
@@ -36,15 +55,15 @@ function makeEffects(world){
    // A compact plume expands away from the contact plane before it settles.
    const a=puffs[dustSlot++%puffs.length];a.p.copy(to).addScaledVector(n,.066);
    a.v.copy(n).multiplyScalar(.66+rnd()*.65);a.v.y+=.42;
-   a.t=a.max=.26+rnd()*.31;a.spin=rnd()*6.28;
-   a.o.material.color.setHex([0xbeb7a2,0xcc956c,0x7baaca,0xbaa486,0xe1eff7,0xe4cda6][world.userData.climate]||0xbeb7a2);
+   a.strength=.59;a.t=a.max=.26+rnd()*.31;a.spin=rnd()*6.28;
+   a.o.material.color.setHex(groundTint[world.userData.climate]||0xbeb7a2);
    tmp.position.copy(to).addScaledVector(n,.017);tmp.quaternion.setFromUnitVectors(axis,n);
    tmp.scale.set(s,s*.93,1);tmp.updateMatrix();marks.setMatrixAt(mark++%84,tmp.matrix);
    marks.count=Math.min(mark,84);marks.instanceMatrix.needsUpdate=true
   }else n.copy(dir).negate();
   for(let i=0;i<(body?5:8);i++){
-   const a=debris[next++%debris.length],glow=!body&&i<(n.y>.9?0:world.userData.climate===4?4:2);
-   a.t=a.max=.1+rnd()*(glow?.16:.38);a.p.copy(to).addScaledVector(n,.042);
+   const a=debris[next++%debris.length],glow=!body&&i<(n.y>.9?0:world.userData.climate===6?0:world.userData.climate===4||world.userData.climate===7?4:2);
+   a.shell=false;a.t=a.max=.1+rnd()*(glow?.16:.38);a.p.copy(to).addScaledVector(n,.042);
    a.v.set(rnd()*3-1.5,rnd()*3-.52,rnd()*3-1.5).addScaledVector(n,.6+rnd()*1.8);
    if(glow)a.v.multiplyScalar(1.75);
    a.w=glow?.016:.025+rnd()*.036;a.h=glow?.095:rnd()*.035+.029;
@@ -59,7 +78,19 @@ function makeEffects(world){
    if(light){
     const head=a.l*(1-f*.95),tail=Math.max(0,head-Math.min(6,a.l*.35));
     tmp.position.copy(a.p).addScaledVector(a.v,(head+tail)*.5);
-    tmp.scale.set(.018,.018,head-tail);tmp.quaternion.setFromUnitVectors(axis,a.v)
+    tmp.scale.set(.012,.012,head-tail);tmp.quaternion.setFromUnitVectors(axis,a.v)
+   }else if(a.shell){
+    a.p.addScaledVector(a.v,dt);a.v.y-=9.81*dt;
+    if(a.p.y<.009){
+      a.p.y=.009;
+      if(++a.bumps>2)a.v.set(0,0,0);
+      else{a.v.y*=-.31;a.v.x*=.64;a.v.z*=.64}
+    }
+    const phase=a.spin+27*a.t;
+    tmp.position.copy(a.p);
+    tmp.rotation.set(a.bumps>1?0:phase,a.bumps>1?a.spin:phase*.66,0);
+    const decay=Math.min(1,f*4);
+    tmp.scale.set(a.w*decay,a.w*decay,a.h*decay);pool.setColorAt(count,a.c)
    }else{
     a.p.addScaledVector(a.v,dt);a.v.y-=11*dt;if(a.p.y<.008){a.t=0;continue}
     tmp.position.copy(a.p);dir.copy(a.v).normalize();tmp.quaternion.setFromUnitVectors(axis,dir);
@@ -148,7 +179,7 @@ function makeEffects(world){
    a.t=Math.max(0,a.t-dt);const f=a.t/a.max,o=a.o;
    o.visible=a.t>0;if(!o.visible)continue;
    a.p.addScaledVector(a.v,dt);a.v.multiplyScalar(Math.exp(-dt*5));a.p.y+=.16*dt;
-   o.position.copy(a.p);o.scale.setScalar(.075+.91*(1-f*f));o.material.rotation=a.spin+f*.86;o.material.opacity=.59*f*f
+   o.position.copy(a.p);o.scale.setScalar(.075+.91*(1-f*f));o.material.rotation=a.spin+f*.86;o.material.opacity=a.strength*f*f
   }
   batch(debris,spark,dt,false);batch(traces,streak,dt,true);
   if(time>0){time=Math.max(0,time-dt);pulse.scale.setScalar(.5+(1-time/.93)*17);pulse.material.opacity=time*.55;pulse.visible=time>0}
@@ -161,5 +192,5 @@ function makeEffects(world){
  function dispose(){
   root.removeFromParent();texture.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh)o.geometry.dispose();o.material?.dispose()})
  }
- reset();return {reset,update,scan,shot,fog,dispose}
+ reset();return {reset,update,scan,shot,expel,scuff,fog,dispose}
 }

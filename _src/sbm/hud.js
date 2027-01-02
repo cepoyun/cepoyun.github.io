@@ -41,7 +41,7 @@ const fieldDisplay=(()=>{
   const side=740;
   atlas.width=atlas.height=side;
   ag.save();ag.translate(side/2,side/2);ag.scale(10,10);
-  const colorway=[['#162b35','#65818d','#37525e'],['#342c29','#8b7261','#5c4b42'],['#121b34','#62b1cf','#495572'],['#132b28','#bba87b','#4e6856'],['#183245','#99b9cd','#58748a'],['#302729','#be905f','#745645']][prefs.region];
+  const colorway=[['#162b35','#65818d','#37525e'],['#342c29','#8b7261','#5c4b42'],['#121b34','#62b1cf','#495572'],['#132b28','#bba87b','#4e6856'],['#183245','#99b9cd','#58748a'],['#302729','#be905f','#745645'],['#152829','#8faf9a','#426258'],['#2f332f','#d0ab79','#467b93']][prefs.region];
   ag.fillStyle=colorway[0];ag.fillRect(-37,-37,74,74);
   for(let i=0;i<2;i++){
    for(const b of map.blocks){

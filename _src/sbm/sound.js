@@ -220,8 +220,8 @@ function makeAudio(){
   const buf=ctx.createBuffer(1,pcm.length,rate),out=buf.getChannelData(0);
   // Less high-end on soft ground. The short scuff sits under the heel,
   // never an additional impact, loop, or pitched tone.
-  const brightness=[.75,.58,.69,.44,.36,.83][region]??.68;
-  const grit=[.036,.12,.072,.145,.18,.034][region]??.06;
+  const brightness=[.75,.58,.69,.44,.36,.83,.49,.79][region]??.68;
+  const grit=[.036,.12,.072,.145,.18,.034,.14,.061][region]??.06;
   let mid=0,bass=0,air=0;
   for(let i=0;i<out.length;i++){
    const y=curve[pcm.charCodeAt(i)];
@@ -234,7 +234,7 @@ function makeAudio(){
  }
  function step(speed=2,landing=false,force=0,foot=0){
   if(!ctx||!on||!prefs.footVolume)return;
-  const region=prefs.region,soft=region===1||region===3||region===4;
+  const region=prefs.region,soft=region===1||region===3||region===4||region===6;
   side=foot||-side;
   const bank=soft?1:0;
   // Draw from six variations without repeating the prior heel strike.
@@ -259,6 +259,6 @@ function makeAudio(){
   flightGain=v;if(running&&rotor)target(rotor.gain,.62*v,.12)
  }
  function pass(pan){if(ctx&&on)play(cueBuffer('pass'),.38,pan||white(),1+white()*.08,true)}
- function impact(region,d){if(ctx&&on)play(cueBuffer(region===4||region===2?'tin':'rock'),.35/(1+d*.09),white()*.15,1+white()*.14,true)}
+ function impact(region,d){if(ctx&&on)play(cueBuffer(region===4||region===2||region===7?'tin':'rock'),.35/(1+d*.09),white()*.15,1+white()*.14,true)}
  return {unlock,enable,ambient,shot,step,cue,helicopter,pass,impact}
 }

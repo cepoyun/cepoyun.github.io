@@ -18,10 +18,11 @@ function softwareView(canvas){
  const rgb=(r,g,b)=>0xff000000|Math.min(255,r)|Math.min(255,g)<<8|Math.min(255,b)<<16;
  function bg(){
  depth.fill(0);
- const dusk=prefs.dusk,ice=prefs.region===4,city=prefs.region===2,jungle=prefs.region===3,mid=h*.5+zoom*Math.tan(camera.rotation.x);
+ const dusk=prefs.dusk,ice=prefs.region===4,city=prefs.region===2,jungle=prefs.region===3,pine=prefs.region===6,solar=prefs.region===7,mid=h*.5+zoom*Math.tan(camera.rotation.x);
  for(let y=0;y<h;y++){
  const t=clamp((mid-y)/(h*.64));
- const c=city?(dusk?rgb(35-t*25,45-t*25,80-t*42):rgb(92-t*60,116-t*68,149-t*82)):jungle&&!dusk?rgb(200-117*t,231-66*t,225-38*t):y>mid?rgb(44,119,143):ice?(dusk?rgb(146-125*t,173-132*t,204-126*t):rgb(212-97*t,225-83*t,242-71*t)):dusk?rgb(255-187*t,172-92*t,104+21*t):rgb(214-151*t,232-107*t,242-49*t);
+ const c=pine?(dusk?rgb(246-192*t,183-99*t,138-41*t):rgb(218-116*t,228-90*t,226-75*t)):
+ solar?(dusk?rgb(255-188*t,163-83*t,85+30*t):rgb(247-185*t,237-94*t,218-13*t)):city?(dusk?rgb(35-t*25,45-t*25,80-t*42):rgb(92-t*60,116-t*68,149-t*82)):jungle&&!dusk?rgb(200-117*t,231-66*t,225-38*t):y>mid?rgb(44,119,143):ice?(dusk?rgb(146-125*t,173-132*t,204-126*t):rgb(212-97*t,225-83*t,242-71*t)):dusk?rgb(255-187*t,172-92*t,104+21*t):rgb(214-151*t,232-107*t,242-49*t);
  pix.fill(c,y*w,y*w+w)
  }}
  function texture(m){
@@ -152,15 +153,16 @@ function softwareView(canvas){
  if(u<-.00001||v<-.00001||u+v>1.00001)continue;
  const ea=az*u,eb=bz*v,ec=cz*(1-u-v),z=ea+eb+ec;
  if(z<=depth[i]&&!scan)continue;
- let col=solid;
+ let col=solid,opacity=alpha;
  if(tex){
  const s=(a.u*ea+b.u*eb+c.u*ec)/z,t=(a.v*ea+b.v*eb+c.v*ec)/z;
  const j=4*((tex.b-1-Math.floor((t-Math.floor(t))*tex.b))*tex.a+Math.floor((s-Math.floor(s))*tex.a)),d=tex.data;
- if(d[j+3]<84)continue;
+ if(alpha<.95){opacity*=d[j+3]/255;if(opacity<.02)continue}
+ else if(d[j+3]<84)continue;
  col=rgb(red*d[j]/255,green*d[j+1]/255,blue*d[j+2]/255)
  }
- if(alpha<.95){
- const k=pix[i];col=rgb(mix(k&255,col&255,alpha),mix((k>>8)&255,(col>>8)&255,alpha),mix((k>>16)&255,(col>>16)&255,alpha))
+ if(opacity<.95){
+ const k=pix[i];col=rgb(mix(k&255,col&255,opacity),mix((k>>8)&255,(col>>8)&255,opacity),mix((k>>16)&255,(col>>16)&255,opacity))
  }
  if(!scan)depth[i]=z;pix[i]=col
  }}

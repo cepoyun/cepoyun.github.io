@@ -96,6 +96,10 @@ function shoot(){
  if(!p.ammo[id]){reload();if(!p.reload){S.cue('empty');p.shootIn=.36;notice('MERMİ BİTTİ  •  SİLAH DEĞİŞTİR')}return}
  p.ammo[id]--;m.shots++;p.lastShot=m.time;p.shootIn=g.delay+Math.min(0,p.shootIn);p.shield=0;
  arms.flash();S.shot(id);
+ if(m.third&&prefs.quality&&!renderer.cpu){
+  const breech=hero.muzzle.parent.localToWorld(new V(-.034,.022,.253));
+  fx.expel(breech,p.yaw,id)
+ }
  const count=pump?9:1,spread=g.spread*(pump?mix(1,.73,p.aim):mix(1,.095,p.aim)*(1+p.speed*.09+p.kick*.8));
  let scored=false;
  for(let i=0;i<count;i++){
@@ -115,7 +119,7 @@ function shoot(){
   if(i===0&&distance<30)S.impact(prefs.region,distance);
   continue
  }
- const b=target;b.hit=1;b.hitByPlayer=m.time;b.alert=true;b.search={x:p.x,z:p.z};b.alertTill=m.time+4;
+ const b=target;b.hit=1;b.hitSide=Math.sin(yaw-b.yaw);b.hitByPlayer=m.time;b.alert=true;b.search={x:p.x,z:p.z};b.alertTill=m.time+4;
  b.hp-=g.damage*(head?1.82:1)*clamp(1-Math.max(0,distance-g.fall)*(pump?.052:.011),pump?.21:.62,1);
  if(!scored){m.hits++;scored=true;p.hit=1;S.cue(head?'head':'hit')}
  if(head)p.head=1;
@@ -168,7 +172,7 @@ function spawn(i,ally=false,alert=false,slot=-1){
   actor=free.find(x=>x.person!==prefs.operator&&!bots.some(b=>b.actor.person===x.person))||free.find(x=>x.person!==prefs.operator)||free[0]
  }
  if(!actor)return null;
- const home=snap(map.spawns[i]),b={...home,actor,site:i,slot,ally,home,yaw:bearing(home,p),pitch:0,hp:100,hit:0,fire:0,crouch:0,seen:false,alert,alertTill:0,hitByPlayer:-9,shield:0,detect:0,next:rand(.5,1.75),lastShot:-9,ammo:rand(13,22)|0,reload:0,walk:0,strafe:0,turn:rand(0,tau),burst:4,anim:0,down:0};
+ const home=snap(map.spawns[i]),b={...home,actor,site:i,slot,ally,home,yaw:bearing(home,p),pitch:0,hp:100,hit:0,fire:0,crouch:0,seen:false,alert,alertTill:0,hitByPlayer:-9,shield:0,detect:0,next:rand(.5,1.75),lastShot:-9,ammo:rand(13,22)|0,reload:0,walk:0,strafe:0,turn:rand(0,tau),burst:4,anim:0,down:0,cycle:(i*.38)%1,vx:0,vz:0};
  bots.push(b);actor.root.visible=true;actor.root.position.set(b.x,0,b.z);actor.root.rotation.y=pi-b.yaw;actor.update(0,{time:m.time});return b
 }
 function targetHeight(t){return t===p?p.eye-.22:t===echo?t.y+1.25:1.32-t.crouch*.43}
@@ -198,6 +202,8 @@ function botShoot(b,t){
  const pan=Math.sin(bearing(p,b)-p.yaw);S.shot(b.site%2,(b.seen?.5:.22)/(1+q*.073),pan);
  const from=new V(b.x+.43*Math.sin(b.yaw),1.38-b.crouch*.39,b.z-.43*Math.cos(b.yaw));
  b.actor.muzzle.getWorldPosition(from);
+ if(b.seen&&q<11&&prefs.quality&&!renderer.cpu)
+  fx.expel(b.actor.muzzle.parent.localToWorld(new V(-.034,.022,.253)),b.yaw,b.site%2);
  const end=new V(t.x,targetHeight(t),t.z);
  if(miss){end.x+=rand(-1.4,1.4);end.y+=rand(-.86,1.05);end.z+=rand(-1,1)}
  if(miss){
@@ -208,8 +214,8 @@ function botShoot(b,t){
  }
  fx.shot(from,end,hit,false);
  if(!hit)return;
- if(isMe){p.hp-=rand(.8,1.16)*[6.5,9.8,14][prefs.diff];p.lastHurt=m.time;p.hurt=1;p.shock=clamp(p.shock+pan*.025,-.045,.045);m.damage.push({yaw:bearing(p,b),t:m.time});S.cue('hurt')}
- else{t.hit=1;t.hp-=rand(15,23);t.alert=true;
+ if(isMe){p.hitSide=-pan;p.hp-=rand(.8,1.16)*[6.5,9.8,14][prefs.diff];p.lastHurt=m.time;p.hurt=1;p.shock=clamp(p.shock+pan*.025,-.045,.045);m.damage.push({yaw:bearing(p,b),t:m.time});S.cue('hurt')}
+ else{t.hit=1;t.hitSide=Math.sin(b.yaw-t.yaw);t.hp-=rand(15,23);t.alert=true;
  if(t.hp<=0){m.duels++;if(m.team&&!t.ally&&t.hitByPlayer>m.time-4){notice('ASİST   +20 TP');m.assists++}}}
 }
 function chooseCover(b,t){
@@ -231,7 +237,7 @@ function botTick(dt){
  const b=bots[i],a=b.actor;
  if(b.hp<=0){
  b.down+=dt;
- if(b.down<=1.25)a.update(dt,{time:m.time,death:clamp(b.down/.89),crouch:b.crouch});
+ if(b.down<=1.25)a.update(dt,{time:m.time,hitSide:b.hitSide,death:clamp(b.down/.89),crouch:b.crouch});
  if(b.down>1.24)a.root.position.y=-clamp((b.down-1.24)*1.5)*.81;
  if(b.down>2.05)a.root.visible=false;
  if(m.team&&b.down>4){bots.splice(i,1);spawnTeam(b.ally,b.slot)}
@@ -276,20 +282,28 @@ function botTick(dt){
  const d=dist(b,o);if(d<1.08){const k=(1.08-d)*4/Math.max(.01,d);vx+=(b.x-o.x)*k;vz+=(b.z-o.z)*k}
  }
  if(dp<.94&&p.hp>0){vx+=(b.x-p.x)*3;vz+=(b.z-p.z)*3}
- let x=b.x,z=b.z;move(b,vx*dt,vz*dt,.32);vx=(b.x-x)/dt;vz=(b.z-z)/dt;
+ // Preserve a little momentum through changes in target and cover.
+ const brake=vx*b.vx+vz*b.vz<=0||vx*vx+vz*vz<b.vx*b.vx+b.vz*b.vz;
+ const response=1-Math.exp(-dt*(skid<1?27:brake?24:14));
+ vx=b.vx+(vx-b.vx)*response;vz=b.vz+(vz-b.vz)*response;
+ if(vx*vx+vz*vz<.0016)vx=vz=0;
+ let x=b.x,z=b.z;move(b,vx*dt,vz*dt,.32);b.vx=vx=(b.x-x)/dt;b.vz=vz=(b.z-z)/dt;
  const dir=t?bearing(b,t):angle;
  b.yaw+=wrap(dir-b.yaw)*clamp(dt*(t?12:8));
  b.pitch=smooth(b.pitch,t?Math.atan2(targetHeight(t)-1.43,dist(b,t)):0,9,dt);
  b.low=smooth(b.low||0,b.reload||speed<1.5&&Math.sin(time*1.6+b.turn)>.63?1:0,9,dt);
  b.crouch=mix(b.low,1.44,b.slide);
- b.lean=smooth(b.lean||0,clamp((Math.cos(b.yaw)*vx+Math.sin(b.yaw)*vz)*.32,-1,1),11,dt);
+ const across=Math.cos(b.yaw)*vx+Math.sin(b.yaw)*vz,along=Math.sin(b.yaw)*vx-Math.cos(b.yaw)*vz;
+ const travelled=Math.hypot(vx,vz);
+ if(travelled>.03&&b.slide<.2)b.cycle=(b.cycle+dt*travelled/strideMeters(travelled,across/travelled,b.low))%1;
+ b.lean=smooth(b.lean||0,clamp(across*.32,-1,1),11,dt);
  if(t&&!b.reload&&time>b.next&&Math.abs(wrap(dir-b.yaw))<.17&&sight(b,1.42-.41*b.crouch,t,targetHeight(t)))botShoot(b,t);
  if(time>=(b.checkSight||0)){b.seen=sight(p,p.eye,b,1.46-b.crouch*.41);b.checkSight=time+(dp<12?.05:.098)}
  a.root.position.set(b.x,0,b.z);a.root.rotation.y=pi-b.yaw;b.anim+=dt;
  const ahead=(b.x-p.x)*Math.sin(p.yaw)-(b.z-p.z)*Math.cos(p.yaw);
  const skip=ahead< -1||!b.seen&&!echo&&!b.scanned;
  if(b.anim>=(skip?.082:dp>26?.038:dp>15?.026:.0155)||b.fire>.6||!!echo!==!!b.scanned){
- a.update(b.anim,{time,focus:!!t,walk:Math.sin(b.yaw)*vx-Math.cos(b.yaw)*vz,strafe:Math.cos(b.yaw)*vx+Math.sin(b.yaw)*vz,pitch:b.pitch,fire:b.fire,hit:b.hit,death:0,crouch:b.low,lean:b.lean,slide:b.slide,echo:!!echo&&!b.ally,reload:b.reload?1-b.reload/1.77:0});b.anim=0;b.scanned=!!echo
+ a.update(b.anim,{time,focus:!!t,walk:along,strafe:across,pin:dp<17,gait:b.cycle,hitSide:b.hitSide,pitch:b.pitch,fire:b.fire,hit:b.hit,death:0,crouch:b.low,lean:b.lean,slide:b.slide,echo:!!echo&&!b.ally,reload:b.reload?1-b.reload/1.77:0});b.anim=0;b.scanned=!!echo
  }
  }
 }
