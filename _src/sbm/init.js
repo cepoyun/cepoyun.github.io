@@ -36,3 +36,13 @@ $('diff').onclick=()=>picker('diff','ZORLUK SEÇ',diffs.map((name,i)=>['',name,[
 $('rank').onclick=career;$('start').onclick=begin;$('joinRoom').onclick=openRoom;
 function backAction(){if(editing){endEdit(false);return true}if(panel){$('close').click();return true}if(state==='play'){if(m.largeMap)m.largeMap=false;else pause();return true}if(state==='result'){home();return true}return state==='load'}
 window.backAction=backAction;window.gamePause=pause;refresh();
+
+// An invitation pre-fills the dialog. Connecting always requires a tap.
+function invitation(){
+ const m=window.location?.hash.match(/^#oda=(\d{8})$/);
+ if(!m||state!=='home'||panel)return;
+ openRoom(m[1]);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+window.addEventListener('hashchange',invitation);
+invitation();

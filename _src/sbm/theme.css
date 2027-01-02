@@ -232,3 +232,10 @@
 .menuTrack h3{margin-top:.22rem}
 #musicNext{min-height:3.35rem;gap:.68em}
 #musicNext svg{width:1.16em;height:1.16em;color:var(--hot)}
+#spin:not([hidden])~#fileTools{bottom:.78rem;align-items:flex-start}
+#spin:not([hidden])~#fileTools:has(+ #fileTip:not([hidden])) #backView{position:absolute;bottom:0;right:0;min-width:5.2rem}
+#spin:not([hidden])~#fileTools #backView[aria-pressed="true"]{color:#0a1722;background:var(--hot)}
+@media(max-width:600px),(max-height:420px){
+ #spin:not([hidden])~#fileTools{left:.4rem;right:.4rem;gap:2px}
+ #spin:not([hidden])~#fileTools button{font-size:1rem;letter-spacing:.035em;padding-inline:.5em}
+}

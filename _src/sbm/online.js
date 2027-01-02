@@ -35,7 +35,7 @@ function onlineSpawn(r){
   if(r.life)message('YENİDEN DOĞDUN  •  2 SN KORUMA',1.45)
  }else{
   const b=r.avatar;
-  Object.assign(b,{x:a[1],y:a[2],z:a[3],yaw:a[4],hp:100,down:0,fire:0,hit:0,anim:0,lastShot:-9,crouch:0});
+  Object.assign(b,{x:a[1],y:a[2],z:a[3],yaw:a[4],hp:100,down:0,fire:0,hit:0,anim:0,dx:0,dz:0,phase:a[9],slope:a[5],slide:a[6],boost:0,lastShot:-9,crouch:0});
   b.actor.root.position.set(b.x,b.y,b.z);b.actor.root.rotation.y=pi-b.yaw;
   b.actor.update(0,{time:m.time,gun:a[7]});b.actor.root.visible=!r.left
  }
@@ -139,7 +139,7 @@ function applySeats(){
 }
 function readSnapshot(msg){
  const {list,t}=msg;
- if(!Number.isInteger(t)||t<0||t>roundLength*1000||!Array.isArray(list)||list.length!==match.seats.length||
+ if(!Number.isInteger(t)||(match.started&&t<Math.round(match.elapsed*1000))||t<0||t>roundLength*1000||!Array.isArray(list)||list.length!==match.seats.length||
   !list.every(q=>Array.isArray(q)&&q.length===12&&legalPose(q[0])&&
   q.slice(1).every(v=>Number.isFinite(v)&&v>=0&&v<=30000)&&q[1]<=100&&q[2]<=roundLength+4&&
   q[3]<=roundLength+2&&q[4]<=1&&q[5]<=roundGoal&&q[6]<=roundGoal&&q[8]<=q[5]&&q[10]<=q[9]))return;
@@ -237,7 +237,7 @@ function showNetworkShot(e){
 }
 function onlineTick(dt){
  if(!match)return;
- if(!match.started){gyroTick(dt);return}
+ if(!match.started||net?.reconnecting){gyroTick(dt);return}
  if(!m.dead){gyroTick(dt);movement(dt);weaponTick(dt)}
  if(!match)return;
  for(const r of match.seats){
@@ -251,14 +251,20 @@ function onlineTick(dt){
   const dx=a[1]-b.x,dz=a[3]-b.z,f=1-Math.exp(-22*dt);
   const speed=Math.min(1,9*dt/(.0001+f*Math.hypot(dx,dz))),vx=dx*f*speed/dt,vz=dz*f*speed/dt;
   b.x+=dx*f;b.y+=(a[2]-b.y)*f;b.z+=dz*f;b.yaw+=wrap(a[4]-b.yaw)*f;
-  b.crouch=a[6]*1.52;b.fire=Math.max(0,b.fire-dt*11);b.hit=Math.max(0,b.hit-dt*5);
+  // Replicated poses arrive at ~15 Hz. Use the shorter arc at the stride
+  // boundary and damp decoded speeds so the elbows do not pulse per packet.
+  const blend=1-Math.exp(-15*dt);
+  b.phase=(b.phase+((a[9]-b.phase+1.5)%1-.5)*f+1)%1;
+  b.dx+=(vx-b.dx)*blend;b.dz+=(vz-b.dz)*blend;
+  b.slope+=(a[5]-b.slope)*f;b.slide+=(a[6]-b.slide)*f;b.boost+=(a[10]-b.boost)*blend;
+  b.crouch=b.slide*1.52;b.fire=Math.max(0,b.fire-dt*11);b.hit=Math.max(0,b.hit-dt*5);
   if(m.time>=(b.checkSight||0)){b.seen=sight(p,p.eye,b,b.y+1.45-b.crouch*.42);b.checkSight=m.time+.09}
   rig.root.position.set(b.x,b.y,b.z);rig.root.rotation.y=pi-b.yaw;
   b.anim+=dt;
   if(b.anim>=(b.seen&&dist(p,b)<25?.016:.05)||b.fire>.7){
    const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);
-   rig.update(b.anim,{time:m.time,gun:a[7],walk:sy*vx-cy*vz,strafe:cy*vx+sy*vz,pitch:a[5],slide:a[6],
-    focus:!!(a[8]>.2||m.time-b.lastShot<.65),fire:b.fire,hit:b.hit,gait:a[9],sprint:a[10],airborne:!!a[11],
+   rig.update(b.anim,{time:m.time,gun:a[7],walk:sy*b.dx-cy*b.dz,strafe:cy*b.dx+sy*b.dz,pitch:b.slope,slide:b.slide,
+    focus:!!(a[8]>.2||m.time-b.lastShot<.65),fire:b.fire,hit:b.hit,gait:b.phase,sprint:b.boost,airborne:!!a[11],
     reload:a[12],vault:a[13],pin:true});b.anim=0
   }
  }

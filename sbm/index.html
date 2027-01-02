@@ -368,6 +368,13 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 .menuTrack h3{margin-top:.22rem}
 #musicNext{min-height:3.35rem;gap:.68em}
 #musicNext svg{width:1.16em;height:1.16em;color:var(--hot)}
+#spin:not([hidden])~#fileTools{bottom:.78rem;align-items:flex-start}
+#spin:not([hidden])~#fileTools:has(+ #fileTip:not([hidden])) #backView{position:absolute;bottom:0;right:0;min-width:5.2rem}
+#spin:not([hidden])~#fileTools #backView[aria-pressed="true"]{color:#0a1722;background:var(--hot)}
+@media(max-width:600px),(max-height:420px){
+ #spin:not([hidden])~#fileTools{left:.4rem;right:.4rem;gap:2px}
+ #spin:not([hidden])~#fileTools button{font-size:1rem;letter-spacing:.035em;padding-inline:.5em}
+}
 
 #drawer[data-kind="room"] .panel{width:min(55rem,92vw);padding:1.1rem 1.5rem 1.4rem}
 #drawer[data-kind="room"] #content{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
@@ -420,6 +427,12 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
  #drawer[data-kind="room"] #content{gap:.58rem}
  .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
  .roomPlayer .idPhoto{width:3.05rem}
+}
+#drawer[data-kind="room"] #roomLink{font-size:1.13rem}
+@media(max-width:390px){
+ #drawer[data-kind="room"] .roomStrip{gap:.5rem}
+ #drawer[data-kind="room"] #roomCopy{min-width:0}
+ #drawer[data-kind="room"] #roomInvite{font-size:1.6rem}
 }
 
 /* Post-match report. Keep the score and actions in view while the ranks scroll. */
@@ -560,7 +573,7 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=092"></script><!--
+<script src="play.js?v=0100"></script><!--
 The MIT License
 
 Copyright © 2010-2023 three.js authors

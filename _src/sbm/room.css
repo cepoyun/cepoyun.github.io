@@ -50,3 +50,9 @@
  .roomMap.location{min-height:4.7rem;padding:.45rem .95rem}
  .roomPlayer .idPhoto{width:3.05rem}
 }
+#drawer[data-kind="room"] #roomLink{font-size:1.13rem}
+@media(max-width:390px){
+ #drawer[data-kind="room"] .roomStrip{gap:.5rem}
+ #drawer[data-kind="room"] #roomCopy{min-width:0}
+ #drawer[data-kind="room"] #roomInvite{font-size:1.6rem}
+}

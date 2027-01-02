@@ -1,14 +1,18 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.9.2
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.10.0
 
 ## Çevrim içi takım maçı
 
-Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. Herkes 0.10.0 sürümünü kullanmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
-- Özel odalar PeerJS üzerinden eşleşir. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bağlantı kurulurken mevcut PeerJS aktarıcıları için UDP ile birlikte TCP de denenir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
+- Özel odalar PeerJS üzerinden eşleşir. Aynı tarayıcıdaki sekmeler destekleniyorsa BroadcastChannel kullanır ve katılımcının ekranında **Aynı tarayıcı** yazar. Ayrı cihazlarda **WebRTC** görünür. Oyun verileri WebRTC ile oyuncular ve kurucu arasında iletilir. IP adresin bağlantı kurduğun oyuncuya görünebilir. Bağlantı kurulurken mevcut PeerJS aktarıcıları için UDP ile birlikte TCP de denenir. Bazı ağlar bağlantıyı kısıtlayabilir. Genel eşleştirme, kalıcı sunucu ve bulut sıralaması yoktur. Kurucunun tarayıcısı hasarı, süreyi ve sonuçları hesaplar. Bu mod arkadaşlar arasındaki maçlar içindir.
+
+### Kısa bağlantı kesintileri
+
+Sekmeyi kapatma veya yenileme. Maç sırasında kesinti olursa oyun otomatik olarak bağlantıyı yenilemeyi dener. Kurucu son oyun paketinden itibaren 15 saniye boyunca oyuncunun yerini korur. Katılım anahtarı geçici olarak bellekte tutulur. Yeniden bağlanınca takım, skor ve kurucunun onayladığı son konum kullanılır. Maç bu sırada devam eder. Oda hizmeti kesilirse kurucu aynı kodla yeniden bağlanmayı dener. Cihazlar arasında bağlantıyı engelleyen ağlarda farklı bir bağlantı deneyebilirsin.
 
 ## Maç raporu
 
@@ -41,7 +45,7 @@ Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla s
 | 07 · Çam Sırtı | Kereste sahası, bıçkıhane ve gözetleme kulesi |
 | 08 · Güneş Santrali | Alıcı kule, güneş panelleri ve trafo |
 
-Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
+Operatör menüsünde Atlas, Rook, Onyx, Vega, Baron, Kaya, Flint, Ash ve Frost arasından seçim yapabilirsin. **3B Model** düğmesine basıp parmağınla sürükleyerek karakteri döndür. **Sırt** düğmesiyle çantayı ve ekipmanı görebilirsin. **Tam Boy** görünümünde karakteri döndürerek yürüyüşünü, koşusunu ve deparını karşılaştır. Seçimin görünüşü değiştirir. Her operatör aynı sağlık ve silah değerleriyle başlar. Frekans Hattı’nda sekiz farklı operatör sahaya çıkar. Yeniden doğan oyuncular aynı görünümü korur.
 
 Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg kullanılır. Uzakta daha az ayrıntılı modeller çizilir. Eski üç operatörün kayıt sırası korunur.
 
@@ -72,7 +76,7 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 - arena.js sekiz ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
 - music.js, watch-1.mp3 ve watch-2.mp3 ile menü müziğini yönetir.
 - footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
-- room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
+- transport.js, room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
 - engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
 - soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
 - ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.

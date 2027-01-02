@@ -8,9 +8,44 @@ function makeEffects(world){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;mesh.count=0;root.add(mesh);
   return mesh
  }
- const spark=instances(new T.BoxGeometry(),new T.MeshBasicMaterial({toneMapped:false}),110);
+ // Tapered fragments with baked facet shading. Their long axis follows
+ // velocity and the same mesh doubles as a spinning casing.
+ const chip=new T.CylinderGeometry(.28,.52,1,5).rotateX(Math.PI/2);
+ const tones=[],normals=chip.attributes.normal;
+ for(let i=0;i<normals.count;i++){
+  const v=.63+.24*normals.getY(i)-.17*normals.getX(i)+.17*normals.getZ(i);
+  tones.push(v,v,v)
+ }
+ chip.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+ const spark=instances(chip,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),110);
  const streak=instances(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffcb73,blending:T.AdditiveBlending,transparent:true,opacity:.74,depthWrite:false}),24);
- const marks=instances(new T.CircleGeometry(1,9),new T.MeshBasicMaterial({color:0x322821,transparent:true,opacity:.78,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),84);
+ // One mipmapped decal for the entire pool. A fractured outer ring
+ // blends with the wall, leaving a much smaller, recessed dark core.
+ const cut=document.createElement('canvas');cut.width=cut.height=128;
+ const ink=cut.getContext('2d');
+ ink.translate(64,64);
+ const stain=ink.createRadialGradient(0,0,5,0,0,62);
+ stain.addColorStop(0,'#120f0dff');stain.addColorStop(.44,'#241c16a5');stain.addColorStop(1,'#1e191300');
+ ink.fillStyle=stain;ink.fillRect(-64,-64,128,128);
+ for(let i=0;i<45;i++){
+  const a=i*2.4,r=12+rnd()*15,h=4+rnd()**3*26;
+  ink.save();ink.rotate(a);ink.translate(0,r);
+  ink.fillStyle=Math.cos(a)>0?'#eadabea6':'#6a625795';
+  ink.beginPath();ink.moveTo(-5,0);ink.lineTo(rnd()*6,h);ink.lineTo(5,4);ink.fill();
+  if(i%5===0){
+   ink.strokeStyle='#21180fb0';ink.lineWidth=1.2;
+   ink.beginPath();ink.moveTo(0,0);ink.lineTo(-4,12);ink.lineTo(1,16);ink.lineTo(-6,28);ink.stroke()
+  }
+  ink.restore()
+ }
+ ink.fillStyle='#110e0c';ink.beginPath();
+ for(let i=0;i<21;i++){
+  const a=i*.3,r=11+rnd()*7;ink.lineTo(Math.sin(a)*r,Math.cos(a)*r)
+ }
+ ink.fill();
+ const hole=new T.CanvasTexture(cut);hole.colorSpace=T.SRGBColorSpace;
+ const marks=instances(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:hole,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),84);
+ const tangent=new T.Vector3(),shade=new T.Color();
  const newItem=()=>({p:new T.Vector3(),v:new T.Vector3(),t:0,c:new T.Color()});
  const debris=Array.from({length:110},newItem),traces=Array.from({length:24},newItem);
  let next=0,trace=0,mark=0,dustSlot=0;
@@ -31,7 +66,7 @@ function makeEffects(world){
   const a=puffs[dustSlot++%puffs.length];
   a.p.set(x,y+.055,z);a.v.set(-vx*.072,.24*energy,-vz*.072);
   a.t=a.max=.23+energy*.18;a.spin=rnd()*6.28;a.strength=.27*energy;
-  a.o.material.color.setHex(groundTint[region]||0xbeb7a2)
+  a.c.setHex(groundTint[region]||0xbeb7a2)
  }
  function shot(from,to,body,player){
   dir.subVectors(to,from);const length=dir.length();
@@ -51,23 +86,31 @@ function makeEffects(world){
     break
    }
    if(!n.lengthSq())return;
-   const s=.035+rnd()*.018;
+   const s=.049+rnd()*.02;
+   tangent.copy(dir).addScaledVector(n,-dir.dot(n));
    // A compact plume expands away from the contact plane before it settles.
    const a=puffs[dustSlot++%puffs.length];a.p.copy(to).addScaledVector(n,.066);
-   a.v.copy(n).multiplyScalar(.66+rnd()*.65);a.v.y+=.42;
+   a.v.copy(n).multiplyScalar(.66+rnd()*.65).addScaledVector(tangent,1.2);a.v.y+=.42;
    a.strength=.59;a.t=a.max=.26+rnd()*.31;a.spin=rnd()*6.28;
-   a.o.material.color.setHex(groundTint[world.userData.climate]||0xbeb7a2);
-   tmp.position.copy(to).addScaledVector(n,.017);tmp.quaternion.setFromUnitVectors(axis,n);
-   tmp.scale.set(s,s*.93,1);tmp.updateMatrix();marks.setMatrixAt(mark++%84,tmp.matrix);
+   a.c.setHex(groundTint[world.userData.climate]||0xbeb7a2);
+   tmp.position.copy(to).addScaledVector(n,.006);tmp.quaternion.setFromUnitVectors(axis,n);
+   const angle=tangent.lengthSq();
+   tangent.applyQuaternion(tmp.quaternion.invert());tmp.quaternion.invert();
+   tmp.rotateZ(angle>.16?Math.atan2(tangent.y,tangent.x):rnd()*6.28);
+   tmp.scale.set(s*(1+.65*angle),s*.92,1);tmp.updateMatrix();marks.setMatrixAt(mark++%84,tmp.matrix);
    marks.count=Math.min(mark,84);marks.instanceMatrix.needsUpdate=true
-  }else n.copy(dir).negate();
+  }else {n.copy(dir).negate();tangent.set(0,0,0)}
   for(let i=0;i<(body?5:8);i++){
    const a=debris[next++%debris.length],glow=!body&&i<(n.y>.9?0:world.userData.climate===6?0:world.userData.climate===4||world.userData.climate===7?4:2);
    a.shell=false;a.t=a.max=.1+rnd()*(glow?.16:.38);a.p.copy(to).addScaledVector(n,.042);
    a.v.set(rnd()*3-1.5,rnd()*3-.52,rnd()*3-1.5).addScaledVector(n,.6+rnd()*1.8);
-   if(glow)a.v.multiplyScalar(1.75);
-   a.w=glow?.016:.025+rnd()*.036;a.h=glow?.095:rnd()*.035+.029;
-   a.c.setHex(glow?(i%2?0xffaf45:0xfff2b6):body?0x5b453b:world.userData.climate===4?0xd8e3e9:0xb69a79)
+   a.v.addScaledVector(tangent,glow?2.9:.79);
+   a.v.addScaledVector(n,Math.max(0,.22-a.v.dot(n)));
+   if(glow)a.v.multiplyScalar(1.82);
+   a.glow=glow;a.spin=rnd()*6.28;
+   a.w=glow?.005:.006+rnd()*.015;a.h=glow?.12:rnd()*.019+.011;
+   a.c.setHex(glow?(i%2?0xffad3f:0xffe894):body?0x5b554b:world.userData.climate===4?0xd8e3e9:0xb69a79)
+    .multiplyScalar(glow?2.6:.55+rnd()*.93)
   }
  }
  function batch(items,pool,dt,light){
@@ -93,8 +136,14 @@ function makeEffects(world){
     tmp.scale.set(a.w*decay,a.w*decay,a.h*decay);pool.setColorAt(count,a.c)
    }else{
     a.p.addScaledVector(a.v,dt);a.v.y-=11*dt;if(a.p.y<.008){a.t=0;continue}
-    tmp.position.copy(a.p);dir.copy(a.v).normalize();tmp.quaternion.setFromUnitVectors(axis,dir);
-    tmp.scale.set(a.w*f,a.w*f,a.h*f);pool.setColorAt(count,a.c)
+    tmp.position.copy(a.p);
+    if(a.glow){
+     dir.copy(a.v).normalize();tmp.quaternion.setFromUnitVectors(axis,dir);
+     shade.copy(a.c);shade.g*=f;shade.b*=f*f
+    }else{
+     tmp.rotation.set(a.spin+a.t*16,a.spin-a.t*29,0);shade.copy(a.c)
+    }
+    tmp.scale.set(a.w*f,a.w*f,a.h*f);pool.setColorAt(count,shade)
    }
    tmp.updateMatrix();pool.setMatrixAt(count++,tmp.matrix)
   }
@@ -129,10 +178,27 @@ function makeEffects(world){
  }
  ctx.putImageData(data,0,0);
  const texture=new T.CanvasTexture(cv);
- const puffs=Array.from({length:9},()=>{
-  const o=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false,opacity:0}));
-  o.visible=false;root.add(o);return {...newItem(),o}
- });
+ const puffs=Array.from({length:9},newItem);
+ // Nine impact / footfall sprites share one draw. Pack opacity in the
+ // unused local depth scale of each camera-facing plane.
+ const dust=instances(new T.PlaneGeometry(),new T.ShaderMaterial({
+  uniforms:{plume:{value:texture}},transparent:true,depthWrite:false,
+  vertexShader:`
+   varying vec2 st; varying vec4 tint;
+   void main(){
+    st=uv;tint=vec4(instanceColor,instanceMatrix[2].z);
+    vec4 centre=modelViewMatrix*instanceMatrix[3];
+    centre.xy+=(instanceMatrix*vec4(position,0.)).xy;
+    gl_Position=projectionMatrix*centre;
+   }`,
+  fragmentShader:`
+   varying vec2 st; varying vec4 tint;uniform sampler2D plume;
+   void main(){
+    gl_FragColor=texture2D(plume,st)*tint;
+    #include <colorspace_fragment>
+   }`
+ }),puffs.length);
+ dust.setColorAt(0,shade);dust.instanceColor.setUsage(T.DynamicDrawUsage);
  const cloud=instances(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
   uniforms:{puff:{value:texture},alpha:{value:0}},transparent:true,depthWrite:false,
   vertexShader:`
@@ -174,23 +240,29 @@ function makeEffects(world){
  pulse.rotation.x=-Math.PI/2;root.add(pulse);let time=0;
  function scan(pos){pulse.position.copy(pos);pulse.position.y-=.24;time=.93;pulse.visible=true}
  function update(dt){
+  let count=0;
   for(const a of puffs){
    if(a.t<=0)continue;
-   a.t=Math.max(0,a.t-dt);const f=a.t/a.max,o=a.o;
-   o.visible=a.t>0;if(!o.visible)continue;
+   a.t=Math.max(0,a.t-dt);const f=a.t/a.max;
+   if(!a.t)continue;
    a.p.addScaledVector(a.v,dt);a.v.multiplyScalar(Math.exp(-dt*5));a.p.y+=.16*dt;
-   o.position.copy(a.p);o.scale.setScalar(.075+.91*(1-f*f));o.material.rotation=a.spin+f*.86;o.material.opacity=a.strength*f*f
+   const size=.075+.91*(1-f*f);
+   tmp.position.copy(a.p);tmp.scale.set(size,size,a.strength*f*f);
+   tmp.rotation.set(0,0,a.spin+f*.86);tmp.updateMatrix();
+   dust.setMatrixAt(count,tmp.matrix);dust.setColorAt(count++,a.c)
   }
+  dust.count=count;
+  if(count)dust.instanceColor.needsUpdate=dust.instanceMatrix.needsUpdate=true;
   batch(debris,spark,dt,false);batch(traces,streak,dt,true);
   if(time>0){time=Math.max(0,time-dt);pulse.scale.setScalar(.5+(1-time/.93)*17);pulse.material.opacity=time*.55;pulse.visible=time>0}
  }
  function reset(){
   for(const a of debris)a.t=0;for(const a of traces)a.t=0;
-  for(const a of puffs){a.o.visible=false;a.t=0}dustSlot=0;
+  for(const a of puffs)a.t=0;dustSlot=dust.count=0;
   time=next=mark=trace=spark.count=streak.count=marks.count=0;pulse.visible=false;fog(null)
  }
  function dispose(){
-  root.removeFromParent();texture.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh)o.geometry.dispose();o.material?.dispose()})
+  root.removeFromParent();texture.dispose();hole.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh)o.geometry.dispose();o.material?.dispose()})
  }
  reset();return {reset,update,scan,shot,expel,scuff,fog,dispose}
 }

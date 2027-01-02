@@ -54,7 +54,7 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=092">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=0100">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  for(const track of ['watch-1.mp3','watch-2.mp3']){
@@ -65,7 +65,7 @@ function checkBuild(){
  }
  assert.doesNotMatch(embedded,/watch-[12]\.mp3/);
  const expected=web.replace(/watch-[12]\.mp3\?v=092/g,file=>'data:audio/mpeg;base64,'+binary(file.split('?')[0]).toString('base64')).replace('url("frontier.jpg?v=080")',()=> 'url("data:image/jpeg;base64,'+binary('frontier.jpg').toString('base64')+'")').replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=092"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=0100"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -194,7 +194,7 @@ checkMaps();
 // Load local sources into one lexical scope, just like the production bundle.
 // Stub only device-facing calls. Caller controls time, random seed and input.
 function scenario(files,body){
- if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','room','report','online');
+ if(files.includes('ui'))files.splice(files.includes('init')?files.indexOf('init'):files.length,0,'music','gyro','transport','room','report','online');
  let seed=188034;
  const math=Object.create(Math);
  math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -282,6 +282,16 @@ scenario(['soldiers','weapon','evac','effects','footsteps','sound','ui','control
    p.aim=p.pitch=p.yaw=0;p.duck=0
   }
  }
+ // The lens crosses into ADS without reversing or walking off the shot ray.
+ p.yaw=p.pitch=p.aim=0;
+ let z=Infinity;
+ for(let i=0;i<=40;i++){
+  p.aim=i/40;updateCamera(1/60);
+  assert.ok(camera.position.z<=z+.0001&&camera.position.z>=0);
+  assert.ok(new V(0,p.eye,-54).project(camera).setZ(0).length()<.00001);
+  z=camera.position.z
+ }
+ p.aim=0;
  map.blocks.push({x:0,z:1.65,w:6,d:.4,h:3});buildNav();updateCamera(0);
  assert.ok(m.third&&camera.position.z<1.42);
  map.blocks[0].z=.7;buildNav();updateCamera(0);assert.ok(!m.third&&camera.position.z===0);
@@ -555,6 +565,12 @@ scenario(['arena','soldiers','weapon','evac','effects','footsteps','sound','ui',
  assert.equal((summary.match(/<tr class=/g)||[]).length,8);
  assert.ok(summary.indexOf('Oyuncu2')<summary.lastIndexOf('Oyuncu0'));
  roomTest(false,8);state='pause';
+ const late=onlineSnapshot('sync');late.t=250;late.list[0][1]=8;
+ onlineReceive(0,late);assert.equal(match.elapsed,4);assert.equal(match.seats[0].hp,100);
+ const remote=match.seats[0];remote.pose[9]=.026;remote.avatar.phase=.977;
+ onlineTick(1/60);
+ assert.ok(remote.avatar.phase>.97||remote.avatar.phase<.03,'Stride should wrap through zero');
+ assert.ok(Number.isFinite(remote.avatar.dx)&&Number.isFinite(remote.avatar.slope));
  onlineReceive(0,final);assert.equal(state,'result');assert.equal(net,null);
  assert.ok($('summary').innerHTML.includes('TAKIM YENİLGİSİ'));
  assert.ok($("summary").innerHTML.includes("8. SIRA")); // players with zero deaths win score ties
