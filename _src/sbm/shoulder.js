@@ -1,0 +1,108 @@
+// Operator models are shared by the inspection bay and the shoulder camera.
+// No background loop survives leaving the bay.
+const locker=[];
+let hero;
+function toggleView(){
+ prefs.third=!prefs.third;save();refresh();
+ if(state==='play')notice(prefs.third?'OMUZ ÜSTÜ  •  TPS':'BİRİNCİ ŞAHIS  •  FPS')
+}
+function operatorIn(scene,i){
+ const actor=locker[i]||(locker[i]=makeSoldier(scene,i));
+ if(actor.root.parent!==scene)scene.add(actor.root);
+ actor.root.visible=true;
+ actor.setRegion(prefs.region,prefs.dusk);
+ return actor
+}
+function dress(){
+ if(hero)hero.root.visible=false;
+ hero=operatorIn(world,prefs.operator);hero.root.visible=false;
+ hero.root.position.set(0,0,0);hero.root.rotation.set(0,0,0);
+ hero.update(0,{player:true,gun:prefs.gun})
+}
+function inspectOperators(){
+ const cards=personnel.map(([k,desc])=>'<button class="glass"><strong>'+k+'</strong><small>'+desc+'</small></button>').join('');
+ dialog('operator','OPERATÖR SEÇ','<div class="inspector crew"><div class="rack">'+cards+'</div><div class="armory"><canvas id="spin" aria-label="Döndürülebilir operatör modeli"></canvas><div id="tip">'+icon('move')+' SÜRÜKLE</div><button id="focusMode" class="glass">TAM BOY</button><button class="main" id="equip"></button></div></div>');
+ const spin=$('spin'),ctx=spin.getContext('2d'),buttons=$('content').querySelectorAll('.rack button');
+ const bench=new T.Scene(),lens=new T.PerspectiveCamera(28,1,.04,9);
+ const key=new T.DirectionalLight(0xffecd6,3.45),rim=new T.DirectionalLight(0x9adaff,5.95);
+ key.position.set(3,5,5);rim.position.set(-2,2,-3);
+ bench.background=new T.Color(0x243442);bench.userData.showcase=true;
+ bench.add(key,rim,new T.HemisphereLight(0xddefff,0xcebeb1,2.27));
+ let index=prefs.operator,actor,yaw=-.24,drag=0,scheduled=0,at=0,zoom=true;
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function schedule(){if(!scheduled)scheduled=requestAnimationFrame(display)}
+ function display(now){
+  scheduled=0;
+  if(panel!=='operator'||!spin.clientWidth||!actor)return;
+  if(!drag&&!renderer.cpu&&!quiet&&now-at<48&&at>0){schedule();return}
+  const dt=at?Math.min(.075,(now-at)/1000):0;at=now;
+  const r=Math.min(1.65,devicePixelRatio||1,1024/spin.clientWidth),w=Math.round(spin.clientWidth*r),h=Math.round(spin.clientHeight*r);
+  if(spin.width!==w||spin.height!==h){spin.width=w;spin.height=h}
+  if(field.width!==w||field.height!==h)renderer.setSize(w,h,false);
+  lens.aspect=w/h;lens.updateProjectionMatrix();
+  lens.position.set(0,zoom?1.386:.93,zoom?Math.max(2.19,1.92/lens.aspect):4.19);
+  actor.root.rotation.y=yaw;actor.update(dt,{player:true,inspect:true,time:quiet?0:now*.001,gun:prefs.gun});
+  renderer.clear();renderer.render(bench,lens);ctx.drawImage(field,0,0,w,h);
+  const g=ctx.createRadialGradient(w*.5,h*.4,h*.15,w*.5,h*.45,Math.max(w*.58,h*.73));
+  g.addColorStop(0,'#b6deff04');g.addColorStop(1,'#021018bd');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  if(!renderer.cpu&&!quiet)schedule()
+ }
+ function select(i){
+  index=i;yaw=-.24;at=0;
+  buttons.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
+  $('equip').textContent=personnel[i][0]+' İLE OYNA';
+  try{
+   graphics();if(actor)actor.root.removeFromParent();
+   actor=operatorIn(bench,i);actor.root.position.set(0,0,0);actor.root.rotation.set(0,yaw,0);schedule()
+  }catch(e){console.error(e);$('tip').textContent='ÖN İZLEME YÜKLENEMEDİ'}
+ }
+ spin.onpointerdown=e=>{spin.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}};
+ spin.onpointermove=e=>{if(drag?.id!==e.pointerId)return;yaw+=(e.clientX-drag.x)*.017;drag.x=e.clientX;schedule()};
+ spin.onlostpointercapture=()=>drag=0;
+ buttons.forEach((b,i)=>b.onclick=()=>select(i));
+ $('focusMode').onclick=()=>{zoom=!zoom;$('focusMode').textContent=zoom?'TAM BOY':'YAKIN PLAN';schedule()};
+ $('equip').onclick=()=>{prefs.operator=index;save();refresh();close()};
+ window.addEventListener('resize',schedule);
+ endInspection=()=>{window.removeEventListener('resize',schedule);cancelAnimationFrame(scheduled);actor?.root.removeFromParent();endInspection=()=>{}};
+ select(index)
+}
+
+// Keep shooting and hit detection on the eye ray. Converge the third person
+// lens on that ray at the first visible target. Pull in at cover immediately,
+// then ease the boom back out so the camera cannot look through a wall.
+function updateShoulder(dt,roll){
+ const yaw=p.yaw+p.recoilSide,angle=p.pitch+p.lift;
+ const sy=Math.sin(yaw),cy=Math.cos(yaw),cp=Math.cos(angle);
+ const dx=sy*cp,dy=Math.sin(angle),dz=-cy*cp;
+ let focus=wall(p.x,p.eye,p.z,dx,dy,dz,54);
+ p.obstruction=clamp((1.1-focus)*1.6);
+ m.third=hero.root.visible=false;
+ if(!prefs.third||m.dead||p.aim>.62){p.boom=undefined;return}
+ const narrow=W/H<1.15,back=(narrow?2.4:2.2)+.35*p.run,side=narrow?clamp(W/H,.45,.63):.68;
+ const x=-back*dx+cy*side,y=.39-back*dy+.094*p.duck,z=-back*dz+sy*side;
+ let safe=1;
+ for(let r=-1;r<=1;r++){
+  safe=Math.min(safe,wall(p.x+cy*.135*r,p.eye+(r?-.1:.09),p.z+sy*.135*r,x,y,z,1))
+ }
+ if(x)safe=Math.min(safe,(Math.sign(x)*36.77-p.x)/x);
+ if(z)safe=Math.min(safe,(Math.sign(z)*36.77-p.z)/z);
+ safe=clamp(safe-.073);
+ p.boom=!dt||p.boom===undefined?safe:Math.min(safe,smooth(p.boom,safe,13,dt));
+ const ratio=p.boom*(1-p.aim*1.16);
+ if(ratio<.32||focus<.78)return;
+ for(const b of bots){
+  if(b.hp<=0||b.ally)continue;
+  const u=b.x-p.x,v=b.z-p.z,t=(u*sy-v*cy)/Math.max(.01,cp),eye=p.eye+dy*t;
+  if(t>.2&&t<focus&&Math.abs(u*cy+v*sy)<.42&&eye>=0&&eye<1.92-.44*b.crouch)focus=t
+ }
+ camera.position.set(p.x+x*ratio,p.eye+y*ratio,p.z+z*ratio);
+ camera.lookAt(p.x+dx*focus,p.eye+dy*focus,p.z+dz*focus);
+ camera.rotateZ(roll*.59);
+ camera.fov+=ratio*3.6;
+ m.third=hero.root.visible=true;hero.root.position.set(p.x,p.y,p.z);hero.root.rotation.y=pi-yaw;
+ const pace=clamp(p.speed/Math.max(.01,Math.hypot(p.vx,p.vz)));
+ hero.update(dt,{time:m.time,player:true,gun:p.gun,walk:(sy*p.vx-cy*p.vz)*pace,strafe:(cy*p.vx+sy*p.vz)*pace,
+  pitch:angle,slide:p.duck,lean:clamp(p.lean,-1,1),focus:!!(p.aim>.05||firing||m.time-p.lastShot<.65),fire:clamp(1-(m.time-p.lastShot)*12),
+  hit:p.hurt,reload:p.reload?1-p.reload/guns[p.gun].reload:0,swap:Math.max(p.obstruction*.52,p.swap?Math.sin(p.swap/.44*pi):0),
+  airborne:!p.ground,vault:p.vaultWeight})
+}

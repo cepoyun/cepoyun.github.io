@@ -1,0 +1,40 @@
+# STRIKEBOUND MOBILE · SBM
+
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.5.0
+
+Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
+
+| Harita | Öne çıkan yerler |
+| --- | --- |
+| 01 · Sarp Ada | Radar ve kıyı rıhtımları |
+| 02 · Kızıl Vadi | Köprü, maden ve su kulesi |
+| 03 · Neon Merkez | Yağmurlu kavşak, metro ve pasaj |
+| 04 · Kayıp Tapınak | Sunak, şelale ve taç kapı |
+| 05 · Buz Limanı | Tersane, yük vinci ve silo |
+| 06 · Safran | Meydan, çarşı ve kemer |
+
+Menüde operatörü ve silahı üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
+
+Dokunmatik çubuğu ileri iterek koş. Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
+
+## Geliştirme
+
+Node.js 22.12 veya üzeri ve zip komutu ile bu dizinde çalıştır.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde oluşur. GitHub Pages için dist içeriğini deponun kökündeki sbm dizinine kopyala. Eski yanki ve veyra bağlantıları bu dizine yönlendirir. Sürüm parametreleri index.tpl, theme.css, build.cjs ve test.cjs içinde eşleşmeli.
+
+- arena.js altı ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
+- engine.js, combat.js, mode.js ve traversal.js hareket, görüş ve maç kurallarını yönetir.
+- soldiers.js ve weapon.js karakterleri ve ekipmanları modeller. shoulder.js operatör seçimini ve kamera geçişlerini yönetir.
+- ui.js, lobby.js, hud.js ve control.js menüyü, bilgi ekranını ve dokunmatik kontrolleri yönetir.
+- WebGL 2 ile ayrıntılı yüzeyler ve hava efektleri gösterilir. software.js donanım hızlandırması olmayan tarayıcılar için daha basit bir görünüm sağlar. Görüntü ayarlarında Akıcı seçeneği gölge belleğini ve çizim çözünürlüğünü azaltır.
+
+İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
+
+test.cjs çevrimdışı dosyayı, harita erişimini, model verilerini, kamera çarpışmasını, silahları, siper aşmayı, kayıt geçişini, kontrol yerleşimini ve 18 maç simülasyonunu sınar. Gerçek cihaz performansını ölçmez.
