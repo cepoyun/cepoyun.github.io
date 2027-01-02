@@ -54,11 +54,11 @@ function checkBuild(){
  assert.match(web,/id="start"/);
  assert.match(web,/data:font\/woff2;base64,/);
  assert.doesNotMatch(web,/\/\*FONTS\*\/|__COVER__|\/\*APP\*\//);
- assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=061">']);
+ assert.deepEqual(web.match(/<script\b[^>]*>/gi),['<script src="play.js?v=062">']);
  assert.doesNotMatch(web,/(?:\b(?:src|href)\s*=\s*["']|url\(\s*["']?)(?:https?:)?\/\//i);
  const embedded=offlinePage();
  const expected=web.replace(/src="(weave|dossier)\.jpg\?v=060"/g,(_,file)=>'src="data:image/jpeg;base64,'+fs.readFileSync(file+'.jpg').toString('base64')+'"').replace('src="cover.jpg?v=050"',()=> 'src="data:image/jpeg;base64,'+cover.toString('base64')+'"')
-  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=061"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
+  .replace('url("expansion.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('expansion.jpg').toString('base64')+'")').replace('url("maps.jpg?v=050")',()=> 'url("data:image/jpeg;base64,'+fs.readFileSync('maps.jpg').toString('base64')+'")').replace('<script src="play.js?v=062"></script>',()=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>');
  assert.ok(embedded===expected,'Offline copy must contain this build of the game and cover');
  assert.doesNotMatch(embedded,/<script\b[^>]*\bsrc\s*=/i);
  assert.doesNotMatch(embedded,/url\("[a-z]+\.jpg\?v=/);
@@ -124,6 +124,26 @@ function checkMaps(){
   const map=makeArena(world,rendererStub,region);
   assert.equal(world.userData.arenaBlocks,map.blocks);
   const count=connectivity(map);
+  const paint=world.getObjectByName('OA');
+  assert.ok(paint?.isMesh&&paint.material.alphaTest>0&&!paint.castShadow);
+  const {total,marked,signs,crates}=paint.userData.walls;
+  assert.equal(total,[84,64,94,120,56,120][region]);
+  assert.equal(marked*2,total);
+  assert.ok(signs>0&&crates===[5,5,3,0,4,5][region]);
+  // A letter can span multiple stone courses. Count its bottom edge only.
+  const {position,uv,normal}=paint.geometry.attributes;
+  let stamps=0;
+  for(let j=0;j<position.count;j+=4){
+   const point=i=>new THREE.Vector3().fromBufferAttribute(position,j+i);
+   const across=point(1).sub(point(0)),up=point(0).sub(point(2));
+   assert.ok(across.length()<=1.101&&across.length()>=.36);
+   assert.ok(up.y>0&&uv.getY(j)>uv.getY(j+2));
+   assert.equal(uv.getX(j),0);assert.equal(uv.getX(j+1),1);
+   assert.ok(across.cross(up).dot(new THREE.Vector3().fromBufferAttribute(normal,j))>0);
+   if(uv.getY(j+2)<.0001)stamps++
+  }
+  assert.equal(stamps,marked+crates);
+  console.log('PASS OA',world.children[0].name,marked+'/'+total,'walls,',signs,'signs,',crates,'crates');
   let triangles=0;
   world.traverse(o=>{
    if(!o.geometry)return;

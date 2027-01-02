@@ -1,6 +1,6 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.1
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.6.2
 
 Botlarla oynanan üç mod var. Frekans Hattı’nda dört kişilik takımınla sırayla yer değiştiren vericileri savun. Veri Tahliyesi’nde iki terminali ele geçirip kuzeyden çık. Son Sinyal’de daralan çemberde hayatta kal.
 
@@ -20,6 +20,8 @@ Yüzler ve başlıklar için dossier.jpg, kıyafet ve teçhizat için weave.jpg 
 Menüde silahı da üç boyutlu olarak döndürüp seçebilirsin. TPS ile operatörün omzundan bakarsın. Nişan alınca kamera silah hizasına geçer. FPS seçeneği birinci şahıs görüşünü korur. Maçta kamerayı duraklatma menüsündeki Ayarlar’dan ya da V ile değiştirebilirsin.
 
 Dokunmatik çubuğu ileri iterek koş. Sağ tarafta sürükleyerek etrafına bak. Kayma ve zıplama düğmelerini kullan. Alçak sipere yaklaşırken zıplarsan uygun bir iniş alanı olduğunda üzerinden atlarsın. Klavye ile hareket için WASD, koşmak için Shift, kaymak için C ve zıplamak için boşluk tuşunu kullan. Q ile son dört saniyedeki hareketlerini tekrar eden bir kopya oluştur. G ile sis bombası at.
+
+Altı haritanın her birinde duvar yüzlerinin yarısında küçük OA işaretleri var. Bazı tabelaların sağ kenarında ve ahşap kasalarda da aynı işaret yer alıyor. Konumları maçtan maça değişmiyor.
 
 ## Geliştirme
 

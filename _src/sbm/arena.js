@@ -190,6 +190,7 @@ function makeArena(world,renderer,index=0) {
    const gloss=map===paint||map===stone||map===wood;
    const o=mesh(g,map?.isMaterial?map:city&&map===labels?new T.MeshBasicMaterial({map}):gloss&&renderer.capabilities.isWebGL2?new T.MeshPhongMaterial({map,vertexColors:true,shininess:map===paint?18:6,specular:map===paint?0x192330:0x11100e,bumpMap:map,bumpScale:map===stone?.042:.017}):new T.MeshLambertMaterial({map,vertexColors:true}));
    o.castShadow=o.receiveShadow=!o.material.isMeshBasicMaterial
+   if(map===stencil){o.name='OA';o.castShadow=false;o.userData.walls=walls}
   }
   groups.clear();for(let g of prims.values())g.dispose();prims.clear()
  }
@@ -209,13 +210,96 @@ function makeArena(world,renderer,index=0) {
   tube(x,3.65,z,.083,7.3,brown,8,wood);box(x,7,z,1.92,.09,.12,iron);
   for(let i of [-1,0,1])tube(x+i*.78,7.18,z,.054,.31,black,6)
  }
+ // A shared, cut-out paint mask. Keep wear independent of the level RNG.
+ function oaStencil(){
+  const c=canvas(384,192);
+  function contour(points){
+   c.moveTo(...points[0]);for(let j=1;j<points.length;j++)c.lineTo(...points[j]);c.closePath()
+  }
+  c.fillStyle='#fff';c.beginPath();
+  // Chamfered O and a broad A with a cut through the crossbar.
+  contour([[14,42],[46,10],[143,10],[175,42],[175,150],[143,182],[46,182],[14,150]]);
+  contour([[56,57],[65,48],[124,48],[133,57],[133,135],[124,144],[65,144],[56,135]]);
+  contour([[184,182],[245,10],[307,10],[370,182],[323,182],[313,149],[239,149],[228,182]]);
+  contour([[251,114],[301,114],[276,40]]);
+  c.fill('evenodd');
+  c.clearRect(90,6,9,50);c.clearRect(90,139,9,50);c.clearRect(272,111,8,41);
+  let wear=1739;
+  const noise=()=>((wear=Math.imul(wear,1664525)+1013904223>>>0)/4294967296);
+  const image=c.getImageData(0,0,384,192),data=image.data;
+  for(let j=0;j<data.length;j+=4){
+   if(!data[j+3])continue;
+   const ink=211+44*noise();
+   data[j]=data[j+1]=data[j+2]=ink;
+   if(noise()<.026)data[j+3]=0
+  }
+  c.putImageData(image,0,0);
+  for(let i=0;i<130;i++)c.clearRect(noise()*384,noise()*192,1+noise()*6,1+noise()*1.7);
+  const map=texture(c);map.wrapS=map.wrapT=T.ClampToEdgeWrapping;
+  return keep(new T.MeshLambertMaterial({name:'OA',map,vertexColors:true,alphaTest:.34,
+   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
+ }
+ const stencil=oaStencil(),inkDark=0x333a40,inkLight=0xf4e6c7;
+ const walls={total:0,marked:0,signs:0,crates:0},lowWalls=[];
+ let crateIndex=0;
+ // q=0 faces along Z, q=1 along X. Each side uses its own outward normal.
+ // Split a stamp across the courses of uneven masonry, keeping its UVs aligned.
+ function wall(x,z,q,s,depth,u,y,width,ink,marked,courses){
+  walls.total++;
+  if(!marked)return;
+  walls.marked++;
+  stamp(x,z,q,s,depth,u,y,width,ink,courses)
+ }
+ function stamp(x,z,q,s,depth,u,y,width,ink,courses){
+  const g=primitive('OA',()=>new T.PlaneGeometry()),height=width*.5,base=y-height*.5;
+  function strip(depth,bottom,top){
+   if(top<=bottom)return;
+   const lo=(bottom-base)/height,hi=(top-base)/height,o=(depth+.009)*s;
+   g.attributes.uv.array.set([0,hi,1,hi,0,lo,1,lo]);
+   add(g,x+(q?o:u),(top+bottom)/2,z+(q?u:o),width,top-bottom,1,ink,stencil,0,q?s*pi/2:s>0?0:pi)
+  }
+  if(!courses)strip(depth,base,base+height);
+  else for(const row of courses)strip(depth+(q?row.dx:row.dz)+s*(q?row.shift:-row.shift),
+   Math.max(row.lo,base),Math.min(row.hi,base+height))
+ }
+ // Opposite walls share one mark between them. Prefer the playable lanes.
+ function facesLane(x,z,q,s){
+  return s===(q?(x>0?-1:1):(z>24||z<0&&x>0?-1:1))
+ }
+ // A continuous boundary is one wall, even where piers divide it into bays.
+ function perimeter(x,z,q,s,depth,step,y){
+  wall(x,z,q,-s,depth,step*(q?-.5:1.5),y,.73,city?inkLight:inkDark,q?s>0:s<0)
+ }
+ function paintLowWalls(){
+  // On a free-standing wall mark both sides or neither. For an odd count
+  // only the last divider gets a single stamp, keeping half of all faces.
+  lowWalls.forEach(([x,z,w,d],i)=>{
+   const q=d>w?1:0,oddLast=lowWalls.length%2&&i===lowWalls.length-1;
+   for(const s of [-1,1])wall(x,z,q,s,Math.min(w,d)/2,Math.max(w,d)*.19,town?.56:.67,town?.75:.68,inkDark,
+    oddLast?facesLane(x,z,q,s):i%2===(city||rocky?1:0))
+  })
+ }
  // One sign atlas per arena. Store UV bounds at the moment the quad is batched.
+ // Small OA signature, aligned to the sign border. A named sign always
+ // reuses the same atlas tile, including when it appears on several fronts.
+ const signed=new Set(['SARP ADA','RADAR  07','KIZIL VADİ','BATI MADENİ','CEVHER',
+  'KAYIP TAPINAK','NEON MERKEZ','NOX','KAFE 77','BUZ LİMANI','TERSANE','SAFRAN','ÇARŞI']);
  const signs=new Map(),atlasBoard=canvas(1024,1024),labels=texture(atlasBoard);
  labels.userData.panel=true;
  function sign(x,y,z,w,h,str,bg='#284355',fg='#f8ede0',angle=0){
   const c=canvas(512,128);c.fillStyle=bg;c.fillRect(0,0,512,128);c.strokeStyle=fg;c.lineWidth=3;c.strokeRect(7,7,498,114);
   if(city){c.shadowBlur=15;c.shadowColor=fg}
-  c.fillStyle=fg;c.textAlign='center';c.font='900 79px sans-serif';c.fillText(str,256,92,454);grain(c,32);
+  const branded=signed.has(str);
+  c.fillStyle=fg;c.textAlign='center';c.font='900 79px sans-serif';
+  c.fillText(str,branded?211:256,92,branded?359:454);
+  if(branded){
+   walls.signs++;
+   const badge=canvas(66,33);
+   badge.drawImage(stencil.map.image,0,0,66,33);
+   badge.globalCompositeOperation='source-in';badge.fillStyle=fg;badge.fillRect(0,0,66,33);
+   c.shadowBlur=0;c.fillRect(406,39,2,50);c.drawImage(badge.canvas,423,48)
+  }
+  grain(c,32);
   const key=str+bg+fg;
   if(!signs.has(key)){
    const id=signs.size,X=id%2*512,Y=(id>>1)*128;
@@ -333,12 +417,17 @@ function makeArena(world,renderer,index=0) {
   }
  }
  function barrier(x,z,w,d){
+  lowWalls.push([x,z,w,d]);
   solid(x,z,w,d,1.06,0xb9ae9c,paint);
   box(x,.15,z,w+.12,.3,d+.12,0xb3a897,paint);
   for(let i of [-1,1])box(x+i*(w>d?w*.39:0),1.05,z+i*(w>d?0:d*.39),w>d?.21:w+.01,.036,w>d?d+.01:.21,0xf9b638)
  }
  function crate(x,z,n=1){
   const w=1.285,h=1.19;block(x,z,w,w,n*h);
+  if(crateIndex++%4===0){
+   stamp(x,z,0,1,(w-.03)/2,0,(n-.5)*h-.14,.37,inkDark);
+   walls.crates++
+  }
   for(let j=0;j<n;j++){
    let y=j*h+h*.5;box(x,y,z,w-.03,h-.06,w-.03,0xc8a06e,wood);
    for(let s of [-1,1]){
@@ -366,13 +455,17 @@ function makeArena(world,renderer,index=0) {
    for(let i=0;i<4;i++)box(X,.13,Z,.062,range(.16,h+.13),.037,rocky?pick([0x92824c,0xcfaf68,0x876435]):pick([0x547337,0x425530]),null,range(-.7,.7),i,range(-.9,.9))
   }
  }
- function building(x,z,w,d,h,c,stoneHouse=false,door=false){
+ function building(x,z,w,d,h,c,stoneHouse=false,door=false,signedFront=false){
+  // Leave the street wall clear where the sign already carries OA.
   // Shutters set into the main walls and recessed window frames.
   solid(x,z,w,d,h,c,stoneHouse?paint:wood);
   box(x,.29,z,w+.13,.58,d+.13,0xaca293,stoneHouse?stone:paint);
   box(x,h-.13,z,w+.15,.205,d+.15,stoneHouse?white:brown,paint);
   for(let sign of [-1,1])for(let flip of [0,1]){
    const W=flip?d:w,D=flip?w:d,num=Math.max(2,Math.floor(W/(stoneHouse?3.3:2.86)));
+   const entrance=door&&!flip&&sign>0,underSign=rocky&&!flip&&sign>0;
+   wall(x,z,flip,sign,ice&&flip?D*.49+.135:D/2,entrance?W*.37:0,entrance?1.65:underSign?3.14:3.38,
+    entrance?.77:underSign?.82:1.08,stoneHouse||c===0xf2e7b1?inkDark:inkLight,signedFront&&!flip?sign<0:facesLane(x,z,flip,sign));
    function face(u,y,depth,a,b,t,k,map=null){
     const off=sign*(D/2+depth);box(x+(flip?off:u),y,z+(flip?u:off),flip?t:a,b,flip?a:t,k,map)
    }
@@ -409,8 +502,8 @@ function makeArena(world,renderer,index=0) {
   }
   for(let k=0;k<7;k++)box(x,h+.13*k,z,w-.06,.143,d*(1-k/7),rocky?brown:white,paint)
  }
- function house(x,z,w,d,h,door=false,flat=false){
-  building(x,z,w,d,h,white,true,door);
+ function house(x,z,w,d,h,door=false,flat=false,signedFront=false){
+  building(x,z,w,d,h,white,true,door,signedFront);
   if(!flat)roof(x,z,w,d,h,0xc25833);
   else{
    box(x,h+.08,z,w+.51,.23,d+.49,0xf3e7cc,paint);
@@ -468,6 +561,7 @@ function makeArena(world,renderer,index=0) {
  function garage(x,z,w,d,h){
   for(let s of [-1,1]){
    solid(x+s*(w*.5-.655),z,1.31,d,h,white,paint);
+   for(const side of [-1,1])wall(x+s*(w*.5-.655),z,1,side,.655,s*d*.24,1.52,1.1,inkDark,side===s);
    for(let t of [-1,1]){
     box(x+s*(w*.5-.655),.49,z+t*d*.5,1.34,.98,.11,0xb8ada1,stone);
     box(x+s*(w*.5-.655),2.61,z+t*d*.5,.41,.15,.25,iron)
@@ -486,6 +580,7 @@ function makeArena(world,renderer,index=0) {
   for(let j of [-1,1])for(let s of [0,1]){
    let X=s?j*37.5:0,Z=s?0:j*37.5;
    box(X,.445,Z,s?.72:75,.89,s?75:.72,0xc7c2b3,stone);
+   perimeter(X,Z,s,j,.36,6,.46);
    box(X,.921,Z,s?.81:75,.15,s?75:.81,white,paint);
    for(let k=-36;k<=36;k+=6){
     let x=s?j*37.5:k,z=s?k:j*37.5;
@@ -495,7 +590,7 @@ function makeArena(world,renderer,index=0) {
    }
   }
   // Central radar station
-  house(-3.55,-2.32,7.41,7.13,4.79,true,true);radar(-3.83,-2.71,4.92);
+  house(-3.55,-2.32,7.41,7.13,4.79,true,true,true);radar(-3.83,-2.71,4.92);
   sign(-3.55,3.88,1.358,3.35,.76,'RADAR  07','#373e44');
   house(11.35,-6.57,8.89,6.48,6.3,false,true);
   garage(-16.74,-2.22,8.62,8.31,5.34);
@@ -593,6 +688,7 @@ function makeArena(world,renderer,index=0) {
   const spans=[-34,-16,-7.7,7.7,16,32];
   for(let x of spans){
    solid(x,z,2.21,4.02,2.46,0xac9882);box(x,2.47,z,2.48,.24,4.23,brown,wood);
+   for(const q of [0,1])for(const s of [-1,1])wall(x,z,q,s,q?1.105:2.01,0,1.25,.82,inkDark,facesLane(x,z,q,s));
    for(let s of [-1,1]){
     box(x,h*.5+.81,z+s*1.35,.31,h-1.65,.32,brown,wood);
     beam(V(x,2.64,z+s*1.33),V(x,h-.61,z-s*1.33),.23,brown,wood);
@@ -640,9 +736,10 @@ function makeArena(world,renderer,index=0) {
   }
  }
  function shed(x,z,w,d,h,c,id){
-  building(x,z,w,d,h,c,false,id===3);
+  const label=['KIZIL VADİ','ATÖLYE  02','CEVHER','OCAK  04','DEPO','DİKKAT'][id];
+  building(x,z,w,d,h,c,false,id===3,signed.has(label));
   roof(x,z,w,d,h,0x504b46);
-  sign(x,h-.85,z+d*.5+.11,2.87,.69,['KIZIL VADİ','ATÖLYE  02','CEVHER','OCAK  04','DEPO','DİKKAT'][id])
+  sign(x,h-.85,z+d*.5+.11,2.87,.69,label)
  }
  function canyon(){
   for(let i=0;i<35;i++){
@@ -778,7 +875,7 @@ function makeArena(world,renderer,index=0) {
   }
   silo(30,-4.1,2.4,10);silo(30.5,-13.7,2.2,8);silo(16.2,21,2.3,6.6);silo(-31,-3,2.23,6.4);
   for(let [x,z,w,d,h] of [[-12,20,8,8,6.21],[10,16,7,6,5.42],[-27,17,9,6,5.63],[-11,-9,8,6.27,5.2],[12,-23,7,6,6.56],[-21,-20,7,8,5.42],[29,-27,7,7,5.1]]){
-   building(x,z,w,d,h,0x638096,false,true);
+   building(x,z,w,d,h,0x638096,false,true,x===-27);
    box(x,h+.12,z,w+.61,.27,d+.75,snow,paint);
    box(x,h-.39,z,w+.23,.29,d+.21,amber);
    box(x,3.37,z+d*.5+.34,1.42,.14,.23,white,lamp);
@@ -838,6 +935,9 @@ function makeArena(world,renderer,index=0) {
    box(x+w*.29,h+d*.26,z-.37,1.23,.14,.99,0xa17451);
    for(let s of [-1,1])for(let q of [0,1]){
     const W=q?d:w,D=q?w:d,n=W>8?3:2;
+    const shutter=q&&n===2;
+    wall(x,z,q,s,D/2,n===3?W/6:shutter?.19:0,1.74,Math.min(.88,W/n-(shutter?1.99:1.71)),
+     hue===0xa65e42?inkLight:inkDark,!q&&x===-24&&z===4?s<0:facesLane(x,z,q,s));
     function f(u,y,offset,a,b,t,c,m){
      const o=(D*.5+offset)*s;
      box(x+(q?o:u),y,z+(q?u:o),q?t:a,b,q?a:t,c,m)
@@ -871,6 +971,7 @@ function makeArena(world,renderer,index=0) {
    for(let s of [-1,1]){
     let X=x+s*(w*.5);
     solid(X,z,1.28,2.4,h,cream,stone);
+    for(const t of [-1,1])wall(X,z,1,t,.64,0,1.48,.78,inkDark,t===-s);
     box(X,Y,z,1.6,.32,2.6,stoneGold,paint);
     box(X,.42,z,1.48,.84,2.52,stoneGold,stone)
    }
@@ -886,6 +987,7 @@ function makeArena(world,renderer,index=0) {
   // Square tower, open belfry, four clock faces and bronze cupola.
   function tower(x,z){
    solid(x,z,4.3,4.3,11.85,cream,stone);
+   for(const q of [0,1])for(const s of [-1,1])wall(x,z,q,s,2.15,0,1.94,1.06,inkDark,q?facesLane(x,z,q,s):s<0);
    for(let y of [.31,3.78,7.32,11.75,15.11]){
     box(x,y,z,4.83,.37,4.83,stoneGold,paint);box(x,y+.24,z,4.56,.16,4.56,white)
    }
@@ -902,7 +1004,7 @@ function makeArena(world,renderer,index=0) {
     let a=i*pi*.5;
     add(primitive('board',()=>new T.PlaneGeometry()),x+sin(a)*2.16,9.46,z+cos(a)*2.16,2.72,2.72,1,white,face,0,a)
    }
-   sign(x,4.64,z+2.19,3.28,.84,'SAFRAN','#692e26')
+   sign(x,4.64,z+2.21,2.89,.75,'SAFRAN','#692e26')
   }
   for(let i=0;i<38;i++){
    const a=i*tau/38,r=range(89,164),X=cos(a),Z=sin(a),H=range(13,44);
@@ -915,6 +1017,7 @@ function makeArena(world,renderer,index=0) {
   for(const s of [-1,1])for(const q of [0,1]){
    const x=q?s*37.5:0,z=q?0:s*37.5;
    box(x,.58,z,q?.65:75,1.16,q?75:.65,cream,stone);
+   perimeter(x,z,q,s,.325,6,.58);
    box(x,1.18,z,q?.77:75,.21,q?75:.77,stoneGold,paint);
    for(let i=-36;i<=36;i+=6){
     box(q?x:i,.78,q?i:z,.88,1.56,.88,cream,stone);
@@ -927,6 +1030,7 @@ function makeArena(world,renderer,index=0) {
   for(let [x,z,h] of [[-4.6,26,6],[4.8,22,6.6],[4.6,9,5.1],[-6,1,5.2],[17,8,6.7],[-17,15,5.8],[18,-12,6.3],[31,-17,4.6],[-28,-9,5.1],[-21,-19,6.32],[-13,-21,4.6],[6,-29,7.7],[28,30,6],[33,0,7],[-30,27,6]])cypress(x,z,h);
   for(let [x,z,w,d] of [[-3.7,12,3,.73],[4.7,1,.8,3],[16,-5,.8,4],[-18,2,.8,3],[-21,16,5,.8],[22,14,4,.8],[18,25,.82,4],[-11,31,5,.8],[10,30,4,.8],[2,-17,5,.8],[-2,-23,.7,4],[18,-23,.8,5],[-16,-14,.8,4],[-31,-23,.73,4],[-32,-2,3,.7],[29,-20,4,.8]]){
    solid(x,z,w,d,1.06,cream,stone);box(x,1.11,z,w+.12,.16,d+.12,stoneGold,paint)
+   lowWalls.push([x,z,w,d]);
   }
   for(let a of [[3,15,2],[4.36,15],[-5,20,2],[-19,8],[17,15],[22,21,2],[-31,10,2],[8,-15,2],[-12,-18],[7,-29,2],[17,-28],[-23,-10,2],[30,-2],[-33,30],[22,-13],[2,-2],[-18,30,2]])crate(...a);
   sign(-24,4.18,7.64,3.08,.72,'ÇARŞI','#263f38');
@@ -1056,6 +1160,7 @@ function makeArena(world,renderer,index=0) {
   for(let q of [0,1])for(let side of [-1,1]){
    const x=q?37.58*side:0,z=q?0:37.58*side;
    box(x,.55,z,q?.67:75,1.1,q?75:.67,alloy,paint);
+   perimeter(x,z,q,side,.335,7,.57);
    box(x,1.11,z,q?.72:75,.077,q?75:.72,blue,glow);
    for(let j=-35;j<=35;j+=7)box(q?x:j,.71,q?j:z,.81,1.42,.81,dark)
   }
@@ -1072,8 +1177,20 @@ function makeArena(world,renderer,index=0) {
      const off=(D/2+l)*i;box(x+(q?off:u),y,z+(q?u:off),q?t:a,b,q?a:t,col,m)
     }
     const count=Math.floor(W/1.65);
+    // Reserve an opaque street-level panel below the existing shop sign.
+    const onSign=signed.has(names[n%names.length]);
+    const marked=onSign?(q?i*x>0:i<0):facesLane(x,z,q,i),panel=Math.floor(count/2);
     for(let j=0;j<count;j++){
      const u=(j+.5)*W/count-W*.5;
+     if(j===panel){
+      const span=W/count;
+      wall(x,z,q,i,D/2+.053,u,1.58,.88,0xd6e7ed,marked);
+      if(marked){
+       f(u,1.54,.025,span-.14,2.27,.056,0x213849,paint);
+       f(u,2.58,.087,span-.28,.036,.048,accent,glow);
+       continue
+      }
+     }
      f(u,1.54,.025,W/count-.14,2.27,.056,0x7c90ac,glass);
      f(u,1.54,.077,.059,2.31,.041,alloy);
      f(u,2.58,.087,1.12,.036,.048,j%3?0xcefcff:amber,glow);
@@ -1267,6 +1384,7 @@ function makeArena(world,renderer,index=0) {
    for(let s of [-1,1]){
     const X=x+w*.5*s;
     solid(X,z,2.48,2.74,h,rock,old);
+    for(const t of [-1,1])wall(X,z,1,t,1.24,0,1.69,.92,inkLight,t===-s);
     for(let j of [.24,.72,h-1.43,h-.66])box(X,j,z,2.78,.32,3.04,ivory,stone);
     for(let j of [-1,1]){
      box(X+.86*j,h*.51,z, .24,h-1,2.94,ivory,old);
@@ -1282,12 +1400,21 @@ function makeArena(world,renderer,index=0) {
   }
   function ruin(x,z,w,d,h){
    block(x,z,w,d,h);
-   const n=Math.max(2,Math.ceil(h/.76)),H=h/n;
+   const n=Math.max(2,Math.ceil(h/.76)),H=h/n,courses=[];
    for(let j=0;j<n;j++){
-    let off=range(-.035,.035);
-    box(x+off,H*(.5+j),z-off,w+range(-.031,.079),H-.009,d+range(-.04,.1),pick([0xb49e7f,0xc4b18d,0xa39b72,0x9f9173]),old)
+    const off=range(-.035,.035),dw=range(-.031,.079),dd=range(-.04,.1);
+    courses.push({shift:off,dx:dw*.5,dz:dd*.5,lo:H*j+.0045,hi:H*(j+1)-.0045});
+    box(x+off,H*(.5+j),z-off,w+dw,H-.009,d+dd,pick([0xb49e7f,0xc4b18d,0xa39b72,0x9f9173]),old)
    }
    box(x,h-.066,z,w+.13,.14,d+.14,moss,old);
+   for(let q of [0,1])for(let s of [-1,1]){
+    const span=q?d:w;
+    if(span<2)continue;
+    const maskSide=!q&&s>0&&h>3&&w>=4.5;
+    const u=maskSide?-(w*.25+.55):!q&&s>0?-.1*w:0;
+    wall(x,z,q,s,(q?w:d)/2,u,Math.min(1.55,h*.54),
+     Math.min(h*.63,1.04,maskSide?w*.5-1.39:span*.4),inkDark,facesLane(x,z,q,s),courses)
+   }
    if(h>3){
     for(let j=0;j<3;j++)box(x,h+.21+.39*j,z,w*(1-j*.23),.43,d*(1-j*.25),j===2?moss:rock,old);
     if(w>=4.5)mask(x,h*.57,z+d*.5+.16,.97);
@@ -1311,6 +1438,7 @@ function makeArena(world,renderer,index=0) {
   for(let j of [-1,1])for(let q of [0,1]){
    const x=q?37.6*j:0,z=q?0:37.6*j;
    box(x,.55,z,q?.74:75,1.1,q?75:.74,ivory,old);
+   perimeter(x,z,q,j,.37,6,.53);
    box(x,1.1,z,q?.8:75,.18,q?75:.8,moss,old);
    for(let i=-36;i<=36;i+=6){
     const X=q?x:i,Z=q?i:z;
@@ -1366,7 +1494,13 @@ function makeArena(world,renderer,index=0) {
 
  if(city)downtown();else if(jungle)temple();else if(ice)harbor();else if(town)village();else if(rocky)canyon();else coast();
  if(city)rainfall();else airborne();
- weatherGround();setDusk(false);flush();
+ paintLowWalls();weatherGround();
+ if(jungle){
+  // The plate stays on the lintel beside the carved mask.
+  box(-3.26,5.78,16.87,2.84,.617,.077,brown,wood);
+  sign(-3.26,5.78,16.92,2.78,.57,'KAYIP TAPINAK','#314944','#e0cc98')
+ }
+ setDusk(false);flush();
  world.userData.arenaBlocks=blocks;world.userData.climate=index;
  return {blocks,spawns,goals,exit,start,weather,control,setDusk,shadowQuality,dispose}
 }
