@@ -1,4 +1,4 @@
-:root{--veyra:url("veyra.jpg?v=0130")}
+:root{--veyra:url("veyra.jpg?v=0140")}
 #royale{position:absolute;right:var(--r);bottom:calc(max(5vh,env(safe-area-inset-bottom)) + 6.22rem);z-index:1;min-height:4.7rem;gap:.92rem;padding:.36rem 1.15rem .46rem 1rem;border:1px solid #c4e5d976;border-left:3px solid var(--cold);border-radius:.25rem;background:linear-gradient(95deg,#082627e8 32%,#03151cb0 78%,#0433407a),var(--veyra) center 68% / cover;font:800 1.68rem/1.1 BC;text-align:left;text-shadow:0 1px 4px #05141d;box-shadow:0 .35rem 1.6rem #04121c60}
 #royale small,.brTag,.brData small{display:block;font:700 1.03rem BC;color:var(--cold);letter-spacing:.14em}
 #royale svg{width:1.6em;height:1.6em;color:var(--cold)}#royale b{font:700 2rem BC;margin-left:1.6rem}

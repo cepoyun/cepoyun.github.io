@@ -3,9 +3,21 @@ const veyraRoads=[
  [[-77,-75],[-48,-63],[-24,-64],[3,-72],[35,-77],[68,-81],[98,-66],[104,-45],[95,-23],[84,1],[86,32],[80,63],[67,75],[43,96],[9,97],[-20,86],[-48,79],[-68,56],[-84,27],[-92,3],[-88,-20],[-77,-47],[-77,-75]],
  [[-92,3],[-64,3],[-40,-7],[0,-12],[33,-7],[55,8],[68,27],[86,32]],
  [[3,-72],[11,-54],[7,-38],[0,-12],[-8,19],[-21,36],[-49,46],[-68,56]],
- [[-8,19],[8,46],[28,59],[42,75],[43,96]]
+ [[-8,19],[8,46],[28,59],[42,75],[43,96]],
+ // The four outlying settlements share a ring road. Eight independent
+ // spurs let a squad cut inland instead of following the edge of the map.
+ [[-166,-141],[-131,-146],[-114,-180],[-84,-195],[-29,-172],[24,-177],[60,-197],[103,-205],[155,-183],[169,-141],[183,-105],[197,-72],[188,-39],[215,1],[221,38],[199,71],[188,125],[158,171],[111,195],[72,213],[30,202],[-16,191],[-57,202],[-107,206],[-161,195],[-183,172],[-183,150],[-183,125],[-204,115],[-194,79],[-217,35],[-210,-16],[-185,-50],[-191,-95],[-189,-138],[-166,-141]],
+ [[-166,-141],[-141,-137],[-125,-107],[-98,-102],[-77,-75]],
+ [[169,-141],[146,-131],[113,-111],[68,-81]],
+ [[-183,150],[-157,150],[-148,125],[-142,100],[-119,71],[-90,57],[-68,56]],
+ [[158,171],[158,140],[135,128],[93,127],[72,109],[43,96]],
+ [[-92,3],[-124,12],[-156,7],[-179,-12],[-210,-16]],
+ [[86,32],[132,32],[171,26],[191,31],[221,38]],
+ [[-29,-172],[-37,-142],[-25,-112],[3,-72]],
+ [[-20,86],[-39,122],[-19,155],[-16,191]]
 ];
 function makeVeyra(world,renderer){
+ const limit=250,shelf=256;
  const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),pi=Math.PI,sin=Math.sin,cos=Math.cos,cpu=!!renderer.cpu;
  const root=new T.Group(),owned=new Set(),keep=v=>(owned.add(v),v),blocks=[],weather={value:0},dusk={value:0};
  root.name='VEYRA';world.add(root);
@@ -18,19 +30,28 @@ function makeVeyra(world,renderer){
  const sun=new T.DirectionalLight(),lightDir=V(),hemi=new T.HemisphereLight(0xc6e4ff,0xffdcaa,1.65);
  sun.castShadow=true;root.add(hemi,sun,sun.target);
  const shadow=sun.shadow;
- Object.assign(shadow.camera,{left:-173,right:173,top:173,bottom:-173,near:3,far:470});
- shadow.camera.updateProjectionMatrix();shadow.bias=-.00023;shadow.normalBias=.085;
+ Object.assign(shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:3,far:540});
+ shadow.camera.updateProjectionMatrix();shadow.bias=-.00016;shadow.normalBias=.078;
  function shadowQuality(tier){
   const size=tier===0?1024:2048;
   if(size!==shadow.mapSize.x){
    shadow.map?.dispose();shadow.map=null;shadow.mapSize.set(size,size);renderer.shadowMap.needsUpdate=true
   }
  }
+ let focusX=0,focusZ=0;
+ // Casters are static. Snap the light to broad cells with hysteresis so
+ // changing look direction, movement and camera shake cost no shadow pass.
+ function lightAt(x,z){
+  focusX=Math.round(x/64)*64;focusZ=Math.round(z/64)*64;
+  sun.target.position.set(focusX,0,focusZ);
+  sun.position.copy(lightDir).multiplyScalar(255).add(sun.target.position);
+  renderer.shadowMap.needsUpdate=true
+ }
  function setDusk(on){
-  dusk.value=+!!on;hemi.color.setHex(on?0xb2c3ee:0xd4e9ff);hemi.intensity=on?1.31:1.72;
-  sun.color.setHex(on?0xff9947:0xffe2b6);sun.intensity=on?3.07:3.52;
-  lightDir.set(-.61,on?.31:.98,.82).normalize();sun.position.copy(lightDir).multiplyScalar(234);
-  sky.setHex(on?0xf5b38e:0xd6e9eb);fog.color.copy(sky);fog.density=on?.0081:.0068;
+  dusk.value=+!!on;hemi.color.setHex(on?0xb2c3ee:0xd4e9ff);hemi.intensity=on?1.25:1.63;
+  sun.color.setHex(on?0xffa25e:0xffe4c1);sun.intensity=on?3.19:3.63;
+  lightDir.set(-.61,on?.31:.94,.82).normalize();lightAt(focusX,focusZ);
+  sky.setHex(on?0xf7bd9d:0xcde4ee);fog.color.copy(sky);fog.density=on?.008:.0069;
   renderer.shadowMap.needsUpdate=true
  }
  function canvas(w,h=w){
@@ -66,11 +87,11 @@ function makeVeyra(world,renderer){
  const cloud=canvas(256);cloud.fillStyle='#888';cloud.fillRect(0,0,256,256);weathered(cloud,126,4);
  const field=tex(cloud);field.colorSpace=T.NoColorSpace;
  function backdrop(water){
-  const geometry=water?new T.PlaneGeometry(910,910):new T.SphereGeometry(480,32,18);
+  const geometry=water?new T.PlaneGeometry(1510,1510):new T.SphereGeometry(430,32,18);
   const body=mesh(geometry,new T.ShaderMaterial({
    side:water?T.FrontSide:T.BackSide,depthWrite:water,
    uniforms:{time:weather,dusk,haze:{value:sky},sun:{value:lightDir},field:{value:field}},
-   vertexShader:'varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+   vertexShader:'varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);'+(water?'':'p.xyz+=cameraPosition;')+'wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;'+(water?'':'gl_Position.z=gl_Position.w;')+'}',
    fragmentShader:`
     varying vec3 wp;uniform sampler2D field;uniform float time,dusk;uniform vec3 haze,sun;
     void main(){
@@ -79,7 +100,7 @@ function makeVeyra(world,renderer){
     `+(water?`
      vec2 uv=wp.xz*vec2(.017,.086);
      float ripple=texture2D(field,uv+time*.009).r+texture2D(field,uv.yx*2.33-time*.024).r;
-     float shore=max(wp.x,wp.z)-136.+sin(wp.z*.1)*1.4+sin(wp.x*.09)*1.7;
+     float shore=max(wp.x,wp.z)-264.+sin(wp.z*.1)*1.4+sin(wp.x*.09)*1.7;
      vec3 col=mix(vec3(.025,.48,.49),vec3(.008,.125,.23),smoothstep(1.,42.,shore))*ripple;
      col+=smoothstep(1.47,1.68,ripple)*.48;
      col+=smoothstep(.56,1.,cos(shore*1.63+ripple*8.+time*1.71))*.4*(1.-smoothstep(0.,6.,abs(shore)));
@@ -100,11 +121,11 @@ function makeVeyra(world,renderer){
      #include <colorspace_fragment>
     }`
   }));
-  if(water){body.rotation.x=-pi/2;body.position.y=-2.35}else body.renderOrder=-20
+  if(water){body.rotation.x=-pi/2;body.position.y=-2.35}else{body.renderOrder=-20;body.frustumCulled=false}
  }
  if(!cpu){backdrop(false);backdrop(true)}
  else{
-  const water=mesh(new T.PlaneGeometry(870,870),new T.MeshBasicMaterial({color:0x188499}));
+  const water=mesh(new T.PlaneGeometry(1450,1450),new T.MeshBasicMaterial({color:0x188499}));
   water.rotation.x=-pi/2;water.position.y=-2.35
  }
  const atlas=canvas(1024),tiles={},types=['plain','stucco','stone','metal','glass','wood','roof','leaf','rock','grit'];
@@ -165,11 +186,14 @@ function makeVeyra(world,renderer){
  // occlusion share the same base layer and one draw call across the island.
  const ground=canvas(2048),base=canvas(256),img=base.createImageData(256,256);
  for(let j=0;j<65536;j++){
-  const a=Math.min(1,Math.max(0,.42+1.15*soil[j])),f=grain[j]*48;
-  img.data.set([191-a*64+f,166-a*34+f,123-a*47+f,255],j*4)
+  const x=(j%256-128)*2,z=((j>>8)-128)*2;
+  const woodland=Math.max(0,Math.min(1,(-Math.min(x+32,z)-91)/83));
+  const coast=Math.max(0,Math.min(1,(Math.max(x,z)-222)/29));
+  const a=Math.min(1,Math.max(0,.39+1.32*soil[j]+woodland*.74-coast*.71)),f=grain[j]*50;
+  img.data.set([191-a*71+f-woodland*23+coast*18,166-a*36+f-woodland*16+coast*19,125-a*48+f-woodland*8+coast*15,255],j*4)
  }
  base.putImageData(img,0,0);ground.drawImage(base.canvas,0,0,2048,2048);
- ground.translate(1024,1024);ground.scale(8,8);
+ ground.translate(1024,1024);ground.scale(4,4);
  const pads=[];
  function pad(x,z,w,d,color='#bdb096'){
   pads.push({x,z,w,d});
@@ -177,13 +201,34 @@ function makeVeyra(world,renderer){
   ground.fillRect(x-w/2,z-d/2,w,d)
  }
  function block(x,z,w,d,h){blocks.push({x,z,w,d,h})}
- const road=[];
+ const road=[],verges=[];
+ // Sun-bleached pasture and the picked fields on the seaward slope.
+ function fields(){
+  for(const [x,z,w,d,yaw] of [[39,157,72,38,.24],[-101,165,54,38,-.33],[127,-174,49,31,.38],[136,86,58,44,-.18],[-9,233,89,24,.07],[-158,53,46,31,.58]]){
+   ground.save();ground.translate(x,z);ground.rotate(yaw);
+   ground.fillStyle='#75522348';ground.fillRect(-w/2,-d/2,w,d);
+   for(let j=-d/2;j<d/2;j+=1.4){
+    ground.fillStyle=pick(['#53381237','#67581a66','#e2bd6362','#72572246']);ground.fillRect(-w/2,j,w,.9);
+    ground.fillStyle='#f8db825b';ground.fillRect(-w/2,j+.18,w,.16)
+   }
+   ground.restore()
+  }
+  for(let i=0;i<2800;i++){
+   const x=range(-256,256),z=range(-256,256);
+   ground.save();ground.translate(x,z);ground.rotate(rand()*pi);ground.scale(range(.65,4),.65);
+   ground.fillStyle=pick(['#71634027','#7766382a','#fff5b729','#80653421','#6a641917']);
+   ground.beginPath();ground.arc(0,0,range(.5,3),0,2*pi);ground.fill();ground.restore()
+  }
+ }
  function pave(){
+  fields();
   ground.lineJoin=ground.lineCap='round';
   const p=new Path2D();
-  for(const route of veyraRoads){
+  for(const [j,route] of veyraRoads.entries()){
    const spline=new T.CatmullRomCurve3(route.map(([x,z])=>V(x,0,z)));
-   for(const [i,v] of spline.getPoints(route.length*11).entries()){
+   const samples=spline.getSpacedPoints(Math.ceil(spline.getLength()/1.75));
+   if(j>=4)verges.push(samples);
+   for(const [i,v] of samples.entries()){
     if(i)p.lineTo(v.x,v.z);else p.moveTo(v.x,v.z);
     road.push(v)
    }
@@ -191,13 +236,14 @@ function makeVeyra(world,renderer){
   for(const [w,color] of [[10,'#cfb69359'],[8.4,'#c3ad86a1'],[7,'#716f65'],[6.83,'#c6bea6'],[6.44,'#747676'],[5.92,'#928f87'],[5.74,'#797976'],[4.7,'#71716e'],[3.6,'#797974'],[2.1,'#777773']]){
    ground.lineWidth=w;ground.strokeStyle=color;ground.stroke(p)
   }
-  ground.lineCap='butt';ground.setLineDash([3.6,4.5]);ground.strokeStyle='#f4df9b';ground.lineWidth=.14;ground.stroke(p);ground.setLineDash([]);
+  ground.lineCap='butt';ground.setLineDash([3.6,4.5]);ground.strokeStyle='#d4ba72';ground.lineWidth=.18;ground.stroke(p);ground.setLineDash([]);
+  ground.setLineDash([4,11,2,1,3,5,7,9,6,3]);ground.strokeStyle='#635e5457';ground.lineWidth=2.72;ground.stroke(p);ground.setLineDash([]);
   for(const {x,z} of road)for(let j=0;j<16;j++){
    ground.fillStyle=pick(['#46392622','#f3e4be30','#b5a08043']);
    ground.fillRect(x+range(-5.2,5.2),z+range(-5.2,5.2),range(.1,.37),range(.1,.33))
   }
-  for(let i=0;i<4800;i++){
-   const x=range(-128,128),z=range(-128,128);
+  for(let i=0;i<7600;i++){
+   const x=range(-shelf,shelf),z=range(-shelf,shelf);
    ground.fillStyle=pick(['#42331f16','#fff2dc1b','#5a441a0e']);
    ground.fillRect(x,z,range(.05,.45),range(.08,.36))
   }
@@ -222,18 +268,23 @@ function makeVeyra(world,renderer){
     s.uniforms.grit={value:grit};
     s.fragmentShader='uniform sampler2D grit;\n'+s.fragmentShader.replace('#include <map_fragment>',`
      #include <map_fragment>
-     vec3 fine=texture2D(grit,vMapUv*94.).rgb;
-     vec3 coarse=texture2D(grit,vMapUv.yx*23.).rgb;
-     diffuseColor.rgb*=(.113+.84*fine+.413*coarse);
+     vec3 fine=texture2D(grit,vMapUv*207.).rgb;
+     vec3 coarse=texture2D(grit,vMapUv.yx*46.).rgb;
+     float field=smoothstep(.038,.23,diffuseColor.r-diffuseColor.b);
+     vec3 roughness=.8*fine+.42*coarse+.135;
+     diffuseColor.rgb*=mix(vec3(.25)+roughness*.75,roughness,field);
+     // Directional surface relief survives paper-thin road paint at grade.
+     float relief=clamp((fine.g-coarse.g)*.28,-.15,.17);
+     diffuseColor.rgb*=1.+field*relief;
     `)
    }
   }
-  const o=mesh(new T.PlaneGeometry(256,256),mat);o.rotation.x=-pi/2;o.receiveShadow=true
+  const o=mesh(new T.PlaneGeometry(shelf*2,shelf*2),mat);o.rotation.x=-pi/2;o.receiveShadow=true
  }
  // Batches separate silhouettes from optional small details. Rendering
  // distance never changes cover collisions or the seeded world layout.
  const chunks=new Map(),lods=[],prims=new Map(),obj=new T.Object3D(),norm=new T.Matrix3(),p=V(),v=V(),col=new T.Color();
- const cell=cpu?11:42,up=V(0,1,0);
+ const cell=cpu?13:52,up=V(0,1,0);
  function primitive(id,fn){
   if(!prims.has(id))prims.set(id,fn());return prims.get(id)
  }
@@ -249,7 +300,14 @@ function makeVeyra(world,renderer){
   for(const a of chunks.values()){
    const g=new T.BufferGeometry();
    for(const [name,data,n] of [['position',a.pos,3],['color',a.color,3],['normal',a.normal,3],['uv',a.uv,2]]){
-    g.setAttribute(name,new T.Float32BufferAttribute(data,n))
+    // Avoid carrying full precision normals and colours for distant
+    // static scenery. Keep floating point positions for weapon alignment.
+    if(!cpu&&(name==='color'||name==='normal')){
+     const signed=name==='normal',out=signed?new Int8Array(data.length):new Uint8Array(data.length);
+     const mul=signed?127:255;
+     for(let i=0;i<out.length;i++)out[i]=Math.round(data[i]*mul);
+     g.setAttribute(name,new T.BufferAttribute(out,n,true))
+    }else g.setAttribute(name,new T.Float32BufferAttribute(data,n))
    }
    if(a.mat===stonework)g.setAttribute('tile',new T.Uint8BufferAttribute(a.tile,1));
    g.setIndex(a.idx);g.computeBoundingSphere();
@@ -263,8 +321,9 @@ function makeVeyra(world,renderer){
  }
  let prevX=1e6,prevZ=1e6,previousRange=0;
  function stream(x,z,high,drop){
-  fog.density=drop?.0043:dusk.value?.0081:.0068;
-  const detail=cpu?13:high===2?85:high?64:45,far=cpu?(drop?122:86):drop?360:high?244:212;
+  const detail=cpu?13:high===2?85:high?61:43,far=cpu?(drop?135:86):drop?(high?344:274):high===2?267:high?225:178;
+  fog.density=cpu?.011:drop?(high?.00475:.0059):dusk.value?.008:high===2?.00635:high?.00725:.0089;
+  if(!cpu&&(Math.abs(x-focusX)>52||Math.abs(z-focusZ)>52))lightAt(x,z);
   const key=far*100+detail;
   if(previousRange===key&&Math.abs(x-prevX)+Math.abs(z-prevZ)<2)return;
   prevX=x;prevZ=z;previousRange=key;
@@ -427,8 +486,9 @@ function makeVeyra(world,renderer){
  }
  function rock(x,z,w,h,d,solid=true){
   const c=pick([0xb8ac95,0xbca78e,0xbab09e,0xc7b699,0xb4ae9b]);
-  const g=primitive('rock'+Math.floor(rand()*5),()=>{
-   const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;
+  const big=solid||w>1.42;
+  const g=primitive('rock'+(big?'big':'small')+Math.floor(rand()*5),()=>{
+   const g=new T.IcosahedronGeometry(1,+big),p=g.attributes.position;
    const k=rand()*7;
    for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=1+.086*sin(x*11+y*8+k)*cos(z*15+k);
@@ -436,52 +496,137 @@ function makeVeyra(world,renderer){
    }
    g.computeVertexNormals();return g
   });
-  add(g,x,h*.16,z,w*.55,h,d*.55,c,'rock');
+  add(g,x,h*.16,z,w*.55,h,d*.55,c,'rock',0,0,0,null,big?0:1);
   if(solid){
    block(x,z,w*.82,d*.82,h);shade.push([x,z,w*.88,d*.87,.51])
   }
  }
- const poi=[[-77,-75],[68,-81],[0,-12],[86,32],[-68,56],[43,96]];
+ const poi=[[-77,-75],[68,-81],[0,-12],[86,32],[-68,56],[43,96],[196,-141],[-166,-174],[-183,150],[158,171]];
+ // Coarse road bins keep several thousand scrub tests linear in the
+ // number of plants, even with the much longer outer road network.
+ const lanes=new Map();
+ const lane=(x,z)=>(x>>4)+64*(z>>4);
+ function indexRoad(){
+  for(const {x,z} of road)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const k=lane(x,z)+i+j*64;
+   if(!lanes.has(k))lanes.set(k,[]);
+   lanes.get(k).push({x,z})
+  }
+ }
  function clear(x,z,r){
-  if(Math.abs(x)>124-r||Math.abs(z)>124-r)return false;
-  for(const p of road)if((p.x-x)**2+(p.z-z)**2<(4.5+r)**2)return false;
-  for(const [a,b] of poi)if(Math.abs(x-a)<29+r&&Math.abs(z-b)<29+r)return false;
+  if(Math.abs(x)>limit-1-r||Math.abs(z)>limit-1-r)return false;
+  const local=lanes.get(lane(x,z));
+  if(local)for(const p of local)if((p.x-x)**2+(p.z-z)**2<(4.5+r)**2)return false;
+  for(let i=0;i<poi.length;i++){
+   const s=i<6?29:35;
+   if(Math.abs(x-poi[i][0])<s+r&&Math.abs(z-poi[i][1])<s+r)return false
+  }
   for(const a of pads)if(Math.abs(x-a.x)<a.w*.5+r&&Math.abs(z-a.z)<a.d*.5+r)return false;
   if(r>0)for(const a of blocks)if(Math.abs(x-a.x)<a.w*.5+r+1&&Math.abs(z-a.z)<a.d*.5+r+1)return false;
   return true
  }
- function wilds(){
-  // Space useful cover evenly before filling gaps with scrub. Never alter
-  // the seeded placement depending on quality or rendering backend.
-  for(let z=-120;z<125;z+=14)for(let x=-120;x<125;x+=14){
-   for(let attempt=0;attempt<5;attempt++){
-    const X=x+range(-5,5),Z=z+range(-5,5);if(!clear(X,Z,2.7))continue;
-    const t=rand();
-    if(t<.46){
-     rock(X,Z,range(2.4,4.9),range(1.1,2.75),range(2,4.9));
-     for(let i=0;i<4;i++)rock(X+range(-2,2),Z+range(-2,2),range(.52,1.35),range(.17,.43),range(.55,1.37),false)
-    }else if(t<.75)olive(X,Z,range(4.35,6.8));
-    else if(t<.92)cypress(X,Z,range(6.4,11.2),true);
-    else{
-     const w=rand()>.5?.69:range(3,5.2),d=w<1?range(3,5):.69,h=range(1,1.52);
-     box(X,h*.5,Z,w,h,d,0xf1dabe,'stone');box(X,h,Z,w+.14,.17,d+.14,0xd6c2a6,'rock');
-     block(X,Z,w,d,h+.085)
+ // Utility poles, wire spans and reflective edge markers give scale
+ // and a continuous line of sight along otherwise empty road bends.
+ function roadside(){
+  for(const [roadID,samples] of verges.entries()){
+   let last=null;
+   for(let i=2;i<samples.length-1;i+=8){
+    const q=samples[i],n=samples[i+1];
+    const side=roadID%2?-1:1,h=Math.hypot(n.x-q.x,n.z-q.z);
+    const nx=(n.z-q.z)*side/h,nz=(q.x-n.x)*side/h;
+    const x=q.x+nx*6.45,z=q.z+nz*6.45;
+    if(!clear(x,z,.6)){last=null;continue}
+    const yaw=Math.atan2(-nz,nx);
+    if(i%16===2){
+     tube(x,3.45,z,.158,6.9,0x80664e,6,'wood',.092);
+     box(x,6.53,z,2.27,.14,.14,0x473c36,'metal',yaw);
+     block(x,z,.27,.27,6.9);
+     for(const dir of [-1,1]){
+      const u=x+dir*nx*.94,v=z+dir*nz*.94;
+      box(u,6.74,v,.126,.28,.126,0xf7f1cf,'metal',yaw);
+      if(last){
+       const a=last.x+last.nx*dir*.94,b=last.z+last.nz*dir*.94;
+       const mid=[(u+a)/2,6.25,(v+b)/2];
+       beam([u,6.86,v],mid,.026,0x241e1d,'plain');
+       beam(mid,[a,6.86,b],.026,0x241e1d,'plain')
+      }
+     }
+     last={x,z,nx,nz};darken(x,z,.88,.81,.36)
+    }else{
+     for(const dir of [-1,1]){
+      const X=q.x+nx*4.88*dir,Z=q.z+nz*4.88*dir;
+      if(!clear(X,Z,.12))continue;
+      box(X,.405,Z,.15,.81,.12,0xeee9d7,'metal',yaw);
+      box(X,.623,Z,.154,.19,.125,0x1c2122,'metal',yaw);
+      box(X,.634,Z,.10,.108,.13,0xe7792f,'metal',yaw)
+     }
     }
+   }
+  }
+ }
+ function pine(x,z,h){
+  const a=rand()*pi,r=.023*h;
+  block(x,z,r*1.8,r*1.8,h*.65);
+  tube(x,h*.369,z,r,h*.738,0x6e503a,6,'wood',r*.37);
+  const width=range(.48,.69);
+  // Layered, offset fans break up the silhouettes at eye level.
+  plant(x,h*.633,z,h*width,h*.825,1,a,0,pick([0xdeeca7,0xc9dfb7,0xfff4c1]),3);
+  plant(x+h*.062,h*.535,z-h*.048,h*width*.81,h*.53,1,a+.48,1,0xd1dfb6,3);
+  shade.push([x,z,h*.39,h*.38,.6])
+ }
+ function dryWall(x,z){
+  const w=rand()>.5?.69:range(3,5.2),d=w<1?range(3,5):.69,h=range(1,1.52);
+  box(x,h*.5,z,w,h,d,0xe2cdae,'stone');
+  box(x,h,z,w+.14,.17,d+.14,0xd6c2a6,'rock');
+  block(x,z,w,d,h+.085)
+ }
+ function outcrop(x,z,prominent){
+  const w=prominent?range(5.2,7.8):range(2.4,4.6),d=range(.71,1.03)*w;
+  const h=prominent?range(3.1,5.7):range(1.08,2.75);
+  rock(x,z,w,h,d);
+  for(let i=0;i<3;i++){
+   const a=i*2.08+rand();
+   rock(x+w*.46*sin(a),z+d*.46*cos(a),range(.52,1.35),range(.17,.43),range(.55,1.37),false)
+  }
+ }
+ function wilds(){
+  indexRoad();roadside();
+  // Scatter solid cover before non-solid undergrowth. Keep all collision
+  // placements independent of the rendering backend and graphics tier.
+  for(let z=-240;z<249;z+=16)for(let x=-240;x<249;x+=16){
+   const outer=Math.max(Math.abs(x),Math.abs(z))>120;
+   const woodland=Math.min(x+32,z)<-128;
+   for(let attempt=0;attempt<4;attempt++){
+    const X=x+range(-6,6),Z=z+range(-6,6);
+    if(!clear(X,Z,2.89))continue;
+    const t=rand();
+    if(woodland&&t<.68){
+     pine(X,Z,range(7.35,14));
+     for(let j=0;j<2;j++){
+      const u=X+range(-8,8),v=Z+range(-8,8);
+      if(clear(u,v,2.35))pine(u,v,range(5.77,11.92))
+     }
+    }else if(t<.42||woodland&&t<.92){
+     outcrop(X,Z,outer&&rand()<.27&&clear(X,Z,4.85))
+    }else if(t<.64)olive(X,Z,range(4.45,7.26));
+    else if(t<.83)cypress(X,Z,range(6.4,11.2),true);
+    else dryWall(X,Z);
     break
    }
   }
-  for(let i=0;i<1150;i++){
-   const x=range(-124,124),z=range(-124,124);
+  for(let i=0;i<3640;i++){
+   const x=range(-249,249),z=range(-249,249);
    if(!clear(x,z,0))continue;
-   const shrub=rand()<.265,w=range(1.2,2.64),h=range(.54,1.13);
+   const shrub=rand()<.356,w=range(1.2,2.74),h=range(.54,1.18);
    if(shrub){
-    plant(x,h*.34,z,w*.8,h,0,rand()*pi,1,0xc2c991,3);
+    plant(x,h*.347,z,w*.8,h,0,rand()*pi,1,0xc2c991,3);
     shade.push([x,z,w*.71,w*.67,.48])
    }
-   for(let j=0;j<8;j++){
-    const H=range(.14,.46),X=x+range(-2,2),Z=z+range(-2,2);
+   if(cpu)continue;
+   for(let j=0;j<5;j++){
+    const H=range(.18,.52),X=x+range(-2,2),Z=z+range(-2,2);
     if(j%2===0)darken(X,Z,.61,.57,.29);
-    plant(X,H*.46,Z,range(.55,1.02),H,rand()<.2?3:2,rand()*pi,2,pick([0xe9eaab,0xc6bf81,0xb1b66f,0xd0ca99]))
+    plant(X,H*.46,Z,range(.57,1.1),H,rand()<.2?3:2,rand()*pi,2,pick([0xe9eaab,0xc6bf81,0xb1b66f,0xd0ca99]))
    }
   }
   for(const a of shade)darken(...a)
@@ -491,13 +636,13 @@ function makeVeyra(world,renderer){
  function coast(){
   for(let side=0;side<4;side++){
    const cliff=side<2,axis=side%2;
-   const pos=[],color=[],uv=[],idx=[],n=104,m=cliff?12:4;
+   const pos=[],color=[],uv=[],idx=[],n=168,m=cliff?12:4;
    const pt=(x,y,z)=>axis?[z,y,x]:[x,y,z];
    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
     const t=i/n*2-1;
-    const X=t*(128+(cliff?j*6:j*4)),Z=cliff?-128-j*6:128+j*4;
+    const X=t*(shelf+(cliff?j*7:j*4)),Z=cliff?-shelf-j*7:shelf+j*4;
     const height=(.66+.24*sin(t*11)+.32*cos(t*6+side)+.17*sin(t*23+side*2));
-    const Y=cliff?j===0?0:Math.min(1,j/4)*height*(23+sin(j*1.53)*4+range(-6,6))*(1-j*.031):
+    const Y=cliff?j===0?0:Math.min(1,j/4)*height*(33+sin(j*1.53)*6+range(-6,6))*(1-j*.031):
      -j*.92+(j?range(-.19,.19)+sin(X*.125)*.46:0);
     const k=pos.length/3;
     pos.push(...pt(X,Y,Z));uv.push(X/(cliff?16:4),Z/(cliff?11:4)+Y*.031);
@@ -516,20 +661,20 @@ function makeVeyra(world,renderer){
    o.receiveShadow=true;
    if(cliff){
     for(let j=0;j<72;j++){
-     const [x,y,z]=pt(range(-126,125),0,range(-139,-130));
+     const [x,y,z]=pt(range(-254,254),0,range(-268,-258));
      rock(x,z,range(2.3,8),range(1.5,7.2),range(2.4,7.6),false);
      if(j%3===0)cypress(x,z,range(7,13),false)
     }
    }else{
     for(let j=0;j<22;j++){
-     const [x,y,z]=pt(range(-124,119),0,range(136,155));
+     const [x,y,z]=pt(range(-252,251),0,range(264,283));
      add(primitive('seaRock',()=>new T.IcosahedronGeometry(1,1)),x,-2.2,z,range(2,5),range(.31,2.21),range(2,4.7),0x92897e,'rock')
     }
    }
   }
   // Layered, asymmetric offshore summits and a sea light.
-  for(let i=0;i<17;i++){
-   const a=range(-.85,2.64),r=range(241,315),h=range(7,33);
+  for(let i=0;i<24;i++){
+   const a=range(-.78,2.35),r=range(332,406)/Math.max(cos(a),sin(a)),h=range(8,39);
    const geo=primitive('isle'+i%3,()=>{
     const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position;
     for(let k=0;k<p.count;k++){
@@ -540,26 +685,29 @@ function makeVeyra(world,renderer){
    });
    add(geo,r*cos(a),-4,r*sin(a),range(24,60),h,range(33,64),0x56737b,'rock',a)
   }
-  for(const [x,z] of [[175,102],[-50,176],[193,-71]]){
+  for(const [x,z] of [[298,176],[-50,295],[317,-105],[-175,334],[80,314],[289,-210]]){
    box(x,-2.29,z,12,1.3,3.4,0xe4ded0,'metal');
    box(x,-1.62,z,8,.33,2.98,0x41596f,'metal');tube(x,3.45,z,.11,11,0x393b41);
    for(const [a,b,c] of [[[x+.21,8.51,z],[x+5.68,-.24,z],[x+.21,-.98,z]],[[x-.3,6.77,z],[x-.32,-.96,z],[x-4.72,-.6,z]]]){
     triangle(a,b,c,0xfff4e9,'plain');triangle(c,b,a,0xfff4e9,'plain')
    }
   }
-  for(let i=0;i<16;i++)rock(185+range(-5,5),-13+range(-6,6),range(5,13),range(.8,5),range(5,12),false);
-  tube(185,9,-13,2.94,14,0xf8f5e8,18,'stucco',1.93);
-  tube(185,10,-13,2.56,2.9,0xc53929,18,'stucco',2.31);
+  for(let i=0;i<16;i++)rock(299+range(-5,5),-13+range(-6,6),range(5,13),range(.8,5),range(5,12),false);
+  tube(299,9,-13,2.94,14,0xf8f5e8,18,'stucco',1.93);
+  tube(299,10,-13,2.56,2.9,0xc53929,18,'stucco',2.31);
   for(const [y,r,h,c] of [[16,2.82,.6,0x393839],[17.4,1.68,2.5,0xffcc6a],[18.86,2.06,.59,0xa43d1e],[20,.14,1.98,0x272f32]]){
-   tube(185,y,-13,r,h,c,16,'plain')
+   tube(299,y,-13,r,h,c,16,'plain')
   }
  }
  pave();
  // Artwork and gameplay use separate seeds. Material changes should not
  // relocate a trunk through a landing or loot point.
  seed=1856909938;
- buildVeyraDistricts({box,block,tube,beam,sphere,sign,triangle,olive,pad,ground,V,rand,range,pick});
- seed=2622499345;wilds();coast();terrain();flush();setDusk(false);shadowQuality(1);
+ const kit={box,block,tube,beam,sphere,sign,triangle,olive,pad,ground,V,rand,range,pick,cypress,rock};
+ buildVeyraDistricts(kit);
+ seed=3888172258;buildVeyraOuter(kit);
+ flush();
+ seed=2622499345;wilds();flush();seed=16556329;coast();terrain();flush();setDusk(false);shadowQuality(1);
  const open=(x,z)=>!blocks.some(a=>Math.abs(x-a.x)<a.w/2+1&&Math.abs(z-a.z)<a.d/2+1);
  const spawns=road.filter((p,i)=>i%7===0&&open(p.x,p.z)).map(({x,z})=>({x,z}));
  const start=spawns[0],goals=spawns.slice(1,3),exit=spawns[3],control=spawns.slice(4,7);
@@ -571,5 +719,5 @@ function makeVeyra(world,renderer){
   if(world.fog===fog)world.fog=prevFog;if(world.background===sky)world.background=prevBG;
   for(const a of owned)a.dispose();owned.clear();lods.length=0
  }
- return {blocks,spawns,goals,exit,start,weather,lightDir,control,setDusk,shadowQuality,dispose,stream,limit:125}
+ return {blocks,spawns,goals,exit,start,weather,lightDir,control,setDusk,shadowQuality,dispose,stream,limit}
 }

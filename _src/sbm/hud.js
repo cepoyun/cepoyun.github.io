@@ -62,9 +62,9 @@ const fieldDisplay=(()=>{
   ag.restore()
  }
  function prepareVeyra(){
-  const side=900;
-  atlas.width=atlas.height=side;ag.save();ag.translate(side/2,side/2);ag.scale(side/250,side/250);
-  ag.fillStyle='#304943';ag.fillRect(-125,-125,250,250);
+  const side=1152,lim=map.limit,diameter=lim*2;
+  atlas.width=atlas.height=side;ag.save();ag.translate(side/2,side/2);ag.scale(side/diameter,side/diameter);
+  ag.fillStyle='#304943';ag.fillRect(-lim,-lim,diameter,diameter);
   // District terrain under the actual street network and collision plan.
   for(const s of dropSites){
    const {x,z}=s.target,g=ag.createRadialGradient(x,z,4,x,z,52);
@@ -82,15 +82,18 @@ const fieldDisplay=(()=>{
    ag.fillStyle=b.h<1.8?'#9a916d':b.w*b.d>2?'#d4c8a1':'#22382f';
    ag.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d)
   }
-  for(let i=-100;i<=100;i+=25){
-   ag.fillStyle='#f7fff424';ag.fillRect(i,-125,.29,250);ag.fillRect(-125,i,250,.29)
+  for(let i=-lim+50;i<lim;i+=50){
+   ag.fillStyle='#f7fff424';ag.fillRect(i,-lim,.52,diameter);ag.fillRect(-lim,i,diameter,.52)
   }
   ag.restore()
  }
  function drawMap(big){
   const size=big?Math.min(w-40,height-97):mini;
   const left=big?cx-size/2:15,top=big?cy-size/2+1:13,x0=left+size/2,y0=top+size/2,
-    k=size/(m.royale?map.limit*2:74),scale=big?1.5:1;
+    local=m.royale&&!big&&m.revealUntil<=m.time,halfView=local?72:m.royale?map.limit:37,
+    k=size/(2*halfView),scale=big?1.48:1;
+  const pad=local?map.limit-halfView:0;
+  const dx=local?clamp(p.x,-pad,pad)*k:0,dz=local?clamp(p.z,-pad,pad)*k:0;
   if(big){
    rect(0,0,w,height,'#020a10df');
    label(m.royale?'VEYRA':maps[prefs.region],left,top-24,19,pale,'left',800);
@@ -98,21 +101,26 @@ const fieldDisplay=(()=>{
   }
   h.save();h.translate(x0,y0);
   rect(-size/2-2,-size/2-2,size+4,size+4,ink);
-  h.drawImage(atlas,-size/2,-size/2,size,size);
   h.save();h.beginPath();h.rect(-size/2,-size/2,size,size);h.clip();
+  h.translate(-dx,-dz);
+  const extent=m.royale?map.limit*k:size/2;
+  h.drawImage(atlas,-extent,-extent,extent*2,extent*2);
   if(m.solo&&m.center&&m.radius>0){
     const x=m.center.x*k,y=m.center.z*k;
-    h.beginPath();h.rect(-size/2,-size/2,size,size);h.moveTo(x+m.radius*k,y);h.arc(x,y,m.radius*k,0,tau);
+    h.beginPath();h.rect(dx-size/2,dz-size/2,size,size);h.moveTo(x+m.radius*k,y);h.arc(x,y,m.radius*k,0,tau);
     h.fillStyle='#ff542740';h.fill('evenodd');
     disk(x,y,m.radius*k,null,aqua,1.45*scale);
     if(m.outside){h.setLineDash([3,3]);line(p.x*k,p.z*k,x,y,aqua,1.5);h.setLineDash([])}
   }
   if(m.royale){
    h.setLineDash([5,3]);disk(m.nextCircle.x*k,m.nextCircle.z*k,m.nextRadius*k,null,'#fffff4ec',1.35*scale);h.setLineDash([]);
-   for(const it of m.brLoot)if(it.active&&(big||dist(p,it)<34)){
-    disk(it.x*k,it.z*k,big?2.4:1.8,brKinds[it.kind][0],ink,.66)
+   for(const it of big?m.brLoot:nearbyLoot(p))if(it.active&&(big||dist(p,it)<32)){
+    disk(it.x*k,it.z*k,big?1.91:1.8,brKinds[it.kind][0],ink,.66)
    }
-   if(big)for(const site of dropSites)outline(site.name,site.target.x*k,site.target.z*k-9,12,pale,size*.29);
+   if(big)for(const site of dropSites){
+    const max=size*.227;
+    outline(site.name,clamp(site.target.x*k,(max-size)/2+1,(size-max)/2-1),site.target.z*k-9,11.5,pale,max)
+   }
    if(!m.radarUsed)diamond(0,radarStation.z*k,big?6:3.7,aqua,ink,1.8);
    if(m.pin){
     const x=m.pin.x*k,z=m.pin.z*k;
@@ -154,7 +162,7 @@ const fieldDisplay=(()=>{
   }
   if(m.team&&!m.online&&flag)marker(flag,'',pulseColor());
   if(m.ops)for(const z of zones)if(z.root.visible)marker(z,zoneNames[z.id],z.id===2?aqua:amber);
-  h.save();h.translate(p.x*k,p.z*k);h.rotate(p.yaw);h.scale(scale,scale);
+  h.save();h.translate(p.x*k-dx,p.z*k-dz);h.rotate(p.yaw);h.scale(scale,scale);
   path([0,-7.2,5.25,5,-.1,2.1,-5.25,5,0,-7.2],pale,ink,1.2);h.restore();h.restore();
   if(!big){
     rect(left+size-18,top-1,19,18,'#04141dcd');path([left+size-12,top+4,left+size-4,top+4,left+size-4,top+12],null,pale,1.4);
@@ -328,7 +336,7 @@ const fieldDisplay=(()=>{
    }
    if(p.aim<.33&&m.time-p.lastShot>.4){
     let near=13,found;
-    for(const q of m.brLoot){
+    for(const q of nearbyLoot(p)){
      if(!q.active||q.kind==='med'&&p.hp>=100||q.kind==='armor'&&p.armor>=100)continue;
      const d=dist(p,q);if(d>near||d<1.3)continue;
      const v=projection.set(q.x,.98,q.z).project(camera);
@@ -417,9 +425,10 @@ const fieldDisplay=(()=>{
   const fast=p.sprint>.32,running=p.run>.35,lit=fast||sprintLock,tint=lit?'#ffbd71':aqua;
   if(!touch){
    if(lit){
-    panel(15,mini+20,100,21,dark,4);
-    path([24,mini+31,28,mini+27,32,mini+31,32,mini+34,28,mini+30,24,mini+34],tint);
-    label(sprintLock?'OTO DEPAR':'DEPAR',73,mini+31,12,tint,'center',800)
+    const top=mini+(m.royale?19:0);
+    panel(15,top+20,100,21,dark,4);
+    path([24,top+31,28,top+27,32,top+31,32,top+34,28,top+30,24,top+34],tint);
+    label(sprintLock?'OTO DEPAR':'DEPAR',73,top+31,12,tint,'center',800);
    }
    return
   }
@@ -476,7 +485,7 @@ const fieldDisplay=(()=>{
    const d=m.drop;
    panel(cx-110,17,220,44,dark,6);
    label('VEYRA   /   '+d.site.name,cx,30,15,pale,'center',800);
-   label('İNİŞ     '+Math.ceil(p.y)+' m     •     24 KİŞİ',cx,47,12,aqua);
+   label('İNİŞ     '+Math.ceil(p.y)+' m     •     32 KİŞİ',cx,47,12,aqua);
    panel(cx-92,height-51,184,30,dark);
    rect(cx-92,height-51,184*d.t/d.end,2.6,amber);
    label(touch?'HEMEN İNMEK İÇİN DOKUN':'BOŞLUK    /    HEMEN İN',cx,height-35,12,pale);

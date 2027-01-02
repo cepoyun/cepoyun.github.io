@@ -8,6 +8,7 @@ function resize(reset=false){
  }
  if(!renderer)return;
  if(reset){
+  if(m?.royale){m.detailTier=prefs.quality;m.recoverDetail=0}
   dyn=1;map?.shadowQuality?.(prefs.quality);const type=prefs.quality===0?T.BasicShadowMap:T.PCFSoftShadowMap;
   if(renderer.shadowMap.type!==type){
    renderer.shadowMap.type=type;renderer.shadowMap.needsUpdate=true;
@@ -53,6 +54,7 @@ function loadRegion(){
  if(!evac){evac=makeEvac(world,map.exit);setupModes()}else evac.setExit(map.exit);
  region=area
  }
+ camera.far=m.royale?880:560;
  map.setDusk(prefs.dusk);map.shadowQuality(prefs.quality);
  if(!m.online){
   offlineCast();
@@ -239,7 +241,7 @@ function blockedSmoke(a,b){
  return Math.hypot(a.x+x*t-smoke.x,a.z+z*t-smoke.z)<smoke.r
 }
 function updateCamera(dt){
- if(m.royale){map.royaleKit.sync();map.stream?.(p.x,p.z,prefs.quality,!!m.drop);if(m.drop)return dropCamera(dt)}
+ if(m.royale){map.royaleKit.sync();map.stream?.(p.x,p.z,m.detailTier??prefs.quality,!!m.drop);if(m.drop)return dropCamera(dt)}
  camera.position.set(p.x,p.eye,p.z);
  const fall=m.dead?clamp((m.time-m.dead+4)*1.8):0;
  camera.position.y=mix(p.eye,.57,fall);
@@ -280,6 +282,16 @@ function draw(){
  if(!m.third&&!m.dead&&!(p.gun===2&&p.aim>.93)){renderer.clearDepth();renderer.render(viewScene,viewCam)}
  drawHUD()
 }
+// Adjust scenery separately from render resolution. Nearby collision,
+// enemy visibility and simulation run identically at every detail tier.
+function tuneScenery(){
+ const tier=m.detailTier??prefs.quality;
+ if(tier>prefs.quality){m.detailTier=prefs.quality;return}
+ if(m.avg>31&&tier>0&&dyn<.92){m.detailTier=tier-1;m.recoverDetail=m.time+6}
+ else if(m.avg<18&&dyn>.94&&tier<prefs.quality&&m.time>(m.recoverDetail||0)){
+  m.detailTier=tier+1;m.recoverDetail=m.time+5
+ }
+}
 function frame(now){
  if(state!=='play')return;
  let elapsed=lastFrame?Math.max(.1,now-lastFrame):16.7;lastFrame=now;
@@ -292,7 +304,8 @@ function frame(now){
  if(m.time>m.qualityAt+(congested?.85:1.8)){
  // Use the frame-time trend, never a single slow frame from a weapon change.
  const next=renderer.cpu?clamp(dyn+(m.avg>42?-.11:m.avg<26?.035:0),.66,1):clamp(dyn+(m.avg>31?-.12:m.avg>21.6?-.07:m.avg<17.25?.035:0),prefs.quality===2?.8:.66,1);
- if(next!==dyn){dyn=next;resize()}m.qualityAt=m.time
+ if(next!==dyn){dyn=next;resize()}
+ if(m.royale&&!m.drop)tuneScenery();m.qualityAt=m.time
  }}
  frameId=requestAnimationFrame(frame)
 }

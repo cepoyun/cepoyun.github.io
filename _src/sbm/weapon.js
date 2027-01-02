@@ -164,58 +164,75 @@ function makeWeapons(scene,camera){
  // local edge wear, roughness, and the sheen of a broad sky/ground reflection.
  // No cube map, additional material groups, or extra texture passes.
  const skyTint=new T.Color(0xdae9ff),groundTint=new T.Color(0xc8a082),dye=new T.Color;
- const skyAxis=new V(0,1,0),sunView=new V(),benchKey=new V();
+ const skyAxis=new V(0,1,0),sunView=new V(),benchKey=new V(),east=new V(1,0,0);
+ // Two differently polished surfaces share the same lighting. A low-frequency
+ // lobe follows the sky, while thin bevels pick up the sun and horizon.
+ const glint=new V();
  // Transform the arena's light to the separate camera-space view model.
  // Turning under the sun moves reflections without a dynamic cube map.
  function aimLight(s){
   if(s.sun&&s.view){
    inv.copy(s.view).invert();
    sunView.copy(s.sun).applyQuaternion(inv);
-   skyAxis.set(0,1,0).applyQuaternion(inv);
+   skyAxis.set(0,1,0).applyQuaternion(inv);east.set(1,0,0).applyQuaternion(inv);
    if(climate!==2)key.position.copy(sunView);
   }else{
-   skyAxis.set(0,1,0);key.position.copy(benchKey);sunView.copy(benchKey).normalize()
+   skyAxis.set(0,1,0);east.set(1,0,0);key.position.copy(benchKey);sunView.copy(benchKey).normalize()
   }
-  ambient.position.copy(skyAxis)
+  ambient.position.copy(skyAxis);glint.copy(sunView).normalize()
  }
  hard.onBeforeCompile=program=>{
   program.uniforms.skyTint={value:skyTint};program.uniforms.groundTint={value:groundTint};
   program.uniforms.skyAxis={value:skyAxis};
+  program.uniforms.lobe={value:glint};
   program.vertexShader='attribute vec4 faceSpan; varying vec4 vEdges;\n'+program.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\n vEdges=faceSpan*(1./64.);');
-  program.fragmentShader='varying vec4 vEdges; uniform vec3 skyTint, groundTint, skyAxis;\n'+program.fragmentShader
+  program.fragmentShader='varying vec4 vEdges; uniform vec3 skyTint, groundTint, skyAxis, lobe;\n'+program.fragmentShader
    .replace('#include <lights_phong_fragment>',`
     #include <lights_phong_fragment>
-    vec2 mm=vEdges.zw-abs(vEdges.xy);
+    // Negative half-widths tag rubber and matte controls without a
+    // material switch, additional attributes or normal map reads.
+    vec2 mm=abs(vEdges.zw)-abs(vEdges.xy);
+    float polymer=1.-step(0.,vEdges.z);
     float dist=min(mm.x,mm.y);
     float grain=smoothstep(.43,.95,sampledDiffuseColor.r);
     float oil=1.-sampledDiffuseColor.a;
     diffuseColor.a=opacity;
     float nick=smoothstep(.035,.7,sampledDiffuseColor.b-sampledDiffuseColor.r);
-    float worn=(1.-smoothstep(.03,1.16,dist))*(.08+.92*grain*grain);
+    float worn=(1.-smoothstep(.015,.95,dist))*(.085+.915*grain*grain);
     float alloy=smoothstep(.009,.12,dot(vColor.rgb,vec3(.29,.56,.15)));
-    float brass=smoothstep(.14,.53,vColor.r-vColor.b);
+    float brass=smoothstep(.18,.58,vColor.r-vColor.b)*smoothstep(.048,.24,vColor.g);
+    float metal=1.-.86*polymer;
+    float lacquer=1.-step(0.,vEdges.w);
     worn+=nick*(.33+.66*worn);
-    float polish=.12+.59*alloy+.36*grain+.72*worn+.64*oil;
-    // Reserved span for waxed leather in the same batch.
-    if(vEdges.w<0.){polish=.16+.15*grain;worn=0.;}
-    material.specularShininess=shininess*(.56+polish*1.05);
+    worn*=metal*(1.-lacquer);
+    float polish=metal*(.18+.44*alloy+.24*grain+.88*worn+.63*oil+.30*brass);
+    polish=mix(polish,.13+.12*grain, lacquer);
+    material.specularShininess=shininess*(.48+polish*1.68);
     material.specularStrength*=polish;
-    material.specularColor*=mix(vec3(1.),vec3(1.65,1.21,.64),brass);
-    material.diffuseColor.b*=1.-.74*nick;
-    material.diffuseColor*=1.-.28*oil;
-    material.diffuseColor+=worn*mix(vec3(.082,.087,.092),vec3(.11,.071,.036),brass);
+    material.specularColor*=mix(vec3(.95,1.,1.06),vec3(1.78,1.29,.67),brass);
+    material.diffuseColor.b*=1.-.85*nick;
+    material.diffuseColor*=1.-.44*oil;
+    material.diffuseColor+=worn*mix(vec3(.10,.104,.108),vec3(.13,.081,.04),brass);
    `)
    .replace('#include <opaque_fragment>',`
     vec3 eyeDir=normalize(vViewPosition);
     float rim=1.-max(0.,dot(eyeDir,normal));
     vec3 refl=reflect(-eyeDir,normal);
     float horizon=dot(refl,skyAxis);
-    vec3 env=mix(groundTint*.48,skyTint,smoothstep(-.23,.32,horizon));
-    float strip=1.-smoothstep(.008,.19,abs(horizon-.56+.22*refl.x));
-    float windowLight=1.-smoothstep(.02,.18,abs(refl.x+.27*refl.y+.49));
-    vec3 coating=mix(vec3(1.),vec3(1.41,.97,.58),brass);
-    outgoingLight+=env*coating*polish*(.002+.061*rim*rim+.035*strip+.026*windowLight);
+    float toSun=dot(refl,lobe);
+    float glancing=rim*rim;
+    float overhead=smoothstep(-.08,.12,horizon);
+    vec3 env=mix(groundTint*.43,skyTint,overhead);
+    // A thin, cool reflection along the sky line and a wider warm band
+    // facing the key. The eye and the key move in different spaces.
+    float strip=1.-smoothstep(.013,.155,abs(horizon-.20+.12*toSun));
+    float bank=1.-smoothstep(.02,.119,abs(toSun-.54));
+    float keyBloom=smoothstep(.75,1.,toSun);
+    vec3 coating=mix(vec3(.94,1.,1.06),vec3(1.45,.99,.49),brass);
+    outgoingLight*=.87+.16*grain+.16*overhead-.13*oil;
+    outgoingLight+=env*coating*polish*((.006+.138*glancing)+.064*strip+.042*bank);
+    outgoingLight+=coating*vec3(1.,.82,.60)*polish*keyBloom*(.048+.16*glancing);
     #include <opaque_fragment>
    `)
  };
@@ -262,7 +279,16 @@ function makeWeapons(scene,camera){
    }
    u.putImageData(im,0,0);
   });
-  walnut=new T.MeshPhongMaterial({map:grain,vertexColors:true,specular:0x654931,shininess:19});return walnut
+  walnut=new T.MeshPhongMaterial({map:grain,vertexColors:true,specular:0x392316,shininess:31});
+  walnut.onBeforeCompile=program=>{
+   program.fragmentShader=program.fragmentShader.replace('#include <opaque_fragment>', `
+    float edge=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);
+    outgoingLight*=vec3(.72,.67,.68);
+    outgoingLight+=vec3(.14,.095,.067)*edge*edge*(.48+sampledDiffuseColor.r);
+    #include <opaque_fragment>
+   `)
+  };
+  return walnut
  }
  const stamp=tex(1024,(u,w)=>{
   // Sixteen rows share the same 1k atlas and one blended draw.
@@ -347,6 +373,7 @@ function makeWeapons(scene,camera){
   if(!parts.length)parts.push([],[],[],[],[]);
   const [pos,nor,clr,uv,ix]=parts,offset=pos.length/3;
   const su=rng(),sv=rng();
+  const surface=c===black||c===rubber||c===0x302d27||c===0x962217?-1:1;
   for(let j=0;j<count;j++){
    a.fromBufferAttribute(A.position,j); b.fromBufferAttribute(A.normal,j);
    let edge=0;
@@ -364,8 +391,8 @@ function makeWeapons(scene,camera){
    }
    if((r||g===cube)&&Math.min(w+h,w+d,h+d)>7){
     const ax=Math.abs(b.x)>.95,ay=Math.abs(b.y)>.95;
-    spans.push(ax?a.z:a.x,ay?a.z:a.y,(ax?d:w)*.5-r,(ay?d:h)*.5-r);
-   }else spans.push(0,0,8,8);
+    spans.push(ax?a.z:a.x,ay?a.z:a.y,((ax?d:w)*.5-r)*surface,(ay?d:h)*.5-r);
+   }else spans.push(0,0,8*surface,8);
    if(row===-2)uv.push((a.z+.25*a.x)*.003+su,(a.y+.45*a.x)*.004+sv);
    else if(row<0){
     if(g===cube||r){
@@ -387,15 +414,21 @@ function makeWeapons(scene,camera){
  // Contact shading is baked once per rigid assembly, never per frame.
  // Eight-mm cells cover the weapon and leave a margin for the lookups.
  const field=new Uint8Array(32*64*128);
- function cell(x,y,z){return ((x+128)>>3)+(((y+256)>>3)<<5)+(((z+640)>>3)<<11)}
+ function cell(x,y,z){
+  if(x< -128||x>=128||y< -256||y>=256||z< -640||z>=384)return -1;
+  return ((x+128)>>3)+(((y+256)>>3)<<5)+(((z+640)>>3)<<11)
+ }
  function cavity(p,n,c){
   field.fill(0);
   for(let j=0;j<p.length;j+=3)field[cell(p[j],p[j+1],p[j+2])]=1;
   for(let j=0;j<p.length;j+=3){
    const x=p[j],y=p[j+1],z=p[j+2],nx=n[j],ny=n[j+1],nz=n[j+2];
    const q=cell(x+nx*12,y+ny*12,z+nz*12);
-   const near=field[q]*2+field[q+1]+field[q-1]+field[q+32]+field[q-32]+field[q+2048]+field[q-2048];
-   const far=field[cell(x+nx*26,y+ny*26,z+nz*26)];
+   if(q<0)continue;
+   const near=field[q]*2+((q&31)<31?field[q+1]:0)+((q&31)?field[q-1]:0)
+     +((q&2016)<2016?field[q+32]:0)+((q&2016)?field[q-32]:0)
+     +(field[q+2048]||0)+(field[q-2048]||0);
+   const far=field[cell(x+nx*26,y+ny*26,z+nz*26)]||0;
    const occlusion=1-.044*near-.076*far;
    c[j]*=occlusion;c[j+1]*=occlusion;c[j+2]*=occlusion
   }
@@ -450,15 +483,37 @@ function makeWeapons(scene,camera){
   shape(g,x,y,z,w,h,d,c,rx,ry,rz)
  }
  function oval(x,y,z,w,h,d,c,rx=0,ry=0,rz=0){shape(sphere,x,y,z,w,h,d,c,rx,ry,rz)}
+ // These parts use projected UVs. Share the side seam and triangulate
+ // each flat end from the rim, avoiding duplicate hubs on every pin.
+ function turned(n,f){
+  return primitive('t'+n+'_'+f,()=>{
+   const g=new T.BufferGeometry(),p=[],v=[],ix=[];
+   for(let j=0;j<4;j++){
+    const r=j%2?f:1,y=j%2?-.5:.5;
+    for(let i=0;i<n;i++){
+     const x=sin(i*2*PI/n),z=cos(i*2*PI/n);
+     p.push(x*r,y,z*r);
+     if(j<2)v.push(x,f-1,z);else v.push(0,2*y,0)
+    }
+   }
+   for(let i=0;i<n;i++){
+    const k=(i+1)%n;
+    ix.push(i,i+n,k,k,i+n,k+n);
+    if(i&&k)ix.push(n*2,n*2+i,n*2+k,n*3,n*3+k,n*3+i)
+   }
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+   g.setAttribute('normal',new T.Float32BufferAttribute(v,3));g.setIndex(ix);
+   return g
+  })
+ }
  function cyl(x,y,z,r,h,c,axis='z',n=16,r2=r,tilt=0){
-  let f=r2/r;
-  const g=primitive('t'+n+'_'+f,()=>new T.CylinderGeometry(1,f,1,n));
+  const g=turned(n,r2/r);
   shape(g,x,y,z,r,h,r,c,axis==='z'?PI/2:tilt,0,axis==='x'?-PI/2:0);
  }
  function bar(X,Y,Z,x,y,z,r,R,c){
   let v=new V(x-X,y-Y,z-Z),h=v.length(),q=new T.Quaternion().setFromUnitVectors(new V(0,1,0),v.normalize()),u=new T.Euler().setFromQuaternion(q),f=r/R;
   const facets=Math.max(r,R)<4?6:Math.max(r,R)<14?8:10;
-  shape(primitive('h'+f+'_'+facets,()=>new T.CylinderGeometry(1,f,1,facets)),(X+x)/2,(Y+y)/2,(Z+z)/2,R,h,R,c,u.x,u.y,u.z)
+  shape(turned(facets,f),(X+x)/2,(Y+y)/2,(Z+z)/2,R,h,R,c,u.x,u.y,u.z)
  }
  function decal(x,y,z,w,h,row,ry=0,rx=0,rz=0){shape(primitive('p',()=>new T.PlaneGeometry(1,1)),x,y,z,w,h,1,0xffffff,rx,ry,rz,0,row)}
  const black=0x15191b,dark=0x252a2e,rubber=0x232526,steel=0x51565a,bright=0x818684,orange=0xff6818,gold=0xe5af5f;
@@ -884,15 +939,34 @@ function makeWeapons(scene,camera){
   const lens=new T.Mesh(dmr||smg?new T.CircleGeometry(dmr?24:30,32):new T.PlaneGeometry(63,57),new T.MeshBasicMaterial({map:glass,color:dmr?0x30485c:smg?0x6fb3b5:0xaaccde,transparent:true,opacity:dmr?.79:.16,depthWrite:false}));
   lens.material.onBeforeCompile=program=>{
    program.uniforms.lightOffset={value:lightOffset};
-   program.fragmentShader='uniform vec3 lightOffset;\n'+program.fragmentShader.replace('#include <opaque_fragment>',`
+   program.uniforms.lensFrame={value:lensFrame};program.uniforms.lensTone={value:lensTone};
+   program.uniforms.lensSky={value:skyTint};
+   program.fragmentShader='uniform vec3 lightOffset,lensTone,lensSky; uniform vec4 lensFrame;\n'+program.fragmentShader.replace('#include <opaque_fragment>',`
     vec2 uvLens=vMapUv-.5;
-    vec2 coating=uvLens-lightOffset.xy;
-    float arc=abs(dot(coating,coating)-.19);
-    float glint=1.-smoothstep(.001,.016,arc);
-    float fringe=smoothstep(.08,.24,dot(uvLens,uvLens));
-    float shine=lightOffset.z*glint*fringe;
-    outgoingLight+=shine*vec3(.52,.73,.78)+fringe*.085*vec3(.92,.32,.19);
-    diffuseColor.a+=.26*fringe+.17*shine;
+    float rho=dot(uvLens,uvLens);
+    float rim=smoothstep(.090,.258,rho);
+    vec2 film=uvLens-lightOffset.xy;
+    float r2=dot(film,film);
+    float fringe=1.-smoothstep(.001,.014,abs(r2-.194));
+    float flare=1.-smoothstep(.002,.054,r2);
+    float shine=lightOffset.z*fringe*rim;
+    // The visible horizon bends at the periphery of the lens. Its tilt
+    // follows world up even while the wrist rolls the receiver.
+    float y=dot(uvLens,lensFrame.xy)*(1.-.58*rho)+lensFrame.z;
+    float side=dot(uvLens,vec2(lensFrame.y,-lensFrame.x))+lensFrame.w;
+    float ridge=.027*abs(fract(side*3.2)-.5)+.018*abs(fract(side*17.1)-.5)+.046*abs(fract(side*1.7)-.5);
+    float sky=smoothstep(.008,.058,y+ridge);
+    float reflection=1.-smoothstep(.0,.16,abs(y+ridge));
+    vec3 gradient=mix(vec3(.017,.031,.032),lensSky*vec3(.32,.47,.63),sky);
+    vec3 filmTint=mix(vec3(.26,.86,.93),vec3(1.,.33,.13),smoothstep(.014,.23,r2));
+    outgoingLight=mix(outgoingLight,gradient,lensTone.x);
+    outgoingLight+=lensTone.x*vec3(.125,.157,.166)*reflection*sky;
+    float ghost=1.-smoothstep(.002,.017,abs(dot(uvLens+lightOffset.xy*.4,uvLens+lightOffset.xy*.4)-.148));
+    outgoingLight+=filmTint*(.66*shine+rim*.087+.051*lensTone.y);
+    outgoingLight+=vec3(.19,.62,.81)*lensTone.x*ghost*(.2+rim)*(.27+lightOffset.y);
+    outgoingLight+=lensTone.z*flare*flare*vec3(1.,.86,.63);
+    outgoingLight*=1.-.50*smoothstep(.18,.27,rho);
+    diffuseColor.a=min(1.,diffuseColor.a+.29*rim+.14*shine+.07*lensTone.y);
     #include <opaque_fragment>
    `)
   };
@@ -1054,7 +1128,7 @@ function makeWeapons(scene,camera){
   return {g,mag,bolt,grip:-253,H,M}
  }
  const glow=(stops)=>tex(128,u=>{let g=u.createRadialGradient(64,64,0,64,64,64); for(let [t,c] of stops)g.addColorStop(t,c);u.fillStyle=g;u.fillRect(0,0,128,128)});
- const lightOffset=new V();
+ const lightOffset=new V(),lensFrame=new T.Vector4(),lensTone=new V(),lensUp=new V();
  const glass=tex(256,(u,n)=>{
   let g=u.createLinearGradient(125,0,153,n);
   for(let [t,c] of [[0,'#9dcdfada'],[.38,'#5284bb79'],[.5,'#6a7a85be'],[.53,'#3e59698c'],[.78,'#374145ad'],[1,'#7d5a49a9']])g.addColorStop(t,c);
@@ -1069,7 +1143,20 @@ function makeWeapons(scene,camera){
   u.rotate(.58);
   const reflection=u.createLinearGradient(168,0,273,0);
   for(const [t,c] of [[0,'#aaccff00'],[.55,'#ccffee19'],[.81,'#ffc58b48'],[.84,'#fffbd777'],[.87,'#aeeaff23'],[1,'#99cfff00']])reflection.addColorStop(t,c);
-  u.fillStyle=reflection;u.fillRect(168,-155,105,400)
+  u.fillStyle=reflection;u.fillRect(168,-155,105,400);
+  // The cleaning arc and flecks live in the existing mipmapped coating.
+  // Independent seed keeps ejection and firing variation reproducible.
+  let salt=43;
+  const f=()=>((salt=Math.imul(salt,1664525)+1013904223>>>0)/4294967296);
+  u.rotate(-.58);
+  for(let i=0;i<91;i++){
+   u.beginPath();u.arc(195,287,92+f()*181,3.56+f(),4.88+f()*.25);
+   u.strokeStyle=i%3?'#beded80b':'#14253211';u.lineWidth=.49+f()*.45;u.stroke()
+  }
+  for(let i=0;i<246;i++){
+   const a=f()*PI*2,d=119*(1-f()**2);
+   u.fillStyle=i%4?'#f1e3aa44':'#26393b66';u.fillRect(128+cos(a)*d,128+sin(a)*d,.5+f()*1.68,.5+f()*1.22)
+  }
  });
  glass.wrapS=glass.wrapT=T.ClampToEdgeWrapping;
  const mintDot=glow([[0,'#faffee'],[.06,'#b8ffef'],[.12,'#06ff9c'],[.15,'#06ef90ba'],[.2,'#00cfa456'],[1,'#00ffae00']]);
@@ -1307,18 +1394,28 @@ function makeWeapons(scene,camera){
  const shells=[];
  for(let i=0;i<5;i++){
   if(i===4)case12(0,0,0);
-  else {
-   cyl(0,0,0,5,37,0xe0b865,'z',10);cyl(0,0,19,5.6,2,0xd19c4e,'z',10);cyl(0,0,-18,4.4,7,0xcd9e49,'z',10);
-   cyl(0,0,-21.7,3.75,.5,black,'z',10);cyl(0,0,20.3,2,.5,0xe6ae67,'z',10);
+  else if(!i){
+   cyl(0,0,1.3,5,31,0xd8a84d,'z',10);
+   cyl(0,0,17.2,4.4,2.3,0x805625,'z',10);
+   cyl(0,0,19,5.6,2,0xe9bd62,'z',10);
+   cyl(0,0,-15.6,5,3.5,0xb77b36,'z',10,3.84);
+   cyl(0,0,-19.4,3.84,4.4,0x956838,'z',10);
+   cyl(0,0,-21.7,3.24,.5,black,'z',10);cyl(0,0,20.3,2.45,.5,0x705626,'z',10);
+   cyl(0,0,20.7,1.8,.5,0xc1b396,'z',10);
   }
-  let m=finish(scene);m.scale.setScalar(.001);m.visible=false;shells.push({m,t:1})
+  const m=i===0||i===4?finish(scene):shells[0].m.clone();
+  if(!m.parent)scene.add(m);
+  m.scale.setScalar(.001);m.visible=false;shells.push({m,t:1,v:new V()})
  }
  const blast=tex(256,(ctx,n)=>{
   ctx.translate(128,128);ctx.globalCompositeOperation='lighter';
   for(let i=0;i<18;i++){
-   ctx.save();ctx.rotate(2*PI*rng());ctx.scale(.04+rng()*.25,.43+rng()*.57);
+   ctx.save();ctx.rotate(2*PI*rng());ctx.scale(.04+rng()*.16,.34+rng()*.65);
    let g=ctx.createRadialGradient(0,0,1,0,0,128);g.addColorStop(0,'#fffbd8');g.addColorStop(.4,'#ffb242a5');g.addColorStop(.8,'#ff560436');g.addColorStop(1,'#ff4b0000');ctx.fillStyle=g;ctx.fillRect(-128,-128,256,128);ctx.restore()
   }
+  const core=ctx.createRadialGradient(0,0,0,0,0,43);
+  core.addColorStop(0,'#fffef8');core.addColorStop(.52,'#ffdd6fce');core.addColorStop(1,'#f6411100');
+  ctx.fillStyle=core;ctx.fillRect(-43,-43,86,86)
  });
  const sparks=tex(256,(u,n)=>{
   u.translate(128,128);
@@ -1327,10 +1424,17 @@ function makeWeapons(scene,camera){
    let gr=u.createLinearGradient(0,y,0,y+16);gr.addColorStop(0,'#ff831200');gr.addColorStop(1,'#ffe49b');u.fillStyle=gr;u.fillRect(-1,y,1.2+rng()*1.6,6+rng()*12)
   }
  });
+ // Precompute multi-scale rolling gas into one texture. Blended edges
+ // soften at distance while the rising curls remain visible near the muzzle.
  const mist=tex(128,(u,n)=>{
-  for(let i=0;i<32;i++){
-   const t=rng()*2*PI,r=32*rng(),x=64+cos(t)*r,y=64+sin(t)*r,s=16+16*rng();
-   const gr=u.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,'#d5dfef5e');gr.addColorStop(1,'#c8cfde00');u.fillStyle=gr;u.fillRect(x-s,y-s,2*s,2*s)
+  for(let i=0;i<175;i++){
+   const t=rng()*PI*2,r=rng()**.65*40,x=64+cos(t)*r,y=64+sin(t)*r;
+   const size=i<16?24:i<56?12:5;
+   const gr=u.createRadialGradient(x,y,0,x,y,size);
+   gr.addColorStop(0,i%3?'#e1e8eb82':'#73767755');
+   gr.addColorStop(.41,i%3?'#dce3e949':'#7982861e');
+   gr.addColorStop(1,'#c8cfde00');
+   u.fillStyle=gr;u.fillRect(x-size,y-size,size*2,size*2)
   }
  });
  function sprite(map,additive=false){
@@ -1338,7 +1442,32 @@ function makeWeapons(scene,camera){
  }
  const flare=sprite(blast,true),cloud=sprite(mist),halo=sprite(glow([[0,'#ff9832a2'],[1,'#ff430000']]),true),particles=sprite(sparks,true);
  // A short-lived gas plume survives a subsequent shot, without transient allocations.
- const trails=Array.from({length:3},()=>({p:sprite(mist),age:1}));let plume=0;
+ const trails=Array.from({length:3},()=>{
+  const p=sprite(mist);scene.add(p);return {p,age:1,v:new V()}
+ });let plume=0;
+ const prevView=new T.Quaternion(),viewDelta=new T.Quaternion();
+ let turning=false;
+ // Brass, spent magazines and propellant are free of the weapon once
+ // released. Keep their old heading when the player pans past them.
+ function shiftView(view){
+  if(turning&&view&&(flashT<.75||dropStart>=0)){
+   viewDelta.copy(view).invert().multiply(prevView);
+   if(Math.abs(viewDelta.w)<.99999999){
+    for(const e of trails)if(e.p.visible&&e.age>0){
+     e.p.position.applyQuaternion(viewDelta);e.v.applyQuaternion(viewDelta)
+    }
+    for(const shell of shells)if(shell.m.visible){
+     shell.m.position.applyQuaternion(viewDelta);shell.v.applyQuaternion(viewDelta);
+     shell.m.quaternion.premultiply(viewDelta)
+    }
+    if(dropStart>=0){
+     dropPos.applyQuaternion(viewDelta);dropSpeed.applyQuaternion(viewDelta);dropRot.premultiply(viewDelta)
+    }
+   }
+  }
+  if(view)prevView.copy(view);
+  turning=!!view
+ }
  let recoil=0,velocity=0,heat=0,drift=0,rise=0,land=0,cover=0,gripT=0;
  let fastCarry=0,sprintTuck=0,heelWeight=0,relax=0,stockTravel=0,turnLag=0,aimLag=0;
  let twist=0,twistSpeed=0,dropStart=-1;
@@ -1348,7 +1477,7 @@ function makeWeapons(scene,camera){
   id=i; model=models[i]||(models[i]=build(i));model.g.visible=true;rig.visible=true;
   for(const e of trails)e.p.visible=false;
   recoil=velocity=heat=drift=rise=land=cover=gripT=0;
-  twist=twistSpeed=0;dropStart=-1;
+  twist=twistSpeed=0;dropStart=-1;turning=false;
   fastCarry=sprintTuck=heelWeight=relax=stockTravel=step=swX=swY=turnLag=aimLag=0;
   flashT=10;flare.visible=halo.visible=cloud.visible=particles.visible=false;
   for(const s of shells)s.m.visible=false
@@ -1358,8 +1487,8 @@ function makeWeapons(scene,camera){
   const pump=id===3,s=shells[pump?4:shell=(shell+1)%4];s.t=-delay;
   // Local ejection velocity rotates with the receiver. Gravity remains vertical.
   const f=(pump?-1:1)*(.87+rng()*.68);
-  launch.set(f,.74+rng()*.74,.05+rng()*.35).applyQuaternion(rig.quaternion);
-  s.vx=launch.x;s.vy=launch.y;s.vz=launch.z;s.turn=18+rng()*21;
+  s.v.set(f,.74+rng()*.74,.05+rng()*.35).applyQuaternion(rig.quaternion);
+  s.turn=18+rng()*21;s.pitch=12+5*s.v.x;s.roll=s.turn*s.v.x;
   s.m.position.set(pump?-34:33,8,-56);rig.localToWorld(s.m.position);
   s.m.quaternion.copy(rig.quaternion);s.m.rotateY((pump?-1:1)*.54);s.m.visible=true;
   s.m.scale.z=id===1?.00057:.001;
@@ -1374,7 +1503,7 @@ function makeWeapons(scene,camera){
   e.age=0;e.p.visible=true;e.side=(rng()-.5)*184;e.size=firePower;e.twist=PI*rng();
   // The brass leaves only after the slide has travelled past the port.
  }
- const launch=new V,Y=new V(0,1,0),wrist=new V,elbow=new V,inv=new T.Quaternion,eye=new V,ray=new V;
+ const Y=new V(0,1,0),wrist=new V,elbow=new V,inv=new T.Quaternion,eye=new V,ray=new V;
  const clamp=t=>Math.min(Math.max(t,0),1),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
  const mix=(a,b,t)=>a+(b-a)*t;
  // Start straight along the well. Rotate the wrist only after the top
@@ -1391,7 +1520,7 @@ function makeWeapons(scene,camera){
  function update(dt,s){
   const {time:t=0,speed:v=0,aim:q=0,kick:k=0,reload:r=0,swap:sw=0,slide:sl=0,run:sprint=0}=s;
   lighting(s.dusk??(typeof prefs!=='undefined'&&!!prefs.dusk),s.region||0,s.operator??0);
-  aimLight(s);
+  aimLight(s);shiftView(s.view);
   tickDial(t);
   // Closed-form damped oscillator gives consistent recoil at 30, 60 and 90 Hz.
   const freq=id===1?52:id===3?28:id===2?34:44,decay=freq*.69;
@@ -1418,6 +1547,7 @@ function makeWeapons(scene,camera){
   const previous=flashT;
   flashT+=dt;
   const cycle=pump?smooth((flashT-.13)/.138)-smooth((flashT-.312)/.155):0;
+  const prime=pump&&s.empty?smooth((r-.867)/.058)-smooth((r-.93)/.064):0;
   const aim=clamp(q)*(1-sw)*(1-smooth(r*8)),hip=1-aim;
   // The arm has more inertia with a long barrel. Blend back to shouldered
   // fire immediately while the lower body finishes slowing down.
@@ -1458,10 +1588,16 @@ function makeWeapons(scene,camera){
   const side=.87*sin(cadence)+.13*sin(cadence*3-.33);
   const up=.85*cos(cadence*2-1.04)+.15*cos(cadence*4-.36);
   const bob=step*(.7+run*.43+dash*.24)*move;
-  const reach=smooth(r/.21)-smooth((r-.80)/.19);
+  // Different support paths for a compact magazine, a heavy magazine
+  // and individual cartridges. On the final shell the palm goes directly
+  // back to the slide rather than reaching down for a nonexistent round.
+  const present=id===1?.18:pump?.15:.21;
+  const reach=smooth(r/present)-smooth((r-(pump?.77:.80))/(pump?.123:.19));
   const cycles=pump?Math.max(1,Math.min(7,7-(s.rounds??4))):1;
-  const feed=clamp((r-.17)/.63)*cycles,feedT=feed%1;
-  const remove=pump?reach*(1-smooth(feedT/.46)+smooth((feedT-.72)/.28)):smooth((r-.23)/.14)-smooth((r-.50)/.19);
+  const feed=clamp((r-.15)/.65)*cycles;
+  const feedT=feed>=cycles?1:feed%1;
+  const remove=pump?reach*(1-smooth(feedT/.46)+(feed<cycles-1?smooth((feedT-.72)/.28):0)):
+    smooth((r-.23)/.14)-smooth((r-.50)/.19);
   const seat=pump?Math.max(0,1-Math.abs(feedT-.565)*9):Math.max(0,1-Math.abs(.69-r)*30);
   const handArc=sin(PI*reach),pull=smooth((r-.775)/.049)-smooth((r-.824)/.033),roll=sin((r-.24)*PI*2)*remove;
   const rack=pump?0:(s.empty||id===2?1:0)*(smooth((r-.693)/.067)-smooth((r-.826)/.065));
@@ -1480,7 +1616,9 @@ function makeWeapons(scene,camera){
   // Translate about a point near the shoulder pocket. The barrel leads on
   // a stop, then settles as the support hand catches the forward momentum.
   const arm=run*(.63+.37*inertia),tuck=dash*(1-.26*portrait);
-  const seatShock=seat*(pump?.49:1),cock=cycle*(pump?1:0);
+  const seatShock=seat*(pump?.49:id===1?.76:1),cock=Math.max(cycle,prime);
+  const shoulderCatch=(smooth((r-.68)/.062)-smooth((r-.742)/.081))*(pump?0:inertia);
+  const magazineTilt=id===1?-.086:id===2?.056:0;
   const latch=pump?smooth((flashT-.436)/.034)-smooth((flashT-.47)/.065):0;
   const sightFloat=aim*(pump?0:1)*move*(1-.85*clamp(k));
   // The shoulder absorbs the initial impulse, then pushes back after
@@ -1491,10 +1629,10 @@ function makeWeapons(scene,camera){
   const shoulderRet=(.3*clamp(k)+.72*recoil)*firePower*inertia+recovery*.67;
   const px=156-85*portrait-15*drift*move-42*proximity+3*land+12*rack-14*bank+
     2.6*breathingLateral+(8+3*arm)*side*bob-10*swX-14*arm-18*tuck-21*sl+
-    35*reach+13*roll-8*cock-2*buffer+3*seatShock;
+    (id===1?27:35)*reach+13*roll-8*cock-2*buffer+3*seatShock+6*shoulderCatch;
   const py=(pump?-155:-172)-24*zoom-(15*rise+34*land)*move+11*proximity-8*rack+
     2.4*breath+5*up*bob-4.3*contact-10*brake+10*swY-23*arm-12*tuck-6*sl+
-    109*reach-4*remove+7*pull-7*cock-9*lift;
+    (id===2?96:pump?101:109)*reach-4*remove+7*pull-7*cock-9*lift-7*shoulderCatch;
   const pz=-373-61*portrait+14*rise+14*land+43*proximity+12*rack+
     (id===2?-49:id===1?26:0)+7*side*bob+2*up*bob-84*reach-16*brake-23*tuck;
   rig.position.set(hip*px+3.5*press+sightFloat*(.85*breathingLateral+1.34*side*bob-1.61*bank)-11*mount+5*torque,
@@ -1503,12 +1641,12 @@ function makeWeapons(scene,camera){
     mix(pz,id===2?-336:pump?-317:-268,aim)+19*press+8*shoulderRet-18*sw+16*cock-7*latch-19*lift).multiplyScalar(.001);
   const pitch=.019-.375*proximity-(.055*rise+.085*land)*move+
     up*bob*.014+.006*breath-.013*contact-.073*brake+swY*.047-.168*arm-.045*tuck+
-    .008*reach-.035*remove-.029*seatShock-.032*lift;
+    .008*reach-.035*remove-.029*seatShock-.032*lift+.026*shoulderCatch;
   const azimuth=.154+.23*proximity-.073*portrait+.017*drift+
-    .016*side*bob-.045*swX+.204*arm+.125*tuck+.49*reach+.016*handArc+.042*bank;
+    .016*side*bob-.045*swX+.204*arm+.125*tuck+(.49+magazineTilt)*reach+.016*handArc+.042*bank;
   const cant=-.137+.39*proximity+(-.073*drift+.052*rise)*move-.116*rack+
     .01*breathingLateral+.032*side*bob+.061*swX+.28*sl+.194*arm+.166*tuck+
-    .015*arm*cos(phase)*move-.46*reach+.053*roll-.023*seatShock-.087*lift+.064*bank;
+    .015*arm*cos(phase)*move-(.46+magazineTilt)*reach+.053*roll-.023*seatShock-.087*lift+.064*bank;
   rig.rotation.set(pitch*hip+.061*press+(.006*buffer-.019*recovery)*hip-.32*sw-.045*cock+.011*latch,
     azimuth*hip+(.006+.019*rollKick)*press+.017*torque,
     cant*hip+(.017+.056*rollKick)*press-.49*sw+.083*cock-.028*recovery*hip-.046*mount+.078*torque,'YXZ');
@@ -1559,9 +1697,13 @@ function makeWeapons(scene,camera){
    model.dot.material.opacity=1-smooth((edge-.72)/.28);
    model.dot.position.set(model.dot.visible?eye.x:0,model.dot.visible?eye.y:model.H,plane);
    const offAxis=clamp(edge*.39);
+   lensUp.copy(skyAxis).applyQuaternion(inv);
+   lensFrame.set(lensUp.x,lensUp.y,.09+(.49*lensUp.z-.06*offAxis),.36*east.z+.06*offAxis);
    lightOffset.copy(sunView).applyQuaternion(inv);
-   lightOffset.set(lightOffset.x*.25,lightOffset.y*.23,(.31+.48*offAxis)*(.93+.37*lightOffset.z));
-   model.lens.material.opacity=id===2?.97:.115+.35*hip+.23*offAxis;
+   lensTone.set((id===2?.51:.39)*hip,.64*offAxis+.34*heat,
+    (.074+clamp(lightOffset.z)*.45)*hip+.32*clamp(1-flashT*19));
+   lightOffset.set(lightOffset.x*.32,lightOffset.y*.27,(.21+.38*offAxis)*(.87+.54*lightOffset.z));
+   model.lens.material.opacity=id===2?.975:.102+.28*hip+.22*offAxis;
    model.lens.material.color.setHex(id===2?(climate===2?0x466aa3:0x374957):climate===2?0xaee7ff:climate===3?0xc5fdae:id===1?0x86d4c7:0xc4daef);
    model.lens.material.color.multiplyScalar(.91+.13*offAxis+.24*clamp(1-flashT*17));
    glass.offset.x=.052*Math.tanh(eye.x/43)+.015*swX+.022*drift;
@@ -1583,13 +1725,13 @@ function makeWeapons(scene,camera){
    glove.position.y=mix(glove.position.y,1,rack);
    glove.position.z=mix(glove.position.z,15+model.bolt.position.z,rack);
   }else{
-   model.bolt.position.z=cycle*72;
+   model.bolt.position.z=cock*72;
    const insert=smooth((feedT-.46)/.16)-smooth((feedT-.68)/.3);
    model.mag.visible=feed>0&&feed<cycles&&feedT<.64;
    model.mag.position.set(-64*remove,-55-111*remove+20*insert,-54-66*insert+30*remove);
    model.mag.rotation.set(-.26*remove+.09*insert,0,-.35*remove);
    glove.rotation.set(.06*reach+.11*insert,-.12*reach-.09*insert,.33*reach-.12*remove);
-   glove.position.set(4*reach-64*remove-30*handArc,-11-26*reach-111*remove+9*seat-33*handArc,mix(model.grip+cycle*72,-53,reach)+30*remove-32*insert*reach)
+   glove.position.set(4*reach-64*remove-30*handArc,-11-26*reach-111*remove+9*seat-33*handArc,mix(model.grip+cock*72,-53,reach)+30*remove-32*insert*reach)
   }
   const planted=(1-reach)*(1-rack);
   const change=s.empty?smooth((r-.314)/.046)-smooth((r-.463)/.065):0;
@@ -1613,12 +1755,19 @@ function makeWeapons(scene,camera){
   upper.scale.y=elbow.length()/300;upper.quaternion.setFromUnitVectors(Y,elbow.normalize());
   // Diffused hot gas with a separate fade, thermal buildup under sustained bursts.
   for(const e of trails)if(e.p.visible){
-    const a=e.age+=dt,life=.22+heat*.16,progress=a/life,sp=e.p;
+    const sp=e.p;
+    if(!e.age){
+     sp.position.set(0,pump?.007:0,-.001*model.M-.047).applyQuaternion(rig.quaternion).add(rig.position);
+     e.v.set(.001*e.side,.035,-.57).applyQuaternion(rig.quaternion)
+    }
+    const a=e.age+=dt,life=.29+heat*.18,progress=a/life;
     if(progress>=1){sp.visible=false;continue}
-    sp.position.set(e.side*a,22+a*(140+heat*130),-model.M-56-a*555);
-    sp.material.rotation=e.twist+a*1.7;
-    sp.material.opacity=(.118+heat*.074)*(1-progress)**2*(1-aim*.72);
-    sp.scale.set((1+progress*2.5)*97*e.size,(1+progress*2)*83*e.size,1)
+    const drag=Math.exp(-dt*6.7);
+    sp.position.addScaledVector(e.v,(1-drag)/6.7).addScaledVector(skyAxis,dt*(.19+.17*heat+.11*progress));
+    e.v.multiplyScalar(drag);
+    sp.material.rotation=e.twist+(e.side<0?-1:1)*a*2.5;
+    sp.material.opacity=(.31+heat*.14)*(1-progress)**2*(1-aim*.78);
+    sp.scale.set((.097+progress*.28)*e.size,(.092+progress*.235)*e.size,1)
   }
   // Preserve a flash on a low-frame-rate phone without delaying or
   // repeating the mechanical release on the next update.
@@ -1628,28 +1777,28 @@ function makeWeapons(scene,camera){
   if(flare.visible){
    flare.position.set(0,pump?7:0,-model.M-65);halo.position.copy(flare.position);
    const age=flareAge/life,sz=firePower*(1-.53*aim)*(.82+.36*age);
-   flare.scale.setScalar(327*sz);halo.scale.setScalar(502*sz);
+   const width=id===1?.88:pump?.98:id===2?.73:1;
+   flare.scale.set(284*sz*width,sz*(pump?271:id===2?349:310),1);halo.scale.setScalar(443*sz*width);
    flare.material.opacity=1-smooth((age-.28)/.72);
-   halo.material.opacity=flare.material.opacity*(lastLight?.95:.61)
+   halo.material.opacity=flare.material.opacity*(lastLight?.81:.51)
   }
   if(particles.visible){
    particles.position.set(0,0,-model.M-80-1700*flashT);
    particles.scale.setScalar((248+4380*flashT)*firePower);
-   particles.material.opacity=.78*(1-clamp(flashT*10))*(1-.62*aim)
+   particles.material.opacity=.64*(1-clamp(flashT*10))*(1-.62*aim)
   }
   const strobe=clamp(1-flareAge*15)*Math.min(1.22,firePower);
   rim.intensity=(climate===2?3.2-oscillation:lastLight?1.45:1.74)+strobe*(lastLight?3.8:2.3);
   hard.emissive.setRGB(.017*strobe,.004*strobe,.001*strobe);
   fabric.emissive.setRGB(.024*strobe,.007*strobe,.002*strobe);
   drab.emissive.setRGB(.009*strobe,.003*strobe,.001*strobe);
-  if(cloud.visible){cloud.position.set(-flashT*100,flashT*230,-model.M-72-495*flashT);cloud.scale.setScalar(133+677*flashT);cloud.material.opacity=.24*(1-flashT/.38)*(1-.66*aim);cloud.material.rotation=flashT*2.5}
+  if(cloud.visible){cloud.position.set(-flashT*100,flashT*230,-model.M-72-495*flashT);cloud.scale.setScalar(133+677*flashT);cloud.material.opacity=.195*(1-flashT/.38)*(1-.66*aim);cloud.material.rotation=flashT*2.5}
   for(let h of shells)if(h.m.visible){
    const step=dt+Math.min(0,h.t);
    h.t+=dt;h.m.visible=h.t<.45;
-   h.m.position.x+=h.vx*step;h.m.position.y+=h.vy*step;h.m.position.z+=h.vz*step;
-   h.m.position.addScaledVector(skyAxis,-4.905*step*step);
-   h.vx-=9.81*step*skyAxis.x;h.vy-=9.81*step*skyAxis.y;h.vz-=9.81*step*skyAxis.z;
-   h.m.rotation.x+=step*(12+5*h.vx);h.m.rotation.z+=step*h.turn*h.vx;h.m.rotation.y+=step*h.turn*.47;
+   h.m.position.addScaledVector(h.v,step).addScaledVector(skyAxis,-4.905*step*step);
+   h.v.addScaledVector(skyAxis,-9.81*step);
+   h.m.rotateX(step*h.pitch);h.m.rotateZ(step*h.roll);h.m.rotateY(step*h.turn*.47);
   }
  }
  update(0,{});

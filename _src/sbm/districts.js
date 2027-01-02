@@ -672,4 +672,5 @@ function buildVeyraDistricts(kit){
   crate(39,86);crate(40.58,86.1);crate(43,100);crate(44.54,100);crate(29,87);crate(30,107);
  }
  oldTown();port();farm();quarry();radar();fort();
+ Object.assign(kit,{solid,parapet,crate,frame,pitchRoof,villa,hangar,freight,stall,paving,serviceYard,lantern,bunting,relayTower});
 }

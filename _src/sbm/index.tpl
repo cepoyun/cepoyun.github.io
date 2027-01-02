@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b141d"><title>STRIKEBOUND MOBILE • SBM</title>
-<meta name="description" content="STRIKEBOUND MOBILE. Veyra’da 23 bota karşı Battle Royale oyna veya sekiz arenada takım maçına katıl.">
+<meta name="description" content="STRIKEBOUND MOBILE. Veyra’da 31 bota karşı Battle Royale oyna veya sekiz arenada takım maçına katıl.">
 <meta property="og:title" content="STRIKEBOUND MOBILE • SBM">
 <meta property="og:description" content="Veyra’da solo Battle Royale ve sekiz arenada çevrim içi takım maçı.">
 <meta property="og:url" content="https://cepoyun.github.io/sbm/">
@@ -120,4 +120,4 @@ input{width:44%;height:2.4rem;accent-color:var(--hot);touch-action:none}
 <div id="loading" hidden class="fill"><h2 id="loadtext"></h2><i></i><p>Saha hazırlanıyor</p></div>
 <section id="result" class="fill" hidden><article class="panel" id="summary"></article></section>
 <section id="drawer" class="fill" hidden><article class="panel"><div id="heading"><h2 id="title"></h2><button id="close" class="square" data-i="close" aria-label="Kapat"></button></div><div id="content"></div></article></section>
-<script src="play.js?v=0130"></script><!--LICENSES--></body></html>
+<script src="play.js?v=0140"></script><!--LICENSES--></body></html>

@@ -308,7 +308,8 @@ function botTick(frame){
  let t=b.focus;
  if(t&&t.hp<=0)t=null;
  let goal=m.team?flag:m.solo?m.center:b.alertTill>time&&b.search?b.search:b.home;
- const inStorm=m.solo&&dist(b,m.center)>m.radius-(m.royale?Math.min(m.radius*.27,5.5):3);
+ const cutOff=m.royale&&m.nextRadius>30&&dist(b,m.nextCircle)-m.nextRadius>3.6*(m.phaseEnd-time)-6;
+ const inStorm=cutOff||m.solo&&dist(b,m.center)>m.radius-(m.royale?Math.min(m.radius*.27,6.5):3);
  if(m.royale)goal=royaleGoal(b,inStorm);
  else if(m.solo&&!inStorm&&m.radius>10&&!t){
  if(!b.sector||b.changeAt<time||dist(b.sector,m.center)>m.radius-3){
@@ -459,7 +460,7 @@ function buildRoyaleNav(limit){
  }
  // Shared, time-sliced A*. Epoch stamps avoid clearing the grid for each
  // route. Only one search owns the heap, even on a wave of circle changes.
- const prev=new Int32Array(count),epoch=new Int32Array(count),slot=new Int32Array(count),
+ const prevStep=new Uint8Array(count),epoch=new Int16Array(count),slot=new Int32Array(count),
    cost=new Int32Array(count),rank=new Int32Array(count),pending=[];
  let ticket=0,length=0,job=null;
  function push(id,score){
@@ -490,14 +491,15 @@ function buildRoyaleNav(limit){
     if(a.hp<=0||!a.dest)continue;
     const end=a.dest,start=nearest(a);
     job={a,end,start,x:end%size,z:Math.floor(end/size)};
-    ++ticket;length=0;cost[start]=0;push(start,0)
+    if(++ticket>32766){epoch.fill(0);ticket=1}
+    length=0;cost[start]=0;push(start,0)
    }
    const {a,start,end,x,z}=job;
    if(a.hp<=0||a.dest!==end){job=null;continue}
    const u=pop();
    if(u===end){
     const path=[];
-    for(let v=end;v!==start;v=prev[v])path.push(v);
+    for(let v=end;v!==start;v-=edges[prevStep[v]])path.push(v);
     path.push(start);a.path=path;a.steerAt=0;job=null;continue
    }
    for(let j=0;j<8;j++){
@@ -507,7 +509,7 @@ function buildRoyaleNav(limit){
     const g=cost[u]+(j<4?100:141);
     if(epoch[v]===ticket&&cost[v]<=g)continue;
     const dx=Math.abs(v%size-x),dz=Math.abs(Math.floor(v/size)-z);
-    cost[v]=g;prev[v]=u;
+    cost[v]=g;prevStep[v]=j;
     push(v,g+112*Math.max(dx,dz)+46*Math.min(dx,dz))
    }
    if(!length){a.dest=0;job=null}
@@ -546,7 +548,7 @@ function royaleScavenge(b){
  b.scavenge=m.time+rand(.39,.68);
  b.loot=null;
  let score=24;
- for(const item of m.brLoot||[]){
+ for(const item of nearbyLoot(b)){
   if(!item.active||Math.abs(item.x-b.x)>25||Math.abs(item.z-b.z)>25)continue;
   const d=dist(item,b);
   const maxHp=item.kind==='armor'?145:item.kind==='med'?100:0;
@@ -582,7 +584,7 @@ function royaleGoal(b,urgent){
   // the next circle before the storm overtakes the route.
   const incoming=dist(b,center)>r-3;
   const theta=incoming?bearing(b,center)+rand(-.68,.68):rand(0,tau);
-  const range=incoming?Math.min(dist(b,center),rand(21,34)):rand(9,22);
+  const range=incoming?Math.min(dist(b,center),rand(27,48)):rand(11,29);
   let sector=snap({x:b.x+Math.sin(theta)*range,z:b.z-Math.cos(theta)*range});
   if(dist(sector,m.center)>m.radius-safe){
    const arc=bearing(center,b)+rand(-.5,.5);

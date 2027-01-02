@@ -1,20 +1,25 @@
 // Veyra • map-art pin (%), landing (m), district centre (m).
+const royaleSize=32;
 const dropSites=[
- ['MERMER OCAĞI',21,21,-77,-51,-77,-75,'Kaya blokları arasında kısa görüş hatları. Ocak yolundan merkeze çık.'],
- ['ZEYTİNLİK',75,16,68,-55,68,-81,'Yel değirmeninin yanında in. Ağaçlar arasında ilerleyip doğu yoluna bağlan.'],
- ['RADAR',50,32,0,12,0,-12,'Vericinin yanında iki saniye kal. Sekiz saniyeliğine tüm rakipleri görürsün. Sinyal seni de ele verir.'],
- ['LİMAN',80,45,62,32,86,32,'Vinçlere doğru ilerle. Konteyner sıraları arasında siper alıp kıyı yolunu tut.'],
- ['ESKİ KASABA',24,71,-68,80,-68,56,'Saat kulesine giden sokaklarda yakın çatışma. Açık kapılardan içeri gir.'],
- ['KALE',82,84,43,63,43,96,'Surları siper olarak kullan. Çember daralmadan kuzeye giden yolu kontrol et.']
+ ['MERMER OCAĞI',31,29,-77,-51,-77,-75,'Kaya blokları arasında kısa görüş hatları. Ocak yolundan merkeze çık.'],
+ ['ZEYTİNLİK',66,25,68,-55,68,-81,'Yel değirmeninin yanında in. Ağaçlar arasında ilerleyip doğu yoluna bağlan.'],
+ ['RADAR',49,42,0,12,0,-12,'Vericinin yanında iki saniye kal. Sekiz saniyeliğine tüm rakipleri görürsün. Sinyal seni de ele verir.'],
+ ['LİMAN',79,49,62,32,86,32,'Vinçlere doğru ilerle. Konteyner sıraları arasında siper alıp kıyı yolunu tut.'],
+ ['ESKİ KASABA',28,56,-68,80,-68,56,'Saat kulesine giden sokaklarda yakın çatışma. Açık kapılardan içeri gir.'],
+ ['KALE',56,67,43,63,43,96,'Surları siper olarak kullan. Çember daralmadan kuzeye giden yolu kontrol et.'],
+ ['ÇAM GEÇİDİ',18,11,-166,-146,-166,-174,'Kütükleri siper al. Ahşap konağın iki kapısı da açık. Anten tarafında kasaları kontrol et.'],
+ ['DALGAKIRAN',82,11,170,-141,196,-141,'Fenerin etrafında dolaş. Balıkçı evlerinden sahile çıkabilir veya batı yolundan içeri dönebilirsin.'],
+ ['KERVANSARAY',20,81,-183,179,-183,150,'Dört kapıdan avluya gir. Revakların gölgesinden çeşmeyi ve pazar tezgâhlarını izle.'],
+ ['TERSANE',81,80,158,139,158,171,'Sarı vincin altından geç. Geminin iki yanında dar koridorlar, hangarlarda geçişler var.']
 ].map(([name,u,v,x,z,tx,tz,tip])=>({name,u,v,x,z,target:{x:tx,z:tz},tip}));
-const royaleGuide='23 bilgisayar rakibine karşı tek canın var. Yaklaşınca sandıkları otomatik alırsın. Sarı yeni silah, mavi zırh, yeşil sağlık, turuncu cephanedir. Silah değiştirerek bulduklarını kullan. Kesik beyaz çizgi bir sonraki güvenli alan. Radar vericisi konumunu da açığa çıkarır.';
+const royaleGuide='31 bota karşı tek canın var. Yaklaşınca sandıkları otomatik alırsın. Sarı yeni silah, mavi zırh, yeşil sağlık, turuncu cephanedir. Silah değiştirerek bulduklarını kullan. Kesik beyaz çizgi bir sonraki güvenli alan. Radar vericisi konumunu da açığa çıkarır.';
 let landingIndex=3;
 function royaleMenu(){
  dialog('royale','BATTLE ROYALE  /  VEYRA',
   '<div class="brBrief"><div class="brArt" aria-label="İniş bölgesi seç">'+dropSites.map((s,i)=>
   '<button class="brPin" style="left:'+s.u+'%;top:'+s.v+'%" data-site="'+i+'"><i></i><span>'+s.name+'</span></button>').join('')+
-  '</div><div class="brData"><div class="brTag">SOLO &nbsp; / &nbsp; 1 OYUNCU + 23 BOT</div>'+
-  '<div><small>HARİTADAN İNİŞ NOKTANI SEÇ</small><h2 id="brName"></h2><p id="brTip"></p></div>'+
+  '</div><div class="brData"><div class="brTag">SOLO &nbsp; / &nbsp; 1 OYUNCU + 31 BOT</div>'+
+  '<div><small>500 × 500 m &nbsp; / &nbsp; İNİŞ NOKTANI SEÇ</small><h2 id="brName"></h2><p id="brTip"></p></div>'+
   '<div class="brRules"><p>Tek can. Çemberin içinde kal ve son hayatta kalan sen ol.</p><div>'+['weapon','armor','med','ammo'].map(k=>'<span style="color:'+brKinds[k][0]+'">◆ '+brKinds[k][1]+'</span>').join('')+'</div><small>Sandıkların yanına giderek topla.</small></div>'+
   '<button class="main" id="deploy">İNİŞ YAP '+icon('jump')+'</button></div></div>');
  const pins=$('content').querySelectorAll('.brPin');
@@ -27,11 +32,11 @@ function royaleMenu(){
  $('deploy').onclick=()=>begin('royale')
 }
 // Keep the original eleven-person pool and reuse the four teammates here.
-// The extra eight rigs never traverse a non-royale scene.
+// The extra sixteen rigs never traverse a non-royale scene.
 let regularCast,expandedCast;
 function royaleCast(on){
  if(!regularCast)regularCast=actors;
- if(on&&!expandedCast)expandedCast=[...regularCast,...friends,...Array.from({length:8},(_,i)=>makeSoldier(world,(i+1)%3,(i+1)%9))];
+ if(on&&!expandedCast)expandedCast=[...regularCast,...friends,...Array.from({length:royaleSize-1-regularCast.length-friends.length},(_,i)=>makeSoldier(world,(i+1)%3,(i+1)%9))];
  if(!on&&expandedCast)for(let i=15;i<expandedCast.length;i++)expandedCast[i].root.removeFromParent();
  actors=on?expandedCast:regularCast
 }
@@ -41,18 +46,18 @@ function setupRoyale(){
  const site=dropSites[landingIndex],at=snap(site),yaw=bearing(at,site.target);
  Object.assign(p,at,{yaw,armor:0,unlocked:guns.map((_,i)=>i===p.gun),shield:5});
  p.ammo=guns.map((g,i)=>i===p.gun?g.cap:0);p.reserve=p.ammo.map(n=>n*2);
- Object.assign(m,{center:{x:0,z:0},radius:180,remaining:24,phase:0,brLoot:[],revealUntil:0,radarUsed:false,scan:0,checkLoot:0,
+ Object.assign(m,{center:{x:0,z:0},radius:Math.ceil(map.limit*Math.SQRT2),remaining:royaleSize,phase:0,brLoot:[],lootCells:new Map(),revealUntil:0,radarUsed:false,scan:0,checkLoot:0,
   drop:{t:0,end:4.2,site,at,yaw},outside:false});
  if(!map.royaleKit)map.royaleKit=makeRoyaleProps();
  map.royaleKit.chute.visible=true;
- // Spread squads of individual rivals across districts without placing a
+ // Spread independent rivals across districts without placing a
  // rival directly in the landing lane. Never place two on the same nav cell.
  map.spawns=[];
- for(let i=0;i<23;i++){
-  const centre=dropSites[(i+landingIndex)%6].target;
+ for(let i=0;i<royaleSize-1;i++){
+  const centre=dropSites[(i+landingIndex+1)%dropSites.length].target;
   let best,score=-Infinity;
   for(let j=0;j<48;j++){
-   const q=j<28?snap({x:centre.x+rand(-27,27),z:centre.z+rand(-27,27)}):snap({x:rand(-113,113),z:rand(-113,113)});
+   const q=j<28?snap({x:centre.x+rand(-27,27),z:centre.z+rand(-27,27)}):snap({x:rand(-map.limit+12,map.limit-12),z:rand(-map.limit+12,map.limit-12)});
    const clearance=Math.min(dist(q,p)-13,...map.spawns.map(b=>dist(q,b)));
    if(clearance>score){best=q;score=clearance}
    if(score>15)break
@@ -77,7 +82,19 @@ function setupRoyale(){
 function lootAt(pos,kind,fallen=false){
  const q=snap(pos);
  if(!fallen&&(dist(q,p)<2||m.brLoot.some(item=>dist(item,q)<3)))return;
- m.brLoot.push({...q,kind,active:true,index:m.brLoot.length})
+ const it={...q,kind,active:true,index:m.brLoot.length};m.brLoot.push(it);
+ // Cache the surrounding 3x3 cells. A 32 m cell covers a whole search
+ // radius from any point within it. Drops only append, no per-frame arrays.
+ const x=Math.floor(q.x/32),z=Math.floor(q.z/32);
+ for(let a=x-1;a<=x+1;a++)for(let b=z-1;b<=z+1;b++){
+  const id=a+64*b;
+  if(!m.lootCells.has(id))m.lootCells.set(id,[]);
+  m.lootCells.get(id).push(it)
+ }
+}
+const noLoot=[];
+function nearbyLoot(at){
+ return m.lootCells.get(Math.floor(at.x/32)+64*Math.floor(at.z/32))||noLoot
 }
 function royaleDefeat(b){
  if(b.dropped)return;
@@ -116,15 +133,15 @@ function takeRoyaleLoot(item,b){
 }
 // Every next circle lies inside its predecessor. Only walkable centres can
 // be selected. A shorter wait for the last survivors prevents empty rounds.
-const brStages=[[105,19,35,4],[66,16,32,6],[38,14,26,8],[20,10,22,11],[9,7,20,15],[3,6,14,22],[0,3,10,35]];
+const brStages=[[209,22,53,3],[139,17,44,4],[90,14,38,6],[54,11,32,8],[30,9,25,11],[15,8,20,15],[6,6,16,22],[0,4,11,35]];
 function startPhase(){
  const [r,wait,span]=brStages[m.phase],limit=m.radius-r;
  m.fromCircle={...m.center};m.fromRadius=m.radius;
  m.nextCircle={...m.center};m.nextRadius=r;
  for(let i=0;i<20;i++){
-  const angle=rand(0,tau),s=Math.min(limit*.87,44)*rand(.43,1);
+  const angle=rand(0,tau),s=Math.min(limit*.87,75)*rand(.43,1);
   const pt=snap({x:m.center.x+s*Math.sin(angle),z:m.center.z+s*Math.cos(angle)});
-  if(dist(m.center,pt)<=limit&&Math.max(Math.abs(pt.x),Math.abs(pt.z))<103){m.nextCircle=pt;break}
+  if(dist(m.center,pt)<=limit&&Math.max(Math.abs(pt.x),Math.abs(pt.z))<map.limit-16){m.nextCircle=pt;break}
  }
  m.closesAt=m.time+wait;m.phaseEnd=m.closesAt+span;m.shrinking=false
 }
@@ -134,7 +151,7 @@ function drawBoundary(){
 function tickRoyale(dt){
  if(m.time>=m.checkLoot){
   m.checkLoot=m.time+.11;
-  if(p.y<1.5)for(const item of m.brLoot)if(item.active&&dist(item,p)<1.95&&sight(p,p.eye,item,.55)&&takeRoyaleLoot(item,p))break
+  if(p.y<1.5)for(const item of nearbyLoot(p))if(item.active&&dist(item,p)<1.95&&sight(p,p.eye,item,.55)&&takeRoyaleLoot(item,p))break
  }
  if(!m.radarUsed){
   m.scan=clamp(m.scan+(dist(p,radarStation)<3.25&&p.y<1.5?.5:-1)*dt);
@@ -229,7 +246,8 @@ function makeRoyaleProps(){
  const mat=new T.Matrix4(),tint=new T.Color(),cases=[],bands=[];
  let trunks,signals;
  if(!renderer.cpu){
-  trunks=new T.InstancedMesh(body,base,160);signals=new T.InstancedMesh(strip,glow,160);
+  const maxCases=dropSites.length*12+veyraRoads.reduce((n,r)=>n+r.length,0)+royaleSize;
+  trunks=new T.InstancedMesh(body,base,maxCases);signals=new T.InstancedMesh(strip,glow,maxCases);
   trunks.frustumCulled=signals.frustumCulled=false;root.add(trunks,signals)
  }
  let dirty=true,prevX=1e3,prevZ=1e3;

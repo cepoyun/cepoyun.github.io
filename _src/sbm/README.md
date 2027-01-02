@@ -1,20 +1,29 @@
 # STRIKEBOUND MOBILE · SBM
 
-[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.13.0
+[Tarayıcıda oyna](https://cepoyun.github.io/sbm/) · 0.14.0
 
 ## Battle Royale · Veyra
 
-Ana menüde **BATTLE ROYALE** düğmesine bas. Harita çiziminde altı iniş noktasından birini seçip **İNİŞ YAP** ile başla. İnişi dokunarak veya boşluk tuşuyla hızlandırabilirsin. Veyra 250 × 250 metre sınırları olan ayrı bir sahadır. Tek canla 23 bota karşı oynarsın. Bu sürümde Royale tek oyunculudur. Arkadaş odaları aşağıdaki takım maçına aittir.
+Ana menüde **BATTLE ROYALE** düğmesine bas. Harita çiziminde on iniş noktasından birini seçip **İNİŞ YAP** ile başla. İnişi dokunarak veya boşluk tuşuyla hızlandırabilirsin. Veyra 500 × 500 metre sınırları olan ayrı bir sahadır. Tek canla 31 bota karşı oynarsın. Bu sürümde Royale tek oyunculudur. Arkadaş odaları aşağıdaki takım maçına aittir.
 
 - Ana menüde seçtiğin silahla başlarsın. Sarı sandık yeni silah açar, tüm silahlar açılınca cephane verir. Mavi zırh, yeşil can, turuncu cephanedir. Yaklaşınca ihtiyaç duyulan malzeme otomatik alınır. Silah değiştirme düğmesi veya F ile buldukların arasında geçiş yap.
 - Zırh mermi hasarının %55’ini kapasitesi bitene kadar karşılar. Güvenli bölgede dokuz saniye hasar almazsan canın yavaşça 60’a kadar yenilenir. Çember hasarı zırhı aşar.
-- Küçük haritaya dokunarak veya M tuşuyla taktik haritayı aç. Dokunmatik cihazlarda büyük haritada bir noktaya dokunarak işaret koy. Kesik beyaz çizgi bir sonraki çemberi, turkuaz çizgi şu anki güvenli alanı gösterir. Alan yedi aşamada daralır.
+- Küçük haritaya dokunarak veya M tuşuyla taktik haritayı aç. Dokunmatik cihazlarda büyük haritada bir noktaya dokunarak işaret koy. Kesik beyaz çizgi bir sonraki çemberi, turkuaz çizgi şu anki güvenli alanı gösterir. Alan sekiz aşamada daralır. Mini harita normalde 144 metrelik çevreni izler. Radar aktifken tüm adayı gösterir.
 - Radar binasının önündeki vericinin yanında iki saniye kalarak sekiz saniyelik taramayı başlat. Tüm rakiplerin konumunu görebilirsin. Yakınlardaki rakipler de sinyale yönelebilir. Bir maçta bir kez kullanılabilir.
 - Eski Kasaba sokaklarına, liman depolarına ve kalenin geçitlerine girilebilir. Zeytinlik ve Mermer Ocağı’nda açık alanda siperleri takip et. Maç sonunda sıralaman, ikmal ve çatışma istatistiklerin görünür.
 
+### Dış bölgeler
+
+- **Çam Geçidi** ahşap konak, haberleşme kulesi ve tomruk siperlerine ev sahipliği yapar.
+- **Dalgakıran** deniz feneri, balıkçı evleri ve kıyı duvarı çevresinde çatışma sunar.
+- **Kervansaray** dört giriş, kemerli avlu ve pazar tezgâhlarıyla yakın mücadeleye uygundur.
+- **Tersane** kuru havuzdaki gemi gövdesi, vinç ve hangarlar arasındaki koridorlardan oluşur.
+
+Çevre yolu dört dış bölgeyi birbirine bağlar. Haritadaki iniş görseli bir illüstrasyondur. Oyun içindeki taktik harita yol geometrisini ve engelleri doğrudan sahneden alır.
+
 ## Çevrim içi takım maçı
 
-Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.13.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
+Ana menüden haritayı, operatörü ve silahı seç. **Çevrim İçi → Oda Kur** ile bir oda aç. Sekiz haneli kodu arkadaşlarına ilet. Dilersen **Bağlantı** düğmesiyle daveti kopyala. Daveti açan kişinin kodu otomatik doldurulur. Bağlanmak için yine **Odaya Katıl** düğmesine basması gerekir. En iyi sonuç için herkes 0.14.0 sürümünü açmalı. Diğer oyuncular **Çevrim İçi → Davet Kodu → Odaya Katıl** yolunu izler. 2–8 oyuncu katıldığında kurucu maçı başlatabilir. Sırayla iki takıma ayrılırsınız. Kurucunun haritası ve aydınlatması bu maç için geçerlidir. Odayı yalnızca güvendiğin kişilerle paylaş.
 
 - İlk 15 elemeyi yapan veya üç dakika bittiğinde önde olan takım kazanır. Eşitlikte maç berabere biter. Dört saniyede yeniden doğarsın. İki saniyelik koruma ateş ettiğinde biter.
 - Maç menüdeyken devam eder. Kurucu oyunda kalmalı. Kurucu ayrılırsa veya bir takım boşalırsa maç yarıda kalır. Yarım kalan maç kariyere eklenmez.
@@ -92,6 +101,7 @@ npm test
 Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde oluşur. GitHub Pages için dist içeriğini deponun kökündeki sbm dizinine kopyala. Eski yanki ve veyra bağlantıları bu dizine yönlendirir. Sürüm parametreleri index.tpl, theme.css, build.cjs ve test.cjs içinde eşleşmeli.
 
 - arena.js sekiz ortamı, çarpışma sınırlarını ve hedef konumlarını üretir.
+- veyra.js çevreyi bölgelere ayırır. districts.js ve outer.js yerleşimleri, royale.js inişi, ikmali, botları ve çemberi yönetir. Kare süreleri uzarsa uzak çevre ayrıntısı azaltılır. Yakın siperler ve çarpışmalar yerinde kalır.
 - music.js, watch-1.mp3 ve watch-2.mp3 ile menü müziğini yönetir.
 - footsteps.js içindeki 12 özgün bot sesi Sound ile üretildi. Tek tek kesilen, seviyesi dengelenen ve sıkıştırılan örnekleri sound.js zemine göre filtreler. Oyuncunun gerçek yer değiştirmesi, ayak temasları ve kamera salınımı aynı adım döngüsünü kullanır.
 - transport.js, packets.js, room.js ve online.js oda bağlantılarını, takım maçını ve sonuçları yönetir. report.js maç raporunu, gyro.js sensör kontrollerini sağlar.
@@ -103,6 +113,8 @@ Tarayıcı sürümü ve bağımsız çevrimdışı ZIP dosyası dist dizininde o
 İlerleme ve kontrol yerleşimi aynı cihazdaki tarayıcıda sbm_5 anahtarıyla saklanır. Önceki yanki_3 profilindeki istatistikler, tercihler ve harita seçimi ilk açılışta okunur. Kariyer kodu, ayarlar ve düğme yerleşimi dışındaki istatistikleri başka tarayıcıya taşır.
 
 test.cjs çevrimdışı dosyayı, harita erişimini, dokuz operatörün yüz kaplaması koordinatlarını, iki ayrıntı düzeyini, dört silahla toplam 36 kombinasyonu, yön değiştirirken ayakların yere basmasını, kamera çarpışmasını, silahları, siper aşmayı, yürüyüş ve depar hızlarını, adım zamanlamasını, ses örneklerini, kayıt geçişini, kontrol yerleşimini ve 24 maç simülasyonunu, çevrim içi puanlamayı ve yapay sensör verisi ile jiroskop davranışını sınar. Gerçek cihaz performansını ölçmez.
+
+Veyra testleri 10 iniş alanını, 32 farklı başlangıç konumunu, sekiz çember aşamasını, ganimetleri, sonuç ekranını ve önceki oyun moduna dönüşü kapsar. Tüm iniş noktalarından birer tam maç simülasyonu için `node test.cjs --royale-matches` çalıştır.
 
 ### Üç ve sekiz ayrı tarayıcıyla bağlantı testleri
 
