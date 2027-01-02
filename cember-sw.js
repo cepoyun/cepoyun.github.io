@@ -1,9 +1,9 @@
 // Offline shell for Son Çember. Bump this release when replacing any pinned asset.
 'use strict';
 const prefix='cepoyun:son-cember:';
-const release=prefix+'12.0';
+const release=prefix+'13.0';
 const page='/son-cember.html';
-const entry=page+'?v=12';
+const entry=page+'?v=13';
 const tracks=new Set(['/port/menu11-kuzey.mp3','/port/menu11-gece.mp3']);
 const scripts=new Map([
   ['/port/motor.js','/port/motor.js'],

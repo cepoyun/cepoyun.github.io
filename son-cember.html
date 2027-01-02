@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071219"><meta name="mobile-web-app-capable" content="yes">
-<title>Son Çember 12.0 • Cep Oyun</title>
-<meta name="description" content="Son Çember 12.0 • Sekiz haritada Tekli, Takım Ölüm Maçı veya Bayrak Tut oyna. Çevrimiçi maçlara katıl veya çevrimdışı savaş.">
+<title>Son Çember 13.0 • Cep Oyun</title>
+<meta name="description" content="Son Çember 13.0 • Sekiz haritada Tekli, Takım Ölüm Maçı veya Bayrak Tut oyna. Çevrimiçi maçlara katıl veya çevrimdışı savaş.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Cep Oyun">
-<meta property="og:title" content="Son Çember 12.0 • Cep Oyun">
+<meta property="og:title" content="Son Çember 13.0 • Cep Oyun">
 <meta property="og:description" content="8 harita, 3 oyun modu. Tekli mücadelede hayatta kal, 5’e 5 takım ölüm maçına katıl veya 4’e 4 bayrağı savun.">
 <meta property="og:image" content="https://cepoyun.github.io/port/oper9.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -669,6 +669,43 @@ em{font-style:normal;color:var(--gold)}
  #hud.shoulder12 #pad:not(.control){left:3.6%}
 }
 #onPrivate #launch12{width:100%;height:42px;min-height:42px;margin-top:12px;font-size:16px}
+/* The nickname belongs to this browser's existing player profile. */
+#cover #player13{flex:0 1 auto;min-width:30px;min-height:42px;text-align:left;justify-content:flex-start;gap:6px;margin-right:7px;letter-spacing:.6px;font-size:clamp(14px,4.3cqw,18px);text-shadow:0 1px 5px #000a}
+#player13 .bars{flex:none}
+#playerName13{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#player13 svg{width:13px;height:13px;stroke:var(--gold)}
+#player13:focus-visible,#identity13 button:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+#cover.naming13{--shade:linear-gradient(0deg,#020e16 0,#051521fa 185px,#051827bd 285px,transparent max(360px,47%),#05151d12 76%,#031420ae);max-height:var(--nameHeight,100%);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#cover.naming13 .top{flex:none}
+#cover.naming13 :is(#gyroMenu,#customize,#dock,#player13 svg){display:none}
+#cover.naming13 #player13{opacity:1;cursor:default;pointer-events:none}
+#cover.naming13 #score11{margin-left:auto}
+#cover.naming13 #title{flex:none}
+#identity13{position:relative;margin:auto 0 1.5cqh;width:100%;max-width:420px;padding:24px 0 0;touch-action:pan-y}
+#identity13 *{touch-action:pan-y}
+#nameTitle13{display:flex;align-items:center;gap:12px;font-size:clamp(26px,8cqw,34px);line-height:1.15;font-style:italic;letter-spacing:.3px;color:#fff9e9;text-shadow:0 2px 6px #000a}
+#nameTitle13:after{content:'';height:2px;flex:1;background:linear-gradient(90deg,#ffc85a,transparent)}
+#nameLine13{height:clamp(51px,7.4cqh,62px);margin-top:13px;display:flex;align-items:center;gap:11px;padding:0 14px;background:#051622ea;border:1px solid #aac9d271;border-radius:5px;box-shadow:inset 3px 0 var(--gold)}
+#nameLine13:focus-within{border-color:var(--gold)}
+#nameLine13 svg{color:#ffca61;width:22px}
+#nameLine13 #nick13{flex:auto;min-width:0;height:100%;border:0;background:none;font:600 18px/1.3 Arial,sans-serif;letter-spacing:.1px;touch-action:auto;user-select:text;-webkit-user-select:text;outline:0;caret-color:var(--gold);color:white}
+#nick13::placeholder{font-weight:400;color:#a9bdc9}
+#nameLen13{color:#b3c8d2;white-space:nowrap;font-size:15px;letter-spacing:.5px}
+#nameHelp13,#nameError13{color:#c3d4dc;font:14px/1.42 Arial,sans-serif;margin:10px 0 0;max-width:40ch;text-wrap:pretty}
+#nameError13{color:#ffd17d;font-weight:600}
+#nameError13:empty{display:none}
+#nameButtons13{display:flex;gap:9px;margin-top:clamp(16px,2.7cqh,26px)}
+#identity13 #nameSave13{flex:1.85;font-size:clamp(21px,6.1cqw,26px)}
+#nameBack13{font-size:17px}
+#cover.naming13.short13{padding-block:6px;--shade:linear-gradient(0deg,#04101bf7 0%,#061520e6 73%,#02111e94)}
+#cover.naming13.short13 #title,#cover.naming13.tiny13 .top{display:none}
+.short13 #identity13{padding-top:10px;margin-bottom:auto}
+.short13 #nameTitle13{font-size:24px}
+.short13 #nameLine13,.short13 #nameButtons13,.short13 #nameHelp13{margin-top:7px}
+.short13 #nameLine13{height:46px}
+.short13 #nameSave13{height:46px;min-height:44px}
+@container(max-width:365px){#cover:not(.naming13) #player13 svg{display:none}}
+@container(max-width:304px){#cover:not(.naming13) #playerName13{display:none}}
 </style>
 </head>
 <body>
@@ -677,7 +714,7 @@ em{font-style:normal;color:var(--gold)}
 <div id="look" class="full"></div>
 <section id="hud" hidden>
 <canvas id="layer" class="full"></canvas>
-<div id="meters"><div id="teamBar"><b id="blueScore">0</b><span id="roundTime">4:00</span><b id="redScore">0</b></div><div class="chip" id="aliveChip">KALAN <b id="alive">16</b></div><div class="chip">ELEME <b id="kills">0</b></div></div>
+<div id="meters"><div id="teamBar"><b id="blueScore">0</b><span id="roundTime">0:00</span><b id="redScore">0</b></div><div class="chip" id="aliveChip">KALAN <b id="alive">16</b></div><div class="chip">ELEME <b id="kills">0</b></div></div>
 <div id="zone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="5 3"/><circle cx="12" cy="12" r="4"/></svg><span id="timer"></span></div>
 <button id="pause" class="square" aria-label="Duraklat" data-icon="pause"></button>
 <button id="perspective" aria-label="Kamerayı değiştir"></button>
@@ -696,7 +733,7 @@ em{font-style:normal;color:var(--gold)}
 <button id="pick" hidden></button>
 </section>
 <section id="cover">
-<div class="top"><div class="brand"><i class="bars"></i> CEP OYUN</div><button id="customize" class="square" aria-label="Tuş düzeni"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ<span> DÜZENİ</span></button><button id="gyroMenu" class="square" aria-label="Jiroskop" title="Jiroskop"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-32 12 12)"/><path d="M12 2v20M8 3h8M10 21h4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>JİROSKOP</span></button><div id="score11" role="group" aria-label="Menü müziği">
+<div class="top"><button id="player13" class="brand" type="button" aria-label="Oyuncu adı"><i class="bars" aria-hidden="true"></i><span id="playerName13">CEP OYUN</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4-3 3 3-3 4-11 11-6 2 2-6ZM14 6l4 4"/></svg></button><button id="customize" class="square" aria-label="Tuş düzeni"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4M7 3h5v6H7zM12 15h5v6h-5z"/></svg>TUŞ<span> DÜZENİ</span></button><button id="gyroMenu" class="square" aria-label="Jiroskop" title="Jiroskop"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-32 12 12)"/><path d="M12 2v20M8 3h8M10 21h4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg><span>JİROSKOP</span></button><div id="score11" role="group" aria-label="Menü müziği">
  <button id="music11" type="button" aria-pressed="false">
   <svg class="start11" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 18 1.5v12.3c0 3.1-6.8 4.4-6.8 1.1 0-2.1 2.9-3.5 4.8-3.1V6L9.9 7.5v8.6c0 3.1-6.9 4.3-6.9 1.1 0-2.1 3-3.6 5-3.1Z"/></svg>
   <b class="bars11" aria-hidden="true"><i></i><i></i><i></i><i></i></b>
@@ -704,8 +741,22 @@ em{font-style:normal;color:var(--gold)}
  </button>
  <button id="next11" type="button" aria-label="Sonraki parça"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l10 7-10 7V3Zm11 0h3v14h-3Z"/></svg></button>
 </div><button id="sound" class="square" aria-label="Ses"></button></div>
-<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　12.0</div>
+<div id="title"><h1>SON <em>ÇEMBER</em></h1><div class="episode">MUHAREBE　/　13.0</div>
 </div>
+<form id="identity13" hidden novalidate aria-labelledby="nameTitle13">
+ <label id="nameTitle13" for="nick13">OYUNCU ADINI SEÇ</label>
+ <div id="nameLine13">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2c0-3 3-5.5 8-5.5s8 2.5 8 5.5v2"/></svg>
+  <input type="text" id="nick13" placeholder="Takma adın" maxlength="15" minlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required enterkeyhint="done" aria-describedby="nameHelp13 nameError13">
+  <span id="nameLen13" aria-hidden="true">0 / 15</span>
+ </div>
+ <p id="nameHelp13">2–15 karakter. Çevrimiçi maçlarda ve sıralamada bu ad görünür.</p>
+ <p role="alert" id="nameError13"></p>
+ <div id="nameButtons13">
+  <button type="button" id="nameBack13" class="secondary" hidden>VAZGEÇ</button>
+  <button type="submit" id="nameSave13" class="primary">OYUNA GİR</button>
+ </div>
+</form>
 <div id="dock">
 <div class="selection10"><b>01</b> HARİTA<i></i><span id="mapName10" lang="tr" aria-live="polite"></span></div>
 <div id="routes" role="group" aria-label="Haritanı seç">
@@ -726,7 +777,7 @@ em{font-style:normal;color:var(--gold)}
  </button>
  <button id="teamMode" aria-pressed="false">
   <svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="14" cy="7" r="3.8"/><path d="M7.7 21v-2a6.3 6.3 0 0 1 12.6 0v2ZM7 5.5a3.1 3.1 0 0 0 0 6.2M7.5 14A5.7 5.7 0 0 0 2 19.8h2.2M21 5.5a3.1 3.1 0 0 1 0 6.2m-.5 2.3a5.7 5.7 0 0 1 5.5 5.8h-2.2"/></svg>
-  TAKIM ÖLÜM MAÇI<small>5v5 · 25 eleme</small>
+  TAKIM ÖLÜM MAÇI<small>5v5 · 50 eleme</small>
  </button>
  <button id="flagMode" aria-pressed="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3m0 1c6-5 9 4 16 0l-3.2 5 3.2 4c-6.7 4-10-5-16 0" fill="currentColor" fill-opacity=".22"/><path d="M2 22h6"/></svg>
@@ -1219,6 +1270,46 @@ function kit(T,variant,hero,low=false,team=-1){
           pixels[off]=pixels[off+1]=pixels[off+2]=Math.max(0,Math.min(255,w+clothFold+grain))
           pixels[canvas]=pixels[canvas+1]=pixels[canvas+2]=Math.max(0,Math.min(255,pixels[canvas]+.71*clothFold+grain))
         }
+        // The eighth portrait slot is unused by the seven-operator cast.
+        // Pack eight detail swatches into it for close shots. Keep the entire
+        // fallback portrait set untouched if the optional cast failed to load.
+        if(window.castAtlas){
+          const dim=side/8
+          const mask=new Float32Array(dim*dim)
+          for(let y=0;y<dim;y++)for(let x=0;x<dim;x++){
+            const i=4*(x+y*2*side),m=4*(x+(y+side/2)*2*side)
+            mask[y*dim+x]=(pixels[i]-209)*.65+(pixels[m+side*2]-198)*.31
+          }
+          let k
+          const write=(offset,w)=>{
+            const j=k+4*((offset&3)*dim+(offset>>2)*2*side*dim)
+            pixels[j]=pixels[j+1]=pixels[j+2]=Math.max(0,Math.min(255,w))
+            pixels[j+3]=255
+          }
+          for(let y=0;y<dim;y++)for(let x=0;x<dim;x++){
+            const X=x*128/dim,Y=y*128/dim
+            const xx=Math.min(X,127-X),yy=Math.min(Y,127-Y),e=Math.min(xx,yy)
+            const grain=19*(random()-.5),bruise=mask[y*dim+x]
+            const weft=4.5*Math.sin(X*1.54)+4*Math.cos(Y*1.55)
+            const seam=((X+Y-e)%12)<7,welt=e<=5?-73:e<=7?35:e<=9?-37:e<=12&&seam?27:0
+            const line=e<5?-77:e<8?37:e<11?-40:0
+            const stripe=(Y%12)<3?-31:(Y%12)<4.8?23:0
+            const wear=e<8?23*Math.sin(5*X+Y*.3):0
+            const leather=208+weft+grain+.79*bruise
+            k=4*(side+x+(side/4+y)*side*2)
+            // Worn phosphate, woven straps, stitched shell and lens coating.
+            write(0,214+.52*grain+bruise*.84+wear+(e<6?7:e<9?44:e<12?-27:0)+(Y<10?16:0))
+            write(1,225+.37*bruise+weft+grain+(xx<8?-65:xx<10?20:xx<15?-24:0)+stripe*.68)
+            write(2,leather+welt+(e>17&&e<19?-19:0)+14*Math.sin(.044*X))
+            const flare=Y+.54*X
+            write(3,135+42*Math.cos(flare*.039)-33*Math.sin(Y*.051)+(flare<99&&flare>73?71:flare<58&&flare>48?72:0)+line)
+            // Knuckle grip, armoured steel, ribbed webbing and polished skin.
+            write(4,leather+welt*.68+((X+Y)%10<4?-21:10)+((X-Y+128)%10<3?-20:5))
+            write(5,218+.37*grain+.58*bruise+line+(e>12&&e<16?16:0)+17*Math.cos(Y*.024))
+            write(6,221+.36*bruise+weft+grain+welt+stripe*.45)
+            write(7,220+.4*grain+3.5*Math.cos(Y*.151)+2*Math.sin(X*.093+.5*Y))
+          }
+        }
         map=new T.DataTexture(new Uint8Array(pixels.buffer),2*side,side);
         map.colorSpace=T.SRGBColorSpace;faces=true;
       }catch{}
@@ -1260,12 +1351,17 @@ function kit(T,variant,hero,low=false,team=-1){
     let p=[],n=[],uv=[],c=[],ix=[];
     const M=new T.Matrix4(),NM=new T.Matrix3(),v=new T.Vector3(),color=new T.Color(),e=new T.Euler();
     const gun=name.startsWith('gun'),leather=name==='boot'||name==='fore';
+    const inlay=library.faces&&!!window.castAtlas&&!low
+    function swatch(id,u,v){
+      uv.push(.5+.0625*((id&3)+.035+.93*u),.25+.125*((id>>2)+.035+.93*(1-v)))
+    }
     function surface(u,v,camo,col){
       if(!library.photo){uv.push((camo?.52:.02)+.46*u,v);return}
       const print=camo&&(hero||woods9||desert9||snow9&&name==='thigh'||snow9&&name==='shin')
       let tile=print?2:gun||col===iron||col===metal||col===red?0:leather||col===blk||col===hide9||field9&&col===cloth?1:3;
       if(col===skinTone||hero&&col===0xbc815d){
         // Use a small region of smooth leather to keep textile seams off bare skin.
+        if(inlay){swatch(7,u,v);return}
         tile=1;u=.68+.11*u;v=.34+.11*v
       }
       uv.push((.008+.5*(tile&1)+.484*u)*(library.faces?.5:1),.008+.5*(tile>>1)+.484*(1-v));
@@ -1275,13 +1371,28 @@ function kit(T,variant,hero,low=false,team=-1){
       color.set(col);
       M.makeRotationFromEuler(e.set(rx,ry,rz));M.scale(v.set(w,h,d));M.setPosition(x,y,z);NM.getNormalMatrix(M);
       let g=geo.attributes,base=p.length/3;
+      const flat=inlay&&(geo===block||geo===rail)
+      const steel=gun||col===metal||col===iron||col===blk
+      const glass=gun&&[0x182a40,0x3f7391,0x123344,0x204347,0x37717a,0x284654,0x2b4954].includes(col)
+      const detail=glass?3:!flat?-1:steel?(Math.max(h,w,d)>.11?0:5):
+        name==='fore'||name==='boot'?4:h>w*1.5?1:w>h*2.9?6:2
+      const relief=detail===3?1.92:detail===4?1.11:detail>=0?1.22:1
+
       for(let i=0;i<g.position.count;i++){
         v.fromBufferAttribute(g.position,i).applyMatrix4(M);p.push(v.x,v.y,v.z);
         v.fromBufferAttribute(g.normal,i).applyMatrix3(NM).normalize();n.push(v.x,v.y,v.z);
         // A recessed lower edge softens the transition between stacked pouches.
         const inset=geo===pad?.76+.27*g.uv.getY(i):1
-        colorAt(inset*(.936+.114*v.y));
-        surface(g.uv.getX(i),g.uv.getY(i),camo,col);
+        const luma=inset*(.936+.114*v.y)
+        if(detail>=0){
+          // Light catches bevels more strongly on the sky-facing plane.
+          const top=steel?1+.24*v.y+.073*v.x:1+.13*v.y
+          colorAt(luma*relief*top)
+          swatch(detail,g.uv.getX(i),g.uv.getY(i))
+        }else{
+          colorAt(luma)
+          surface(g.uv.getX(i),g.uv.getY(i),camo,col)
+        }
       }
       for(let i=0;i<geo.index.count;i++)ix.push(base+geo.index.array[i]);
     }
@@ -1289,7 +1400,31 @@ function kit(T,variant,hero,low=false,team=-1){
     const band=new T.CylinderGeometry(1,1,1,hero?8:6,1,true)
     // Bevel broad pockets and pads. The narrow straps and fittings retain
     // crisp edges. Reuse the same normalized corner profile for each part.
-    let pad
+    let pad,rail
+    function milled(){
+      if(rail)return rail
+      const pairs=[[-.35,-.5],[.35,-.5],[.5,-.32],[.5,.32],[.36,.5],[-.36,.5],[-.5,.32],[-.5,-.32]]
+      const P=[],N=[],U=[],I=[]
+      // The weapon's longitudinal axis is Z. Keep the sight plane flat,
+      // split edge normals so narrow bevels catch the light as it turns.
+      for(let j=0;j<8;j++){
+        const [x,y]=pairs[j],[X,Y]=pairs[(j+1)%8]
+        const norm=1/Math.hypot(X-x,Y-y),i=P.length/3
+        P.push(x,y,-.5,X,Y,-.5,x,y,.5,X,Y,.5)
+        for(let k=0;k<4;k++)N.push((Y-y)*norm,(x-X)*norm,0)
+        U.push(0,0,0,1,1,0,1,1)
+        I.push(i,i+1,i+2,i+2,i+1,i+3)
+      }
+      for(const d of [-1,1]){
+        const i=P.length/3
+        for(const [x,y] of pairs){P.push(x,y,d*.5);N.push(0,0,d);U.push(x+.5,y+.5)}
+        for(let n=1;n<7;n++)I.push(i,i+n+(d<0?1:0),i+n+(d<0?0:1))
+      }
+      rail=new T.BufferGeometry()
+      for(let [name,array,size] of [['position',P,3],['normal',N,3],['uv',U,2]])rail.setAttribute(name,new T.Float32BufferAttribute(array,size))
+      rail.setIndex(I)
+      return rail
+    }
     function cushion(){
       if(pad)return pad
       const P=[],N=[],U=[],I=[]
@@ -1316,7 +1451,8 @@ function kit(T,variant,hero,low=false,team=-1){
       const [col,x,y,z,w,h,d]=args
       const soft=!low&&!gun&&name!=='head'&&name!=='boot'&&col!==metal&&col!==iron&&col!==blk&&
         h>.085&&w>=.043&&d>=.043&&(z>.024||Math.abs(x)>.081||w>.104)
-      solid(soft?cushion():block,...args)
+      const contour=gun&&!low&&w>=.052&&h>=.044&&d>=.125
+      solid(contour?milled():soft?cushion():block,...args)
     }
     const tube=(...args)=>solid(name==='chest'&&args[5]<.036&&args[4]>.04?band:cyl,...args);
     // ring list is [height, width radius, depth radius, center Z, offset X, ambient]
@@ -1354,7 +1490,24 @@ function kit(T,variant,hero,low=false,team=-1){
             name==='head'&&y<.056?.69:name==='shin'&&y>-.084?.75:name==='chest'&&y<.13?.81:1
           const drape=fold?.21*crease+.13*pinch:0
           const sky=low?1:.99+.106*v.y
-          const shade=contact*ao*sky*(.96+.063*Math.cos(3*a+i*.6)+drape)
+          // Dust collects at cuffs and creases. Garment shading follows
+          // distance to the attached straps and the inside of each leg.
+          let shade=contact*ao*sky*(.96+.063*Math.cos(3*a+i*.6)+drape)
+          if(fold){
+            const hem=name==='thigh'||name==='shin'
+            if(hem){
+              if(cs<0)shade*=1+.31*cs
+              if(name==='thigh'&&y>-.31&&y<-.22)shade*=.78
+              if(name==='shin'&&y<-.21)shade*=1+.17*Math.cos(a*5+y*40)
+            }
+            const seam=Math.abs(sn)<.001
+            if(seam)shade*=.77
+            if(name==='arm'&&y>-.14&&y<-.03)shade*=.92
+          }
+          if(!low&&name==='arm'&&col===red)shade*=.84+.1*Math.cos(a*6)
+          if(!low&&name==='chest'&&z>.18&&rows.length>=4){
+            shade*=1+.065*Math.sin(a*7+opID)+.1*Math.cos(a*4+y*36)
+          }
           colorAt(shade);
           const outer=!low&&rows.length>3&&col!==skinTone&&name!=='boot' 
           const vk=i/(rows.length-1)
@@ -1477,7 +1630,7 @@ function kit(T,variant,hero,low=false,team=-1){
     const g=new T.BufferGeometry();
     for(let [label,data] of Object.entries({position:p,normal:n,color:c,uv}))g.setAttribute(label,new T.Float32BufferAttribute(data,label==='uv'?2:3));
     g.setIndex(ix);g.computeBoundingSphere();obj[name]=g;
-    block.dispose();cyl.dispose();band.dispose();pad?.dispose();
+    block.dispose();cyl.dispose();band.dispose();pad?.dispose();rail?.dispose();
   }
   part('chest',(b,f,t,face,wire)=>{
       // The same articulated skeleton carries each tailored layer. All
@@ -1602,9 +1755,21 @@ function kit(T,variant,hero,low=false,team=-1){
             t(khaki,side*.144,.226,.223,.037,.2,.036)
             t(vest,side*.144,.314,.223,.039,.034,.038)
           }
-          for(let ring=0;ring<4;ring++)for(let i=0;i<10;i++){
-            const a=i*tau/10,r=.122-ring*.012
-            b(i===6||i===2?vest:0xe88534,r*Math.cos(a),.23+r*Math.sin(a),.293+ring*.005,.017,r*.694,.018,0,0,a)
+          // Lapped climbing rope and two buckled ties. Three flattened
+          // coils replace the old stack of rectangular segments.
+          for(let ring=0;ring<3;ring++){
+            const points=[]
+            for(let n=0;n<=14;n++){
+              const a=n*tau/14+.42,r=.123-ring*.015
+              points.push([r*Math.cos(a),.229+(r+.004)*Math.sin(a),.306+ring*.006+.003*Math.cos(a*3)])
+            }
+            wire([0xf3913b,0xbf6229,0xe58131][ring],.011,...points)
+          }
+          for(const delta of [0,pi]){
+            const a=.42+delta,x=Math.cos(a),y=Math.sin(a)
+            b(vest,x*.106,.229+y*.106,.322,.072,.038,.024,0,0,a)
+            b(blk,x*.106,.229+y*.106,.336,.027,.046,.011,0,0,a)
+            b(iron,x*.106,.229+y*.106,.343,.016,.023,.006,0,0,a)
           }
           badge=.303;badgeY=.407;
         }
@@ -1840,6 +2005,23 @@ function kit(T,variant,hero,low=false,team=-1){
       b(vest,d*.18,.233,.219,.078,.059,.089)
       b(tape,d*.18,.235,.265,.064,.024,.009)
     }
+    // A zipper pendant, safety tabs and the shock cord tied to the
+    // carrier sit against the pocket, tucked behind the side straps.
+    wire(0x3a3527,.004,[-.117,.293,.315],[-.138,.275,.317],[-.133,.24,.324],[-.122,.266,.325],[-.117,.293,.315])
+    b(iron,-.114,.291,.322,.018,.024,.011,.27,0,-.46)
+    b(0xb79e67,-.134,.249,.324,.013,.024,.012,.21,0,.06)
+    for(let d of [-1,1]){
+      b(0x988155,d*.09,.376,.314,.028,.048,.011,-.15,0,-d*.06)
+      b(strap,d*.092,.331,.339,.04,.015,.008,-.15)
+      b(0xb39866,d*.091,.172,.343,.03,.029,.009,.29)
+      b(0x423d2b,d*.088,.42,.303,.035,.019,.012,.19)
+    }
+    // Retained rolled bivvy and detachable utility pouch below the antenna.
+    b(vest,-.179,.273,.257,.069,.052,.022)
+    b(0x88764e,-.179,.27,.268,.057,.025,.008)
+    b(0xdc8042,-.187,.367,.263,.013,.007,.006)
+    b(0x403a2d,0,.095,.286,.08,.022,.012)
+    for(let k=-1;k<=1;k++)b(tape,.021*k,.093,.297,.017,.06,.011,.03,0,.064*k)
     // Unit patch with dark binding and team-coloured edging.
     b(blk,0,.4,.297,.155,.079,.011,-.188)
     b(squad?red:0x3e4031,0,.4,.305,.145,.068,.01,-.188)
@@ -1910,10 +2092,17 @@ function kit(T,variant,hero,low=false,team=-1){
       f(0x638d90,[[.126,.091,.119],[.131,.099,.124],[.163,.097,.123],[.177,.093,.12]],false,16)
       f(0xbed9d4,[[.139,.1,.126],[.145,.1,.126]],false,16)
       b(0x223333,-.058,.151,-.1,.04,.031,.009,0,.58);b(0xf7c678,-.058,.151,-.106,.022,.008,.007,0,.58)
-      for(let i=0;i<7;i++){
-        let r=.032-i*.0018
-        t(i===1||i===5?blk:i%2?hair:0xa95231,-.037-i*.012,.121-i*.03,.113+i*.01,r,.059,r,-.34,0,(i%2?.65:-.38))
+      // Overlapping strands taper towards the tie at the end of the braid.
+      for(let d=0;d<3;d++){
+        const points=[]
+        for(let j=0;j<=12;j++){
+          const q=j/12,a=q*11.6+d*tau/3,r=.019-.01*q
+          points.push([-.034-.077*q+r*Math.sin(a),.129-.203*q,.115+.075*q+r*Math.cos(a)])
+        }
+        wire([hair,0xb75b35,0x6f351f][d],.013, ...points)
       }
+      t(blk,-.108,-.068,.188,.024,.018,.024,-.42,0,-.33)
+      f(hair,[[-.124,.008,.01,.2,-.12],[-.079,.021,.023,.195,-.112],[-.066,.016,.02,.188,-.108]],false,7)
       for(const s of [-1,1]){
        f(hair,[[.006,.002,.004,-.04,s*.097],[.036,.008,.011,-.022,s*.09],[.08,.011,.013,-.028,s*.082],[.134,.014,.021,-.041,s*.075]],false,8)
        f(0x653121,[[.054,.001,.003,-.05,s*.071],[.107,.006,.009,-.055,s*.074],[.137,.009,.013,-.064,s*.068]],false,7)
@@ -1986,9 +2175,31 @@ function kit(T,variant,hero,low=false,team=-1){
       b(blk,-.074,.042,-.124,.049,.008,.008,0,.31)
       t(metal,-.048,.042,-.132,.011,.029,.011,0,0,pi/2)
     }
+    if(id===0){
+      // Flush rail locks and a braided lead leading to the rear dial.
+      for(let d of [-1,1]){
+        b(strap,d*.074,.15,.106,.037,.027,.018,.09,d*.59)
+        b(iron,d*.073,.15,.115,.014,.013,.009,.09,d*.59)
+        b(0x484638,d*.061,.211,.076,.043,.012,.047,.36,0,-d*.43)
+      }
+      wire(blk,.004,[-.108,.11,.016],[-.092,.101,.087],[-.049,.091,.122],[.008,.105,.123],[.026,.152,.137])
+    }
+    if(id===1||id===2||id===5){
+      // Rear adjustment tab for the cap and headset.
+      const h=id===1?.088:.151,z=id===1?.109:.124
+      b(id===2?0x43636c:vest,0,h,z,.071,.026,.012)
+      b(id===2?0xbacacd:iron,0,h,z+.008,.037,.015,.008)
+    }
     if(squad&&(id===3||id===6))b(red,0,.127,id===3?.147:.153,.06,.017,.009)
   });
   part('thigh',(b,f)=>{
+    // Seat patch and side seams. A folding cargo flap tapers toward the knee.
+    b(vest,.049,-.112,.097,.094,.024,.014,-.14,.35,-.1)
+    b(hide9,.065,-.111,.095,.022,.034,.011,-.11,.35,-.06)
+    b(khaki,.111,-.183,.079,.024,.113,.014,.06,.34,-.01)
+    b(vest,.108,-.186,.089,.026,.02,.009,.06,.34)
+    b(strap,.066,-.319,.071,.046,.021,.014,-.1,.64)
+    b(iron,.067,-.324,.08,.021,.014,.01,-.14,.64)
     f(trouser,[[-.469,.03,.05],[-.438,.07,.074],[-.387,.08,.086],[-.345,.079,.079,0,0,.72],[-.318,.092,.087],
       [-.28,.088,.089],[-.225,.099,.102],[-.176,.102,.106],[-.101,.112,.113],[-.055,.108,.115],[.028,.088,.098]],true,hero?12:8);
     if(field9||shade9){
@@ -2014,6 +2225,11 @@ function kit(T,variant,hero,low=false,team=-1){
     b(strap,.122,-.153,-.026,.012,.044,.015);
   });
   part('shin',(b,f)=>{
+    const welt=shield9||shade9?metal:hide9
+    b(welt,.006,-.173,.1,.042,.102,.012,.07)
+    b(vest,.003,-.108,.092,.074,.027,.014,.14)
+    b(welt,.005,-.329,.076,.047,.081,.013,.18)
+    b(strap,.004,-.276,.089,.041,.025,.01,.26)
     f(trouser,[[-.374,.063,.064],[-.31,.067,.076],[-.28,.077,.076],[-.255,.073,.071,.008,0,.69],
       [-.227,.072,.076,.014],[-.181,.08,.086,.017],[-.145,.087,.089,.015],[-.093,.078,.076,.004],[0,.068,.063]],true);
     if(shield9||snow9||shade9){
@@ -2059,12 +2275,24 @@ function kit(T,variant,hero,low=false,team=-1){
       f(vest,[[-.284,.085,.09],[-.273,.083,.088]],false,10);
     }
     f(cloth,[[-.292,.069,.067],[-.267,.076,.084],[-.251,.069,.073],[-.23,.078,.079],[-.215,.075,.071]],true);
-    if(squad)f(red,[[-.132,.089,.096],[-.091,.091,.099]]);
+    if(squad){
+      f(strap,[[-.15,.085,.093],[-.137,.091,.097],[-.128,.089,.097]],false,8)
+      f(red,[[-.132,.089,.096],[-.091,.091,.099]])
+    }
+    // Rolled cloth islands at the join between shoulder and armband.
+    if(!shield9&&!woods9){
+      f(cloth,[[-.081,.087,.094],[-.07,.095,.1,.001,0,.64],[-.048,.098,.103,0,0,.98],[-.032,.096,.096]],true,8)
+      b(hide9,.079,-.126,.053,.036,.088,.033,.072,.53,-.09)
+      b(metal,.091,-.133,.064,.028,.028,.01,.07,.55,-.05)
+    }
     b(squad?red:vest,.081,-.073,0,.024,.087,.127);
     b(strap,.096,-.068,0,.008,.063,.089);
     for(let i=0;i<2;i++)b(i===1?trim:red,.101,-.069,.016-.029*i,.005,.039,.016,-.38);
     b(khaki,.085,-.036,0,.012,.016,.094);
-    if(!hero&& !shade9 && !field9)b(blk,0,-.303,.051,.119,.095,.05);
+    if(!hero&&!shade9&&!field9){
+      f(blk,[[-.35,.043,.016,.055],[-.327,.064,.025,.059],[-.286,.064,.03,.057],[-.257,.048,.015,.055]],false,8,.67)
+      b(metal,.003,-.301,.087,.061,.021,.008)
+    }
     if(woods9)for(let i=0;i<6;i++){
       const z=(i-2.5)*.029;
       f([0x748844,0x42522f,0x93944b][i%3],[[-.107+.037*Math.sin(i*1.57),.002,.002,z,.116],[-.037,.018,.028,z,.097],[.057,.012,.018,z,.047]],true,4);
@@ -2088,7 +2316,14 @@ function kit(T,variant,hero,low=false,team=-1){
     f(hide9,[[-.29,.046,.049],[-.282,.056,.058],[-.268,.055,.06],[-.262,.052,.056]],false,8)
     b(vest,.024,-.338,.022,.064,.064,.052)
     b(blk,.052,-.343,.025,.013,.071,.048)
-    for(let k=0;k<4;k++)b(k%2?0x736754:0x665e4c,.06,-.369+.018*k,.021,.014,.015,.033,.095,0,-.04)
+    for(let k=0;k<4;k++){
+      const j=k-1.5
+      const knuckle=k===3||k===0?.055:.061
+      b(k%2?0x736754:0x665e4c,knuckle,-.369+.018*k,.021-j*j*.003,.014,.015,.033,.08*j,0,-.08*j)
+      b(0x2e312c,knuckle-.002,-.369+.018*k,-.006,.014,.017,.024,.09*j,.19,-.12*j)
+    }
+    b(strap,.041,-.271,.009,.023,.03,.067,.24,.32,.03)
+    b(iron,.054,-.272,.012,.011,.018,.034,.24,.32,.03)
     for(let j=0;j<4;j++){
       const y=-.37+.019*j;
       b(0x4e4a3c,.043,y,-.015,.021,.016,.054,0,.27,-.06)
@@ -2100,7 +2335,7 @@ function kit(T,variant,hero,low=false,team=-1){
     f(khaki,[[-.247,.057,.061],[-.222,.054,.061]])
   });
   for(let id=0;id<3;id++){
-    part('gun'+id,(b,f,t)=>{
+    part('gun'+id,(b,f,t,face,wire)=>{
       const length=[.91,.706,1.134][id],compact=id===1,long=id===2
       const stock=[0x936d46,0x305367,0x845537][id],steel=0x41474d,dark=0x20242b
       const body=long?steel:compact?0x345064:0x66533f,accent=long?0xb67b4d:compact?0x67d0bf:0xe0c58d
@@ -2145,6 +2380,25 @@ function kit(T,variant,hero,low=false,team=-1){
         if(!long)b(metal,s*.035,-.021,z,.005,.012,.022,.09)
        }
        if(long)b(0x693a24,s*.035,-.016,-.564,.004,.004,.201)
+      }
+      // Spring catches, rubbed stock caps and scalloped grip mouldings.
+      for(let d of [-1,1]){
+        b(iron,d*.039,.032,-.375,.008,.009,.094)
+        b(metal,d*.042,.006,-.368,.01,.016,.064)
+        b(dark,d*.031,-.035,-.048,.009,.048,.029,.13)
+        b(steel,d*.021,-.053,-.244,.012,.024,.042,.21)
+        b(iron,d*.027,-.048,-.241,.006,.01,.01)
+      }
+      for(let i=0;i<3;i++)b(steel,0,-.09-.017*i,-.222-.004*i,.049,.007,.052,.26)
+      // Short retention loop attached only to the handguard.
+      const anchor=hinge-.013
+      wire(blk,.005,[.03,-.027,-anchor],[.028,-.067,-anchor+.023],[.027,-.078,-anchor+.064],[.025,-.03,-anchor+.087])
+      b(iron,.027,-.041,-anchor,.012,.022,.019,.33)
+      b(dark,.031,-.041,-anchor+.089,.012,.016,.026,-.2)
+      if(!compact){
+        b(iron,0,.022,-hinge+.026,.079,.014,.047)
+        b(blk,0,.051,-hinge+.021,.011,.048,.009)
+        for(let k of [-1,1])b(blk,k*.021,.052,-hinge+.021,.006,.059,.018,0,0,-.12*k)
       }
       // Contrast receiver pins and the fore-end retaining collar.
       for(let d of [-1,1]){
@@ -2250,11 +2504,30 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
   const bootPitch=new T.Quaternion(),across=new T.Vector3(1,0,0),tau=2*pi;
   let gaitSpeed=0,dash=0,breathPhase=variant;
   let airTime=0,tuck=0,leading=1,landing=1,surge=0,sway=0;
+  // Reuse the same state for distant meshes and nearby full-body rigs.
+  const carry13=[1,1.14,.93,.89,1.04,1.075,.94];
+  let heading13=0,turn13=0,lag13=0,tilt13=0,lastDir13=1,braking13=0;
+  let fireHold13=0,seat13=0,age13=1,flinch13=0,after13=0;
+  let pivotPhase13=0,stepWeight13=0;
   let previous=0,shock=0,pull=0,rollKick=0,loading=0;
   function update(dt=0,speed=0,pitch=0,recoil=0,weapon=0,dead=false,crouch=false,reloading=false,hurt=0,strafe=0,forward=1,ads=0,sprint=0,stridePhase=null,lift=0,vertical=0){
     dt=min(.09,max(0,dt));
     // A completed fall is static, even if the network keeps sending poses.
     if(dead&&collapse>=1)return;
+    // Rotation is relative to the last displayed pose. Reject a teleport, a
+    // preview spin on first use, or a respawn rather than winding up a turn.
+    const facing13=root.rotation.y;
+    let change13=facing13-heading13;
+    heading13=facing13;
+    if(abs(change13)>pi)change13-=tau*Math.round(change13/tau);
+    if(!clock||(!dead&&collapse>0)||abs(change13)>.84){
+      change13=turn13=lag13=stepWeight13=braking13=0;
+      tilt13=pitch;
+      if(!clock||collapse>0){
+        fireHold13=seat13=flinch13=after13=previous=tuck=airTime=surge=sway=0;
+        landing=age13=1;
+      }
+    }
     if(!dead&&collapse>0){
       walk=duck=swap=aim=gaitSpeed=dash=loading=shock=pull=rollKick=recover=switching=0;
     }
@@ -2266,6 +2539,16 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const approach=1-exp(-15*dt);
     const active=dead?0:1;
     speed=min(8.05,abs(speed));
+    const loadout13=carry13[outfit]+(weapon===2?.07:weapon===1?-.035:0);
+    // The eyes lead a change of heading. The upper body catches up ahead
+    // of the belt, then a small weight transfer turns the trailing boot.
+    const turnRate13=active*max(-1,min(1,change13/max(.012,4.4*dt)));
+    turn13+=(turnRate13-turn13)*(1-exp(-dt*16));
+    lag13+=(turn13-lag13)*(1-exp(-dt*7.5/loadout13));
+    tilt13+=(pitch-tilt13)*(1-exp(-dt*18/loadout13));
+    const pitchLag13=active*max(-.18,min(.18,pitch-tilt13));
+    pivotPhase13=(pivotPhase13+abs(change13)*4.65)%tau;
+    stepWeight13+=(active*easeOut(abs(turn13),.13,.76)-stepWeight13)*(1-exp(-dt*17));
     // Freeze the leading knee at takeoff. The game translates the root in Y.
     const airborne=lift>.001&&active;
     if(airborne){
@@ -2276,13 +2559,20 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
       airTime=0;
     }
     landing=min(1,landing+dt*3.85);
-    const impact=active*sin(pi*landing)*(1.22-.86*landing);
+    const impact=active*sin(pi*landing)*(1.22-.86*landing)*loadout13;
+    const rebound13=active*sin(pi*easeOut(landing,.48,1));
     const descend=easeOut(-vertical,.26,4.65);
     tuck+=((airborne?easeOut(lift,.01,.31)*(1-.41*descend):0)-tuck)*(1-exp(-dt*23));
     if(dead)tuck=0;
     const air=active*tuck;
     surge+=(max(-1,min(1,(speed-gaitSpeed)*.33))-surge)*(1-exp(-8*dt));
     sway+=(lateral-sway)*(1-exp(-6*dt));
+    const stop13=max(0,min(1,(gaitSpeed-speed)*.32));
+    braking13+=(stop13-braking13)*(1-exp(-dt*(stop13>braking13?23:8)));
+    // Preserve the last direction over the final half-step when controls
+    // return to centre. A stopped backpedal should not twist forward.
+    if(speed<.12&&walk>.045){strafe=lateral;forward=longitudinal}
+    if(speed>.4)lastDir13=longitudinal;
     const magnitude=max(1,sqrt(strafe*strafe+forward*forward));
     lateral+=(strafe/magnitude-lateral)*approach;
     longitudinal+=(forward/magnitude-longitudinal)*approach;
@@ -2295,18 +2585,32 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     // Spring impulse travels stock -> shoulder -> cheek. Release the support
     // hand on an empty mag and return it to the correct handguard.
     loading=reloading?min(1,loading+dt/[1.7,1.35,2.05][weapon]):0;
-    const reach=swap*easeOut(loading,.01,.32)*(1-easeOut(loading,.63,.91));
+    const reach=swap*easeOut(loading,.025,.25)*(1-easeOut(loading,.68,.94));
+    const bag13=reach*sin(pi*easeOut(loading,.26,.67));
+    const slide13=swap*sin(pi*easeOut(loading,.74,.96));
     if(recoil>previous+.15){
+      age13=0;
+      fireHold13=weapon===2?.36:weapon===1?.16:.21;
       shock=min(.86,shock+recoil*(weapon===2?.82:weapon===1?.39:.58));
       rollKick=sin(clock*54+variant)*shock;
     }
     previous=recoil;
+    // Short bursts stay shouldered between shots. The initial stock impulse
+    // peaks before the cheek and elbow, with a small damped return arc.
+    age13+=dt;
+    fireHold13=max(0,fireHold13-dt);
+    const shooting13=active&&!reloading&&fireHold13>0?1:0;
+    seat13+=(shooting13-seat13)*(1-exp(-dt*(shooting13?43:10)));
+    flinch13+=(pull-flinch13)*(1-exp(-dt*18));
+    after13+=(flinch13-after13)*(1-exp(-dt*10));
+    const recover13=active*(after13-flinch13);
+    const pulse13=age13<.18?sin(39*age13)*exp(-age13*15)*active*(weapon===2?1.2:weapon===1?.64:.92):0;
     pull+=(shock-pull)*(1-exp(-17*dt));
     shock*=exp(-18*dt);rollKick*=exp(-13*dt);
     const contact=max(0,(collapse-.74)/.26);
     const stagger=active*(sin(pi*min(1,hurt/.26))*.54+min(1,hurt/.26)*.46);
     tired+=((abs(speed)>3?1:0)-tired)*(1-exp(-dt*2));
-    breathPhase+=dt*(2.6+tired*1.7);
+    breathPhase+=dt*(2.6+tired*1.7)*(.984+outfit*.008);
     const breath=sin(breathPhase)*(.007+tired*.008)*(1-.63*aim)*(1-fall);
     const bounce=.043*sin(contact*pi);
     duck+=((crouch&&active?1:0)-duck)*approach;
@@ -2328,55 +2632,70 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
     const run=jog*stride,drive=run*longitudinal,lean=lateral*stride,brace=1-.75*aim;
     // A planted boot has constant ground speed relative to the hips. At
     // faster cadences we shorten support time and leave a flight phase.
-    const reachDistance=min(.933,1.14*step)-.04*jog-.042*fast-.366*sideways-.247*back;
-    const contactShare=reachDistance/(step*2);
-    const lead=.416-.029*jog-.046*fast+.119*back+.068*sideways;
+    const shuffle13=max(sideways,.72*back);
+    const pivot13=stepWeight13*(1-walk)*(1-air)*(1-fall);
+    const plant13=.162*lag13+.105*turn13;
+    const leanTurn13=(.055+.10*run)*turn13*(1-.52*aim);
+    const check13=braking13*lastDir13*(1-air)*(1-fall);
+    const reachDistance=min(.942,1.107*step)-.019*jog-.022*fast-.147*sideways-.111*back;
+    const contactShare=min(.566,reachDistance/(step*2));
+    const lead=.406-.012*jog-.049*fast+.151*back+.093*sideways;
     const middle=pi*contactShare;
     const load=cos(phase-middle)*stride,scissor=cos(phase+.07)*stride;
     const bounceWalk=-.024*cos(2*phase),bounceRun=-(.037+.013*fast)*cos(2*(phase-middle));
-    const motionBob=(bounceWalk+(bounceRun-bounceWalk)*jog)*stride*(1-.43*duck);
-    const y=.906-.066*air-.102*impact-.038*abs(surge)+stride*(-.054-.014*jog+.005*fast)-.305*duck+motionBob-.041*stagger+.34*breath;
-    const pelvis=.023*(lateral-sway)+.027*air*leading+load*(.039-.021*jog)+.022*stagger*side+.021*lean;
+    // Absorb weight just after contact, then extend through toe-off. Give
+    // the heavy kit a deeper, slower settle without changing foot cadence.
+    const contact13=cos(2*(phase-.27-.18*jog));
+    const load13=.5+.5*contact13;
+    const dip13=load13*load13*stride*(.021*loadout13+.011*jog)*(1-.55*duck);
+    const motionBob=(bounceWalk+(bounceRun-bounceWalk)*jog)*stride*(1-.43*duck)*(1-.48*shuffle13)*(.93+.35*(loadout13-1));
+    const upper13=(sin(2*(phase-.26))*.011+.005*scissor)*stride*loadout13*brace;
+    const pivotRoll13=sin(pivotPhase13)*pivot13;
+    const y=.906-.071*air-.101*impact+.017*rebound13-.028*abs(surge)-.014*braking13-dip13-.019*pivot13+stride*(-.046-.012*jog+.004*fast-.043*shuffle13)-.305*duck+motionBob-.041*stagger+.34*breath;
+    const pelvis=-.018*pivotRoll13-.025*leanTurn13+.025*(lateral-sway)+.027*air*leading+load*(.039-.021*jog)+.022*stagger*side+.025*lean+.015*load*shuffle13;
     hip.position.set(pelvis+.17*fall*side,y+(.213-y)*drop+bounce,
-                     .094*duck+.29*drop+.045*stagger+.022*pull-.018*drive);
-    const hipYaw=(.089+.066*jog+.041*fast)*scissor*longitudinal-.11*lean;
-    const hipRise=(.013-.004*jog)*load;
+                     .094*duck+.29*drop+.045*stagger+.022*pull-.018*drive+.024*check13-.012*surge+.009*load13*stride);
+    const hipYaw=(.106+.076*jog+.044*fast)*scissor*longitudinal-.18*lean-plant13*(1-fall);
+    const hipRise=(.012-.005*jog)*load-.006*pivotRoll13;
     const bearing=[0,.034,-.012,-.04,.028,.017,-.032][outfit]*active*(1-aim)
-    const tilt=-.124+bearing-.079*surge-.14*impact-.098*air-.052*pull-.128*drive-.138*fast*drive-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.031*recover+.061*pull+.11*hit;
+    const tilt=-.121+bearing-.087*surge+.034*check13-.14*impact+.037*rebound13-.086*air-.066*pull+.024*seat13-.125*drive-.096*fast*drive+.17*tilt13*active-.055*bag13+upper13-.17*duck-.042*aim+.47*motionBob+breath+.183*stagger+.036*recover+.058*flinch13+.11*hit;
     // Counter-rotate the shoulders. Keep the eyes level and delay the
     // stock slightly relative to the rib cage during the weight transfer.
-    const counter=cos(phase-.25)*stride*longitudinal*brace;
+    const counter=cos(phase-.33)*stride*longitudinal*brace*(1-.65*seat13);
     const simBrace=active*aim*(1-swap)*(1-air);
-    const twist=-.1*air*leading-.066*pull+.049*simBrace-(.105+.108*jog+.087*fast)*counter+.153*side*stagger+.099*lean+.154*swap+.049*rollKick+.137*side*buckle;
-    const roll=.044*(sway-lateral)+.041*leading*air+.033*shock+(.028+.034*jog)*load-side*.144*stagger-.139*lean+.34*bearing
-    const rest=(1-air)*(1-impact)*(1-walk)*(1-aim)*(1-max(recoil,recover))*(1-swap)*(1-fall)
+    const twist=-.076*turn13-.055*lag13-.1*air*leading-.079*pull+.044*recover13-.052*seat13+.11*bag13+.049*simBrace-(.105+.108*jog+.087*fast)*counter+.153*side*stagger+.099*lean+.154*swap+.049*rollKick+.137*side*buckle;
+    const roll=leanTurn13-.021*lag13+.029*pivotRoll13+.031*bag13+.044*(sway-lateral)+.041*leading*air+.033*shock+(.028+.034*jog)*load-side*.144*stagger-.139*lean+.34*bearing
+    const rest=(1-seat13)*(1-pivot13)*(1-air)*(1-impact)*(1-walk)*(1-aim)*(1-max(recoil,recover))*(1-swap)*(1-fall)
     const watch=rest*(.065*sin(.83*clock+outfit*3)+.029*sin(1.38*clock+outfit))
     chest.rotation.set(tilt*(1-fall)+fall*1.514+1.54*bounce,twist*(1-fall)+.28*side*fall,
                        roll*(1-fall)+side*fallSide*settle,'YXZ');
-    head.position.set(.024+.044*aim+.007*shock,.604-.016*impact-.01*aim-.01*pull-.23*motionBob,-.04-.026*aim);
-    head.rotation.set((-tilt+.52*pitch-.018*load-.24*swap+.171*stagger-.032*aim-.081*fast)*(1-fall)-.108*fall-.14*buckle-2*bounce+.09*hit+.036*pull,
-                      -.83*twist+watch+.019*sin(clock*1.86)*brace+.38*fall*side,-.054-.72*roll-.066*side*stagger-.068*aim);
-    const busy=(1-.85*max(recoil,recover))*(1-.87*swap)*brace;
+    head.position.set(.024+.044*aim+.009*shock-.012*turn13+.006*seat13,.604-.021*impact-.01*aim-.019*flinch13-.32*motionBob+.27*dip13,-.04-.026*aim-.008*seat13);
+    head.rotation.set((-tilt+.64*pitch+.22*pitchLag13-.015*load-.14*swap-.101*bag13+.171*stagger-.032*aim-.081*fast)*(1-fall)-.108*fall-.14*buckle-2*bounce+.09*hit+.036*pull,
+                      -(.91+.073*aim)*twist+.043*turn13+watch+.019*sin(clock*1.86)*brace+.38*fall*side,-.054-.81*roll-.054*pulse13-.066*side*stagger-.068*aim);
+    const busy=(1-.92*max(seat13,recover))*(1-.87*swap)*brace;
     const lower=(.19*stride+.56*run+.25*fast*stride)*busy,full=fast*lower;
     const weight=weapon===2?1.16:weapon===1?.79:1
     const ready=rest*(.78+.1*sin(breathPhase-.7))*weight
-    const pump=sin(phase-.57)*lower;
+    const pump=sin(phase-.64)*lower;
+    const steady13=max(seat13,aim);
+    const sweep13=(turn13-lag13)*(.099*weight-.065*steady13);
+    const hold13=seat13*(1-aim);
     // The hands follow the stock as the shoulder absorbs each impulse.
     const cradle=(air*.176+impact*.122+surge*.054)*busy;
     const cheek=simBrace*(.012+.012*pull);
     const catchMag=swap*sin(pi*easeOut(loading,.55,.79));
-    gun.position.set(.138-cheek-.031*catchMag-.012*drive+.013*pump-.024*aim+.021*full,
-                     .488-.139*cradle+.023*catchMag+breath-.031*ready-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
-                     -.043+.046*recoil+.041*stagger+.02*recover+.035*draw+.021*shock-.027*lower+.028*counter*lower);
-    gun.rotation.set(pitch-tilt-cradle+.081*catchMag-.161*ready+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
-                     .87*side*fall+.11*ready+.22*swap-(.92-.54*lower)*twist+.251*lower+.138*full-.087*stagger*side-.18*draw,
-                     -.61*swap+.108*catchMag-.74*cradle+.49*side*fall+.043*recoil+.073*rollKick-.63*roll-.153*lower+.32*draw-.092*full+.052*pump,'YXZ');
+    gun.position.set(.138-cheek-.012*hold13-.028*sweep13-.031*catchMag-.012*drive+.013*pump-.024*aim+.021*full,
+                     .488-.139*cradle+.023*catchMag+.011*hold13-.021*bag13-.36*motionBob*steady13+.012*pulse13+breath-.031*ready-.039*swap-.055*lower+.037*aim-.098*draw-.043*full-.022*pump,
+                     -.043+.037*recoil+.015*pulse13-.031*recover13+.041*stagger+.02*recover+.035*draw+.021*shock-.027*lower+.028*counter*lower);
+    gun.rotation.set(pitch-tilt-cradle+.044*pulse13-.086*recover13-pitchLag13*(.55-.48*steady13)-.07*bag13+.081*catchMag-.161*ready+.102*recoil+.085*shock-.044*recover-.31*lower-.226*full-.205*swap-.152*reach-.38*draw-1.16*fall+.067*stagger-.048*pump,
+                     .87*side*fall+.11*ready+.22*swap-sweep13-(.92-.54*lower+.08*steady13)*twist+.251*lower+.138*full-.087*stagger*side-.18*draw,
+                     -.56*swap-.121*bag13+.108*catchMag+.077*slide13-.74*cradle+.49*side*fall+.043*recoil+.073*rollKick-.63*roll-.153*lower+.32*draw-.092*full+.052*pump,'YXZ');
     for(let {sign,thigh,shin,boot,arm,fore} of limbs){
       const cycle=(phase/tau+(sign<0?.5:0))%1;
       const support=min(1,cycle/contactShare),swing=max(0,(cycle-contactShare)/(1-contactShare));
       const leadIn=1-easeOut(support,0,.23),push=easeOut(support,.57,1);
-      const strike=.204-.156*jog-.093*fast-.32*back-.077*sideways;
-      const off=-.62-.24*jog-.146*fast+.77*back+.37*sideways;
+      const strike=.193-.126*jog-.077*fast-.328*back-.075*sideways;
+      const off=-.53-.26*jog-.163*fast+.787*back+.478*sideways;
       // The heel swings towards the seat and then forward under the knee.
       // Match velocity at toe release and the next ground strike.
       const arc=sin(pi*swing),fold=cos(pi*swing);
@@ -2389,16 +2708,20 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
       }
       const high=sign===leading;
       rocker=rocker*stride*(1-.53*duck)-air*(high?.21:.67)*(1-.64*descend);
-      const elevation=arc*(1+.22*fold)*stride*(.058+.158*jog+.088*fast)*(1-.54*duck)*(1-.48*sideways-.27*back);
-      const pivot=rocker>0?.092:-.188,cs=cos(rocker),sn=sin(rocker);
-      const ankle=.094*cs+pivot*sn+elevation+air*(high?.231:.09)*(1-.48*descend);
+      // Toe clearance starts shallow, peaks before passing the opposite
+      // knee and eases down in the last part of the swing.
+      const lift13=arc*(.73+.27*arc)*(1+.27*fold)*stride;
+      const swingTurn13=pivot13*max(0,sin(pivotPhase13)*sign);
+      const elevation=lift13*(.061+.166*jog+.087*fast)*(1-.54*duck)*(1-.54*sideways-.29*back)+swingTurn13*.051;
+      const pivot=rocker>0?.092:-.189,cs=cos(rocker),sn=sin(rocker);
+      const ankle=.0935*cs+pivot*sn+elevation+air*(high?.231:.09)*(1-.48*descend);
       const rollZ=pivot*(1-cs)+.094*sn;
-      const yaw=-.095*sign-.29*lean;
-      const direction=-.068*sign-.34*lean;
+      const yaw=-.095*sign-.284*lean-plant13*(1-.71*swingTurn13-.63*arc*stride);
+      const direction=-.079*sign-.39*lean-.64*plant13;
       const width=.095+.017*duck;
       thigh.position.set(sign*width*cos(hipYaw),sign*hipRise,-sign*width*sin(hipYaw));
-      const z=air*(high?-.17:.249)*(1-.48*descend)+longitudinal*travel*stride+.068*sign*(1-walk)*(1-air)+.049*sign*duck+.087*sign*lean+rollZ*cos(yaw);
-      const x=sign*(.125+.019*air+.017*impact+.035*duck+.075*abs(lean))-lateral*travel*stride+rollZ*sin(yaw);
+      const z=air*(high?-.17:.249)*(1-.48*descend)+longitudinal*travel*stride+.068*sign*(1-walk)*(1-air)+.049*sign*duck+.148*sign*lean+.108*sign*plant13*(1-.58*arc*stride)-.048*check13+rollZ*cos(yaw);
+      const x=sign*(.125+.019*air+.017*impact+.035*duck+.086*abs(lean)+.024*arc*stride)-lateral*travel*stride+rollZ*sin(yaw);
       const dx=(x-hip.position.x-thigh.position.x)*(1-fall)+sign*.138*fall;
       const dz=(z-hip.position.z-thigh.position.z)*(1-fall)-(.594+.187*sign*side)*fall;
       const dy=max(.049,hip.position.y+thigh.position.y-ankle);
@@ -2418,14 +2741,15 @@ window.makeSoldier=function(T,variant=0,hero=false,team=-1){
       hand.set(sign>0?0:-.041,sign>0?-.081:-.046,sign>0?-.24:(weapon===1?-.428:weapon===2?-.493:-.47)+.151*reach);
       hand.applyQuaternion(gun.quaternion).add(gun.position);
       if(sign<0){
-        hand.y-=reach*(.105+.119*Math.sin(pi*loading)**6)+.075*draw+.021*loading*swap;
-        hand.z+=.061*reach+.074*draw;
-        hand.x-=.049*reach;
+        // Pull out, sweep back to the vest, seat, then work the receiver.
+        hand.y-=.088*reach+.109*bag13+.075*draw+.021*loading*swap-.061*slide13;
+        hand.z+=.061*reach+.074*draw+.056*bag13+.088*slide13;
+        hand.x-=.044*reach+.081*bag13+.048*slide13;
         hand.x+=(-.47-hand.x)*fall;hand.y+=(.167-hand.y)*fall;hand.z+=(-.054-hand.z)*fall;
       }
       dir.subVectors(hand,arm.position);
       const dist=max(.01,dir.length());dir.multiplyScalar(1/dist);
-      pole.set(sign*(.586-.231*aim+.41*fall+.16*swap+.106*shock+.087*air+.071*catchMag),-1,.23+.14*lower+.083*pull-.061*pump);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+      pole.set(sign*(.586-.231*aim+.41*fall+.16*swap+.106*shock+.087*air+.071*catchMag+sign*.075*turn13+.103*bag13+.032*pulse13),-1,.23+.14*lower+.083*pull-.061*pump);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
       const h=sqrt(max(.001,.323*.323-.25*dist*dist));
       fore.position.copy(arm.position).addScaledVector(dir,dist*.5).addScaledVector(pole,h);
       grip.subVectors(fore.position,arm.position);arm.scale.y=grip.length()/.323;
@@ -4949,6 +5273,43 @@ window.makeGunView=function(T,cam){
   art.font='bold 40px monospace';art.fillText(['OA-04','SR-09','SH-4X'][i],x+24,431)
   art.fillStyle='#788892';art.fillRect(x+149,393,3,46)
  }
+ // Reserve one strip per weapon for a deeply recessed serial and maker plate.
+ // Plates and scuffing are baked into the same texture once, before first play.
+ for(let i=0;i<3;i++){
+  const top=192+i*64,ink=['#efc375','#9de2e1','#dbbf97'][i]
+  art.save();art.translate(256,top)
+  art.fillStyle='#171f27';art.fillRect(0,0,256,64)
+  art.strokeStyle='#808486';art.lineWidth=2;art.strokeRect(6,6,244,52)
+  art.fillStyle=ink;art.font='bold 27px monospace';art.fillText(['K-04','SR-9','SH-4'][i],17,32)
+  art.fillStyle='#c0c5c0';art.font='bold 14px monospace';art.fillText(['1398 A','5053 M','6130 L'][i],18,49)
+  art.fillStyle='#5e6d74';art.fillRect(95,12,2,39)
+  for(let j=0;j<38;j++){
+   art.fillStyle=j%8===0?ink:'#aeb2b5'
+   art.fillRect(111+j*3.35,16,j%4?1.26:2.6,24+(j%3)*4)
+  }
+  art.restore()
+ }
+ art.save();art.beginPath();art.rect(1,1,254,189);art.clip()
+ for(let j=0;j<64;j++){
+  const x=256*rnd(),y=192*rnd(),rad=6+32*rnd()
+  const fog=art.createRadialGradient(x,y,.1,x,y,rad)
+  fog.addColorStop(0,j%5?'#25252638':'#f9e6c657');fog.addColorStop(1,'#64656600')
+  art.fillStyle=fog;art.fillRect(x-rad,y-rad,rad*2,rad*2)
+ }
+ for(let i=0;i<100;i++){
+  let x=256*rnd(),y=i%2?7+rnd()*6:183-rnd()*4
+  art.fillStyle=i%7?'#f1e2c1b4':'#2222218c'
+  art.fillRect(x,y,2+10*rnd(),.45+rnd()*1.5)
+ }
+ art.restore()
+ // Pebbled leather on the outside of each finger.
+ art.save()
+ for(let i=0;i<28;i++)for(let j=0;j<19;j++){
+  const x=258+i*9+(j%2)*4,y=5+j*10
+  art.fillStyle='#181a2185';art.fillRect(x,y,6,6)
+  art.fillStyle='#fbfbef8f';art.fillRect(x,y+6,6,1.5)
+ }
+ art.restore()
  const patina=new T.DataTexture(art.getImageData(0,0,512,512).data,512,512)
  patina.magFilter=T.LinearFilter;patina.minFilter=T.LinearMipmapLinearFilter;patina.generateMipmaps=true;patina.needsUpdate=true
  const steel=new T.MeshPhongMaterial({vertexColors:true,map:patina,shininess:42,specular:0x494d50})
@@ -4968,7 +5329,10 @@ window.makeGunView=function(T,cam){
    'float rim=gunEdge*gunEdge;',
    'float abrasion=0.48+0.72*sampledDiffuseColor.r;',
    'vec3 sky=vec3(.072,.094,.121)*smoothstep(-.14,.92,dir.y);',
-   'vec3 edge=vec3(.18,.17,.14)*line*line;',
+   'vec3 edge=vec3(.29,.25,.20)*line*line;',
+   'float reflection=1.0-smoothstep(0.0,.33,abs(dir.x-.39*dir.y+.45));',
+   'float marks=clamp(3.1*(sampledDiffuseColor.r-.59),0.,1.);',
+   'outgoingLight+=alloy*(.013+.064*rim)*marks*vec3(.82,.86,.90)*reflection;',
    'outgoingLight+=alloy*abrasion*((sky+edge)*(.26+.74*rim)+vec3(.048,.064,.078)*gunSky*rim);',
    'outgoingLight+=vec3(.30,.119,.035)*ignition*max(0.0,.14-.44*normal.z+.36*normal.y-.37*normal.x);',
    '#include <opaque_fragment>'].join('\n'))
@@ -5025,7 +5389,8 @@ window.makeGunView=function(T,cam){
     if(surface>=4)f*=1.27
     C.push(col.r*f,col.g*f,col.b*f)
     const u=g.uv.getX(i),tv=g.uv.getY(i)
-    if(surface===7)U.push(.014+.97*u,(451+58*(1-tv))/512)
+    if(surface>=8)U.push((259+249*u)/512,(194+(surface-8)*64+60*(1-tv))/512)
+    else if(surface===7)U.push(.014+.97*u,(451+58*(1-tv))/512)
     else if(surface>=4)U.push(((surface-4)*168+3+160*u)/512,(387+58*(1-tv))/512)
     else U.push(.009+.5*(surface&1)+.482*u,.009+.375*(surface>>1)+.357*(1-tv))
    }
@@ -5093,6 +5458,16 @@ window.makeGunView=function(T,cam){
     b(silver,17.12*s,12,-12,.52,.35,62)
     b(0xbeb298,17.1*s,-3,35,.6,.8,9)
     for(let j=0;j<5;j++)b(blk,9*s,16.2,81+5*j,2.9,.95,2.3)
+   }
+   // Raised cheek saddle, damped stock joint and recessed identification plate.
+   const band=id===2?0xa67543:id===1?0x648693:0x95774a
+   b(0x1a2025,0,18.6,87,21.4,2.8,19,.12)
+   skin(8+id);b(0xfcf9f0,0,20.2,87,19.8,.65,12,.12);skin(0)
+   for(const s of [-1,1]){
+    b(band,s*11.9,17.6,86,1.3,1.35,21,.12)
+    c(0x96a0a1,s*8.5,18.3,100,2.2,1.3,1,cap)
+    c(0x313739,s*8.5,19.05,100,1.1,.41,1,cap)
+    for(let j=0;j<5;j++)b(j===0?band:0x343b42,s*(11.3+.56*j),14.3-.33*j,109.2+j*4.9,2.2,1,3.4,.07)
    }
    // Fitted recoil pad, saddle stitching and tapered cheek rest. Cover the
    // end of the buffer tube even when the weapon cants during a reload.
@@ -5187,6 +5562,12 @@ window.makeGunView=function(T,cam){
    const mag=id===1?21:35
    b(paint,0,-22,-26,27,11,mag+5)
    b(blk,0,-27,-26,26,3,mag+4)
+   // Fenced release, ribbed catch and dimpled pin.
+   b(0x252a2b,-16.7,-17,-18,2.6,8,17)
+   b(0x626c71,-18,-17,-18,2,6,14)
+   for(let j=0;j<5;j++)b(dark,-19.15,-17,-23+2.55*j,.45,4.6,1,-.1)
+   c(bronze,-17.9,-15,-36,2.48,3.5,0,cap)
+   c(dark,-19.77,-15,-36,1.3,.6,0,cap)
    // Trigger hand stays on the grip throughout the magazine change.
    skin(1)
    e(0x343830,17,-44,38,24,25,27,-.38)
@@ -5201,8 +5582,21 @@ window.makeGunView=function(T,cam){
    l(0x797960,53,-109,114,62,-129,128,39,38,tube)
    skin(1)
    for(let j=0;j<3;j++)e(0x393c31,-6,-42-j*10,26+j*3,11,5,14,.17)
-   e(0x595745,-13,-33,47,9,9,19,-.19)
-   l(0x555341,18,-29,30,9,-28,4,6,6)
+   // The thumb arcs over the grip instead of ending at the base of the palm.
+   l(0x433f35,-9,-40,59,-14,-32,43,8,9,tube)
+   l(0x686453,-14,-32,43,-14,-27,30,7.6,7.9,tube)
+   e(0x49483c,-13,-26.4,27,7.1,6.8,8,.33)
+   l(0x222722,-18,-32,45,-19,-29,35,3.5,4,tube)
+   l(0x828270,-19,-32,45,-20,-29,35,2.8,2.2)
+   // Index knuckle, curved distal pad, exposed heel and welt seams.
+   l(0x515548,19,-29,35,14,-25,11,5.85,6.5,tube)
+   l(0x393b34,14,-25,11,6,-27,5,5.5,6,tube)
+   for(let j=0;j<3;j++){
+    const y=-41-j*9.8,z=28+j*3
+    e(0x555645,-10.3,y,z,7.6,4.9,10,.18)
+    l(0x212621,-13,y+1.3,z+7,-15,y+.24,z-3,3.6,3.4)
+    l(0x878269,-16.1,y+1.5,z+6,-17.6,y+.24,z-3,1.4,1.1)
+   }
    l(0x424436,-12,-34,53,12,-48,67,9,9)
    for(let j=0;j<5;j++)b(0x878061,-19.84,-33.7+j*.8,39+j*3.2,.89,.69,1.83,.22)
    e(0x222621,4,-28,5,8,5,6)
@@ -5251,6 +5645,18 @@ window.makeGunView=function(T,cam){
     }
    }
    if(id===2){
+    // Elevation tower and a second scale on the adjustable focus ring.
+    for(let k=0;k<8;k++){
+     let q=.5*PI+k*.25, x=-20.14*sin(q),y=48+20.14*cos(q)
+     b(k===2?0xffc369:0xe9e4ca,x,y,47.4,1,.9,k%2?3:6,0,0,q)
+    }
+    c(0x272f32,0,76,-1,9.5,2.2,1)
+    c(0x7c8485,0,77,-1,4.6,1.1,1)
+    b(0x2d3435,0,77.72,-1,7,.63,1,0,.21)
+    for(let i=0;i<14;i++){
+     const a=i*PI/7
+     b(i===2?0xffbe62:0xb4b39c,10.75*sin(a),73.5,10.75*cos(a)-1,.72,2,.73,0,a)
+    }
     // Adjustable scope with a stepped eyepiece, coated lens and turrets.
     for(let z of [-44,19]){
      b(blk,0,29,z,25,8,15);c(blk,0,48,z,18,16,2,openTube)
@@ -5285,6 +5691,17 @@ window.makeGunView=function(T,cam){
     }
     skin(6);b(0xdac9ad,0,28,28,19,6.5,2);skin(0)
    }else if(!id){
+    // Knurled brightness dial, rubberized guard, and bolted lower sight shoe.
+    c(blk,-20.8,44,6,6.2,5,0)
+    c(0x808d95,-23.55,44,6,4.5,.9,0)
+    c(night,-24.2,44,6,3.7,.56,0)
+    b(silver,-24.58,44,6,.47,1,5,.45)
+    for(let i=0;i<6;i++)b(i===1?ochre:grey,-21,42+i*1.31,11.6,4.3,.64,1.2)
+    for(let s of [-1,1]){
+     b(0x444d53,s*12.8,29,16,9,6,3)
+     c(0x989c92,s*12.8,29,17.73,2.1,.79,2,cap)
+     c(0x191f24,s*12.8,29,18.23,1.25,.33,2,cap)
+    }
     // Open framed reflex sight.
     edge(blk,0,28,4,36,9,37)
     b(grey,-19,29,4,3,4,21)
@@ -5327,6 +5744,13 @@ window.makeGunView=function(T,cam){
      for(let j=0;j<4;j++)b(0x595e5b,16*s,46+j*2.34,13.04,2.12,.54,.6,0,0,s*.23)
     }
    }else{
+    // The compact tube has a recessed, cyan-coated rim and an offset wheel.
+    c(0x34454e,0,47,28,15.4,24,2,openTube)
+    put(baffle,0x243942,0,47,41.8,15.4,15.4,1)
+    c(0x1c3039,-18,47,29,7.6,5,0)
+    c(0x51999e,-20.8,47,29,5.9,1,0)
+    c(0x263135,-21.6,47,29,4.9,1,0)
+    for(let i=-2;i<=2;i++)b(i===1?0x69e3e4:0x708589,-18,47+2*i,36.1,4.6,1,.79)
     // Open tube with light-catching inner baffle, concentric lens ring,
     // and a paired chevron matching the full-screen sight.
     edge(blk,0,29,29,29,9,23)
@@ -5427,6 +5851,15 @@ window.makeGunView=function(T,cam){
    e(0x36352d,-24,10,h-12,8,9,13,.44)
    e(0x575538,-25,14,h-10,6,6,8,.43)
    l(0x222321,-28,4,h-6,-28,7,h-9,10.3,8.5)
+   // Segmented instep and a curved, reinforced thumb saddle.
+   l(0x434838,-36,-15,h+25,-29,1,h+6,9.3,10,tube)
+   l(0x797763,-31,-8,h+23,-26,4,h+8,6.9,7.8,tube)
+   l(0x282d28,-30,3,h+10,-23,16,h-12,7,7.5,tube)
+   l(0x6c6b55,-29,7,h+8,-23,17,h-12,6.2,6.7,tube)
+   for(let k=0;k<3;k++){
+    l(0x33372b,-33+k*2.8,3+k*3,h+16-k*5,-22+k*1.4,4+k*3,h+19-k*5,1.3,1.27)
+   }
+   l(0x978668,-28,-13,h+30,-23,-5,h+25,1.15,1.7)
    // Contoured thumb and a leather reinforcement extending into the cuff.
    l(0x534f39,-24,11,h-12,-20,17,h-27,7,7)
    e(0x454437,-21,18,h-26,6.5,5.5,8,.26)
@@ -5448,7 +5881,7 @@ window.makeGunView=function(T,cam){
    }
    l(0x323a32,-27,14,h-7,-22,20,h-21,5.6,5.4)
    l(0x877b65,-27,18,h-6,-23,24,h-20,2.1,2.3)
-   skin(3)
+   skin(1)
    l(0x212520,-48,-54,h+43,-55,-61,h+56,32.4,31,tube)
    l(0x676454,-48,-52,h+40,-49,-54,h+43,31.8,31,tube)
    skin(0)
@@ -5456,7 +5889,7 @@ window.makeGunView=function(T,cam){
    // Seat the watch on the outside of the forearm. Tilt the entire
    // dial, crown and strap as one local assembly before merging.
    startDial=vertices()
-   const X=-45,Y=-31,Z=h+49
+   const X=-42,Y=-26.5,Z=h+50
    b(0x353e39,X-10,Y+1,Z,17,4,19,.08)
    b(0x9fa897,X-18,Y+2,Z,2.4,2.8,17,.08)
    for(let i=0;i<4;i++)b(0x474d4b,X-18,Y-.1,Z-6+i*4,3,3.2,1,.08)
@@ -5471,7 +5904,15 @@ window.makeGunView=function(T,cam){
     let a=j*PI/8
     b(j%4?0x515b58:0xa2a092,X+14*sin(a),Y+5.65,Z+14*cos(a),1.6,1.15,2.7,0,a)
    }
-   c(0x7c8069,X,Y+4,Z,15,3,1);c(0x142425,X,Y+6,Z,12,1,1)
+   c(0x92988e,X,Y+4,Z,15,3,1,glassRim);c(0x17252d,X,Y+6,Z,12,1,1,glassRim)
+   c(0x33464a,X,Y+6.61,Z,8.9,.33,1,glassRim)
+   b(0xced9cc,X,Y+6.91,Z-5.13,5,.3,1)
+   b(0xb5cac2,X,Y+6.91,Z+5,2,.3,.8)
+   b(0xc26530,X-1.32,Y+7.74,Z-3.54,.73,.2,11,0,.36)
+   for(let s of [-1,1]){
+    c(0xa49370,X+s*10,Y+3.55,Z+14.16,1.35,1.3,1,cap)
+    c(dark,X+s*10,Y+4.36,Z+14.16,.65,.62,1,cap)
+   }
    for(let j=0;j<12;j++){
     let q=PI*j/6
     b(j%3?grey:0xf4e8b6,X+10*sin(q),Y+6.7,Z+10*cos(q),1.5,1,2.8,0,q)
@@ -5481,7 +5922,7 @@ window.makeGunView=function(T,cam){
    b(0xe2eadb,X-3,Y+7.3,Z-1,1.4,.7,7,0,1.3)
    endDial=vertices()
   }),h)
-  const {position,normal}=g.attributes,pivot=new T.Vector3(-45,-31,h+49)
+  const {position,normal}=g.attributes,pivot=new T.Vector3(-42,-26.5,h+50)
   const align=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(.17,.87,.46).normalize())
   const point=new T.Vector3()
   // Use the source geometry's recorded metal span, excluding the sleeve.
@@ -5532,7 +5973,8 @@ window.makeGunView=function(T,cam){
    'vec3 ray=normalize(vViewPosition);',
    'float sheen=1.0-smoothstep(0.0,.31,abs(disk.y-.33*disk.x+1.53*ray.y-.36));',
    'float film=1.0-smoothstep(.25,.82,length(disk-vec2(.21,.36)-ray.xy));',
-   'outgoingLight+=vec3(.038,.109,.183)*sheen+vec3(.054,.039,.115)*film;',
+   'float fresnel=smoothstep(.13,1.15,length(disk));',
+   'outgoingLight+=vec3(.135,.207,.256)*sheen+vec3(.078,.061,.158)*film+vec3(.01,.074,.092)*fresnel;',
    '#include <opaque_fragment>'].join('\n'))
  }
  const glint=new T.Mesh(build(steel,(b,e,c)=>{
@@ -5548,6 +5990,18 @@ window.makeGunView=function(T,cam){
     e(0x4c8c97,4,40,55.1,2.7,.53,.13,0,0,.51)
     e(0xa8d2d6,-5,55,55.39,2.7,.82,.14,0,0,.4)
  }),coating)
+ // The coating mesh is reused for all sights. A single translucent face
+ // avoids overdraw at the rim; the reticle stays on a separate depth plane.
+ const lenses=[
+   build(steel,(b,e,c,l,edge,skin,vertices,put)=>{
+    b(0x39616b,0,48.7,8.2,27.6,20.6,.1)
+    b(0x667b80,0,60.7,8.2,21.2,3.5,.1)
+   }),
+   build(steel,(b,e,c,l,edge,skin,vertices,put)=>{
+    put(new T.CircleGeometry(1,24),0x365566,0,47,27,11.8,11.8,1)
+   }),
+   glint.geometry
+ ]
  grip.add(glint)
  // Recycle a single brass casing at the ejection port. Hidden at rest.
  const spent=new T.Mesh(build(steel,(b,e,c)=>{
@@ -5599,17 +6053,31 @@ window.makeGunView=function(T,cam){
  // Camera-relative pose. Contact phase advances by π for each planted foot.
  const wrist=new T.Vector3(),pivot=new T.Vector3()
  let dash=0,transfer=0,strafeLag=0,air=0,floatLag=0,fall=0,landTime=1,landing=0
+ // Follow angular acceleration, independent of the camera or input source.
+ let aimX=0,aimY=0,lastX=0,lastY=0,tracking=false,carry=0,brake=0,streak=0
  let clock=0,pace=0,speed=0,last=-1,ease=0,previous=0,jerk=0,kick=0
  function update(dt,visible,id,zoom,recoil,moveSpeed,reloadFrac=0,medFrac=0,strafe=0,crouch=false,hurt=0,sprint=0,stridePhase=null,styleId=0,lift=0,vertical=0){
   root.visible=visible&&zoom<.75
   if(!root.visible){
+   tracking=false;aimX=aimY=carry=brake=streak=0
    dash=transfer=speed=lean=strafeLag=air=floatLag=fall=landing=0
    spring=velocity=kick=jerk=jolt=ease=shock=0;previous=recoil;shotTime=1
    return
   }
-  glint.visible=id===2&&zoom<.55
-  if(glint.visible)coating.opacity=1-smooth(zoom,.24,.55)
+  glint.visible=zoom<.55
+  if(glint.visible){
+   glint.geometry=lenses[id]
+   coating.opacity=(id===2?1:id===1?.39:.29)*(1-smooth(zoom,.24,.55))
+  }
   dt=min(.08,max(0,dt))
+  const tx=cam.rotation.x,ty=cam.rotation.y
+  const mass=id===2?1.18:id===1?.82:1
+  if(tracking&&last===id){
+   const k=1-exp(-dt*17/mass),div=1/max(.008,dt)
+   aimX+=(max(-3,min(3,(tx-lastX)*div))-aimX)*k
+   aimY+=(max(-3,min(3,(ty-lastY)*div))-aimY)*k
+  }else aimX=aimY=0
+  tracking=true;lastX=tx;lastY=ty
   // Hands resist upward acceleration. On touchdown the stock dips with
   // the shoulders and recovers through a small, weight-dependent rebound.
   const flying=lift>.001||vertical>.08
@@ -5646,7 +6114,9 @@ window.makeGunView=function(T,cam){
   const hold=free*(1-.21*brace)
   let impulse=[1,.68,1.51][id]*recoil*(1-.27*brace)
   shotTime+=dt
+  streak*=exp(-dt*4.2)
   if(recoil>previous+.17){
+   streak=min(1,streak+(id===1?.26:.34))
    jerk=(rnd()-.5)*(id===1?.029:id===2?.049:.036)
    velocity+=impulse*12
    shotTime=0;eject=.8+rnd()*.4
@@ -5657,7 +6127,7 @@ window.makeGunView=function(T,cam){
   spring=(s0+(v0+omega*s0)*dt)*decay
   velocity=(v0-omega*(v0+omega*s0)*dt)*decay
   // Ballistic arc starts just after ignition, then tumbles out of view.
-  const age=shotTime-.014
+  const age=shotTime-(id===1?.009:id===2?.03:.014)
   spent.visible=age>=0&&age<.16
   if(spent.visible){
     spent.position.set(-18-age*775*eject,8+age*(967*eject-age*4905),7+age*295)
@@ -5683,33 +6153,57 @@ window.makeGunView=function(T,cam){
   const rack=smooth(t,.724,.785)*(1-smooth(t,.87,.976)),seat=smooth(t,.784,.842)*(1-smooth(t,.842,.899))
   const armSwing=(.011*counter+.009*step)*motion
   const support=(1-reach)*(1-rack)*free
-  const mass=id===2?1.18:id===1?.82:1
   const drift=(floatLag*.014+air*.005+squash*.018)*mass*(1-.6*swap)
   const settle=shotTime<.4?sin(shotTime*omega*.91)*exp(-shotTime*omega*.49)*mass:0
+  // A trailing forearm resists quick pans. Keep the aim ray independent and
+  // fully remove lag before the optic lines up with the central reticle.
+  const weightFree=mass*hold*(1-swap)*(1-.73*run)
+  const resistX=aimX*weightFree,resistY=aimY*weightFree
+  carry+=(run-carry)*(1-exp(-dt*7.4/mass))
+  brake+=(max(0,carry-run)-brake)*(1-exp(-dt*21))
+  const heel=smooth(load,.56,1)*motion
+  const catchStock=free*(.046*brake+.018*seat+.013*heel)
+  const lock=smooth(t,.625,.705)*(1-smooth(t,.705,.752))
+  const drawUp=smooth(t,.15,.31)*(1-smooth(t,.48,.67))
+  const shrug=free*(lock*.012-drawUp*.009+seat*.004)
+  const yawOffset=(id===1?.036:id===2?.016:.039)*min(1,max(.62,1.47-cam.aspect))
   const pitch=.089-.198*run-.027*weight-.16*drag-.13*swap+.046*impact-1.72*drift-.023*settle
-  const yaw=.112+.468*run+.26*swap-.044*cant-.072*sideLag+.031*air-.018*squash
+  const yaw=yawOffset+.468*run+.26*swap-.044*cant-.072*sideLag+.031*air-.018*squash
   const roll=-.073-.30*run-.61*swap-.12*impact+.051*brace+.058*seat-.084*air+.027*squash+.025*settle
-  root.position.set(((.031+.004*swap+.007*run)*narrow+.001*cos(clock*1.2)+.006*cant-.017*sideLag-.004*impact)*free+sway,
+  // Keep the sight clear of the jump target on portrait phones. The wider
+  // scope gets extra inset. At ADS the sight still meets the camera axis.
+  const shoulder=min(.011,max(.003,(cam.aspect-.32)*.079))*(id===2?.69:1)
+  const tuck=shoulder+.023*swap+.007*run
+  root.position.set(((tuck)*narrow+.001*cos(clock*1.2)+.006*cant-.017*sideLag-.004*impact)*free+sway+.00155*resistY-.003*lock*free,
    (-.111-.065*drag+.047*swap-.007*tug+.003*brace-.019*run-.013*impact-.015*weight-drift)*free
+     -.0016*resistX+shrug-.0028*heel-.0035*brake*free
      +breath*.0022*hold+motion*rise*(.0053+.0042*run)-sight*(id===1?.047:id===2?.048:.049),
-   -.313-.027*free+eyeTravel+steady*(impulse*.009+spring*.041)-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free+.006*air*free)
-  root.rotation.set(pitch*free+steady*(impulse*.036+spring*.123-kick*.031)+motion*(.014+.014*run)*rise+.005*breath*hold,
-   yaw*narrow*free+jerk*steady+motion*(.013*counter+.015*step+.029*run*step),
-   roll*free+(jolt-.016*impulse)*steady+motion*((.037+.038*run)*step+.012*counter)+hold*(.004*breath-.062*cant+.078*sideLag))
+   -.313-.027*free+eyeTravel+steady*(impulse*.009+spring*.041)-motion*(.006+.003*sin(2*pace-.71))-.025*swap+.004*seat-.038*run-.007*weight*free+.006*air*free+.008*streak*free-.007*lock*free)
+  root.rotation.set(pitch*free+steady*(impulse*.036+spring*.123-kick*.031)+motion*(.014+.014*run)*rise+.005*breath*hold-.008*resistX-catchStock+.032*lock*free,
+   yaw*narrow*free+jerk*steady+motion*(.013*counter+.015*step+.029*run*step)-.0085*resistY+.012*streak*free+(.023*seat-.068*drawUp)*free,
+   roll*free+(jolt-.016*impulse)*steady+motion*((.037+.038*run)*step+.012*counter)+hold*(.004*breath-.062*cant+.078*sideLag)+.014*resistY+.073*free*brake+.086*free*lock-.041*free*drawUp)
   // Pull clear before dropping the old magazine. The return follows
   // a tighter inward path and finishes with a brief, positive seating tap.
   const toss=draw*sin(PI*smooth(t,.24,.68))
   const withdraw=smooth(t,.25,.47),returning=smooth(t,.53,.695)
   const arc=sin(withdraw*PI)-.58*sin(returning*PI)
   const sweep=sin(PI*min(1,max(0,(t-.31)/.32)))
-  mag.position.set(-9*draw-14*toss-7*arc-14*sweep,-87*draw-24*toss+4.5*tug,-12*draw+17*toss+8*arc+11*sweep)
-  mag.rotation.set(.13*draw+.12*toss+.14*arc,draw*.25-.23*arc,-draw*.15-.15*toss-.086*arc)
+  // An empty magazine clears the heel of the grip before the fresh one
+  // rotates into the well. Different receiver lengths and weights change travel.
+  const releaseSweep=sin(withdraw*PI),guideIn=sin(returning*PI)
+  const clearance=id===1?72:id===2?93:87
+  mag.position.set(-9*draw-14*toss-7*arc-14*sweep-9*guideIn,
+    -clearance*draw-24*toss+4.5*tug-4.7*releaseSweep+1.8*lock,
+    -12*draw+17*toss+8*arc+11*sweep-6*guideIn)
+  mag.rotation.set(.13*draw+.12*toss+.14*arc-.095*guideIn,draw*.25-.23*arc+guideIn*.074,-draw*.15-.15*toss-.086*arc)
   // Fingers follow the curved magazine, seat it, then return via the receiver.
   const transit=sin(PI*reach),release=sin(PI*rack)
   const boltTravel=id===1?20:id===2?40:32
   const cycle=shotTime/(id===1?.074:id===2?.18:.093)
   const carrier=smooth(cycle,0,.29)*(1-smooth(cycle,.33,1))
-  bolt.position.z=max(carrier*(id===1?18:26),seat*boltTravel)
+  const unlock=smooth(t,.785,.857)*(1-smooth(t,.863,.906))
+  const bounce=smooth(t,.906,.915)*(1-smooth(t,.915,.933))
+  bolt.position.z=max(carrier*(id===1?18:26),unlock*boltTravel+2.8*bounce)
   // Pin the palm to the magazine, even while the wrist rolls. The old
   // origin-based rotation let the fingertips slide off curved magazines.
   // Anchor the glove to the charging knob during the pull. The support
@@ -5720,8 +6214,8 @@ window.makeGunView=function(T,cam){
   handsRig.position.z+=(-1+bolt.position.z-hands[id])*rack
   handsRig.rotation.set(-.14*transit+.031*seat+.19*rack,.12*transit-.021*spring,-.15*transit+.295*rack)
   handsRig.rotation.x+=support*(-.022-.064*run+.041*weight+.012*breath+.018*rise*motion)+mag.rotation.x
-  handsRig.rotation.y+=support*(-.054*run+armSwing+.04*sideLag)+mag.rotation.y
-  handsRig.rotation.z+=support*(.039+.119*run-.044*step*motion+.032*cant)+mag.rotation.z
+  handsRig.rotation.y+=support*(-.054*run+armSwing+.04*sideLag+.014*resistY-.018*streak)+mag.rotation.y
+  handsRig.rotation.z+=support*(.039+.119*run-.044*step*motion+.032*cant+.019*heel+.019*resistX)+mag.rotation.z
   pivot.set(-21,-12,hands[id])
   wrist.copy(pivot).applyQuaternion(handsRig.quaternion)
   handsRig.position.addScaledVector(pivot,1-reach).sub(wrist)
@@ -5910,7 +6404,7 @@ window.makeSoft=function(T,view,level=0){
 ;
 ;
 ;
-// Son Çember v12, collision boxes, starting positions and loot for eight maps.
+// Son Çember v13, collision boxes, starting positions and loot for eight maps.
 const battleTerrain=[{"blocks":[[-15.2,46.68,-6.8,49.32,5.64],[5.68,46.8,8.32,55.2,2.82],[7.8,39.68,16.2,42.32,5.64],[-22.32,35.8,-19.68,44.2,2.82],[-36.2,49.68,-27.8,52.32,2.82],[-59.32,38.8,-56.68,47.2,5.64],[42.8,57.68,51.2,60.32,2.82],[50.68,47.8,53.32,56.2,2.82],[62.68,54.8,65.32,63.2,5.64],[27.8,35.68,36.2,38.32,2.82],[21.68,48.8,24.32,57.2,2.82],[19.68,26.8,22.32,35.2,5.64],[-16.2,19.68,-7.8,22.32,2.82],[-27.2,25.68,-18.8,28.32,5.64],[4.8,19.68,13.2,22.32,2.82],[-30.32,4.8,-27.68,13.2,2.82],[27.8,11.68,36.2,14.32,5.64],[-54.32,21.8,-51.68,30.2,2.82],[56.8,24.68,65.2,27.32,5.64],[-62.32,0.8,-59.68,9.2,2.82],[-53.2,-10.32,-44.8,-7.68,2.82],[54.68,-12.2,57.32,-3.8,5.64],[42.68,-1.2,45.32,7.2,2.82],[12.68,-12.2,15.32,-3.8,2.82],[-15.2,-11.32,-6.8,-8.68,2.82],[-19.32,-32.2,-16.68,-23.8,5.64],[17.8,-24.32,26.2,-21.68,2.82],[-54.32,-33.2,-51.68,-24.8,2.82],[33.8,-40.32,42.2,-37.68,5.64],[-36.2,-44.32,-27.8,-41.68,2.82],[5.8,-45.32,14.2,-42.68,2.82],[-19.2,-58.32,-10.8,-55.68,5.64],[22.68,-64.2,25.32,-55.8,2.82],[38.8,-59.32,47.2,-56.68,2.82],[58.68,-59.2,61.32,-50.8,5.64],[-56.32,-61.2,-53.68,-52.8,5.64],[-40.2,-61.32,-31.8,-58.68,2.82],[-44.5,26,-27.5,38,7],[29,45,41,59,7],[-65,52.5,-47,65.5,8],[46,10,60,22,8],[-74,-21,-62,-3,9],[-44.5,-26.5,-27.5,-11.5,9],[27,-21.5,39,-10.5,7],[50.5,-42.5,67.5,-29.5,8],[-71.5,-45.5,-56.5,-34.5,9],[-8,-73,10,-63,8],[-6.37,54.605,-1.63,55.395,1.16],[15.63,62.605,20.37,63.395,1.16],[-21.37,63.605,-16.63,64.395,1.16],[-39.395,58.63,-38.605,63.37,1.16],[55.63,43.605,60.37,44.395,1.16],[-52.37,48.605,-47.63,49.395,1.16],[-6.395,32.63,-5.605,37.37,1.16],[1.63,30.605,6.37,31.395,1.16],[-5.37,12.605,-0.63,13.395,1.16],[4.605,5.63,5.395,10.37,1.16],[-13.395,-0.37,-12.605,4.37,1.16],[16.63,-0.395,21.37,0.395,1.16],[33.63,26.605,38.37,27.395,1.16],[-49.37,7.605,-44.63,8.395,1.16],[-72.37,21.605,-67.63,22.395,1.16],[-33.37,46.605,-28.63,47.395,1.16],[-20.37,13.605,-15.63,14.395,1.16],[62.63,4.605,67.37,5.395,1.16],[-2.37,-17.395,2.37,-16.605,1.16],[-18.37,-38.395,-13.63,-37.605,1.16],[8.605,-35.37,9.395,-30.63,1.16],[49.63,-22.395,54.37,-21.605,1.16],[37.63,-28.395,42.37,-27.605,1.16],[-4.395,-50.37,-3.605,-45.63,1.16],[40.63,-68.395,45.37,-67.605,1.16],[-45.37,-67.395,-40.63,-66.605,1.16],[-45.395,-44.37,-44.605,-39.63,1.16],[63.63,-67.395,68.37,-66.605,1.16],[-68.37,-65.395,-63.63,-64.605,1.16],[-1.37,69.605,3.37,70.395,1.16],[-11.95,31.75,-10.05,38.25,1.7],[10.05,31.75,11.95,38.25,1.7],[-12.95,-35.25,-11.05,-28.75,1.7],[11.05,-35.25,12.95,-28.75,1.7],[47.05,32.75,48.95,39.25,1.7],[67.05,32.75,68.95,39.25,1.7]],"loot":[[1.3,55],[-4,39],[10,48],[-13,52],[-24,37],[-41,54],[-56,36],[-67,1],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[47,-5],[12,14],[9,-16],[-12,-15],[-25,-22],[-60,-23],[66,-21],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[24,68],[-39,70]],"spawn":[[0,60],[0.3,34],[-47,45],[-12,67],[55,63],[51,33],[-65,23],[-20,5],[24,16],[-57,-23],[51,-14],[22,-48],[60,-66],[-66,-63],[-33,-52],[2,-28],[-9,-72],[3,10],[69,0]]},{"blocks":[[-5.19,38.8,-3.6,41.2,7.37],[3.6,38.8,5.19,41.2,7.37],[-42.69,-3.2,-41.1,-0.8,6.52],[-34.9,-3.2,-33.31,-0.8,6.52],[30.26,19.8,31.85,22.2,6.74],[38.15,19.8,39.74,22.2,6.74],[-11,8.5,-1,16.5,9.9],[4.7,10.2,8.3,13.8,19.7],[-48.8,17.2,-45.2,20.8,12.8],[57.2,-41.8,60.8,-38.2,14.2],[-15.5,45,-6.5,55,7.9],[6.5,42,15.5,54,6.6],[-22,28,-8,36,9.4],[9,25.5,19,36.5,8.7],[-38,50.5,-26,65.5,6],[-61.5,59.5,-46.5,70.5,9.6],[-72.5,40,-61.5,52,7.55],[-50,31,-40,49,7.6],[-66,17,-56,31,9.5],[-36.5,13,-23.5,27,7.2],[-74,-2.5,-60,6.5,7.7],[-55,-7.5,-47,3.5,6.55],[20.5,51,31.5,63,7.5],[38.5,49,51.5,59,9.3],[58,63,70,73,6.7],[57.5,32,68.5,48,8.2],[30.5,30,43.5,40,9.55],[46.5,15.5,57.5,26.5,7.2],[64,5.5,72,18.5,8.94],[17.5,1,30.5,11,8.65],[37.5,-3,48.5,5,6.7],[-19,-16,-9,-6,6.55],[7,-19.5,17,-6.5,8.2],[-35,-24,-25,-14,7.5],[-49.5,-39,-38.5,-23,8.3],[-60,-20.5,-48,-11.5,7.21],[-71.5,-43,-62.5,-29,8.6],[-58.5,-65,-49.5,-51,6.87],[-38,-53,-20,-43,9.8],[-20,-70.5,-8,-59.5,8.5],[-12.5,-36.5,0.5,-27.5,6.4],[1.5,-59.5,12.5,-44.5,8.18],[6.5,-73.5,15.5,-66.5,6.76],[15.5,-40,26.5,-28,9.5],[29,-24,39,-14,7.18],[52.5,-17.5,63.5,-8.5,7.2],[37,-44.5,49,-33.5,7.2],[60.5,-36,71.5,-26,7.8],[48.5,-67,65.5,-53,9.8],[26,-67.5,36,-56.5,8.6],[-5.88,52.605,-1.28,53.395,1.14],[1.45,46.605,6.05,47.395,1.14],[1.6,26.605,6.2,27.395,1.14],[-5.715,20.7,-4.925,25.3,1.14],[-18.395,51.7,-17.605,56.3,1.14],[-31.3,40.605,-26.7,41.395,1.14],[-42.3,10.605,-37.7,11.395,1.14],[-53.395,10.7,-52.605,15.3,1.14],[-62.3,35.605,-57.7,36.395,1.14],[-24.3,1.605,-19.7,2.395,1.14],[-3.395,-21.3,-2.605,-16.7,1.14],[6.605,23.7,7.395,28.3,1.14],[16.7,43.605,21.3,44.395,1.14],[-35.3,68.605,-30.7,69.395,1.14],[33.605,63.7,34.395,68.3,1.14],[25.605,21.7,26.395,26.3,1.14],[56.605,50.7,57.395,55.3,1.14],[37.605,7.7,38.395,12.3,1.14],[62.7,-3.395,67.3,-2.605,1.14],[18.7,-8.395,23.3,-7.605,1.14],[22.605,-25.3,23.395,-20.7,1.14],[40.7,-28.395,45.3,-27.605,1.14],[-16.3,-37.395,-11.7,-36.605,1.14],[-23.395,-33.3,-22.605,-28.7,1.14],[-50.3,-45.395,-45.7,-44.605,1.14],[7.7,-29.395,12.3,-28.605,1.14],[-6.3,-50.395,-1.7,-49.605,1.14],[-40.395,-64.3,-39.605,-59.7,1.14],[21.7,-49.395,26.3,-48.605,1.14],[60.7,-50.395,65.3,-49.605,1.14],[67.605,24.7,68.395,29.3,1.14],[34.605,-50.3,35.395,-45.7,1.14],[3.395,54.3,5.085,55.7,1.3],[-5.145,46.3,-3.455,47.7,1.3],[-6.165,31.3,-4.475,32.7,2.42],[3.155,30.3,4.845,31.7,2.47],[21.155,35.3,22.845,36.7,2.38],[-27.845,35.3,-26.155,36.7,1.3],[-56.845,43.3,-55.155,44.7,2.34],[-22.845,-14.7,-21.155,-13.3,2.42],[21.155,-3.7,22.845,-2.3,1.3],[-12.845,1.3,-11.155,2.7,1.3],[-13.845,60.3,-12.155,61.7,1.3],[51.155,-4.7,52.845,-3.3,2.35],[60.155,24.3,61.845,25.7,1.3],[-36.845,-21.7,-35.155,-20.3,1.3],[-25.845,-58.7,-24.155,-57.3,1.3],[65.155,-19.7,66.845,-18.3,2.31],[14.155,-24.7,15.845,-23.3,1.3],[-3.845,-60.7,-2.155,-59.3,1.3],[32.155,-30.7,33.845,-29.3,1.3],[-57.845,-36.7,-56.155,-35.3,1.3],[20.155,-52.7,21.845,-51.3,2.35],[52.155,34.3,53.845,35.7,2.35],[42.155,66.3,43.845,67.7,1.3],[-5.905,45.695,-5.295,46.305,8.9],[4.905,50.695,5.515,51.305,7.2],[5.695,31.695,6.305,32.305,7.6],[-8.305,25.695,-7.695,26.305,8.6],[14.695,15.695,15.305,16.305,7.5],[-24.305,10.695,-23.695,11.305,9.3],[-33.305,28.695,-32.695,29.305,8.6],[-59.305,44.695,-58.695,45.305,11],[36.695,44.695,37.305,45.305,10.5],[50.695,61.695,51.305,62.305,8.2],[60.695,11.695,61.305,12.305,8],[-8.305,-21.305,-7.695,-20.695,7.4],[11.695,-25.305,12.305,-24.695,11.4],[21.695,-46.305,22.305,-45.695,8.3],[0.695,-37.305,1.305,-36.695,9.1],[56.695,-28.305,57.305,-27.695,10.8],[-36.305,-38.305,-35.695,-37.695,10.6],[-55.305,-28.305,-54.695,-27.695,8.2],[-4.305,65.695,-3.695,66.305,7.7],[-29.305,-61.305,-28.695,-60.695,9.6]],"loot":[[1.1,55],[-2,36],[9,39],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[47,-5],[12,14],[4,-16],[-12,-19],[-23,-24],[-60,-23],[66,-21],[29,-37],[15,-59],[42,-51],[-48,-48],[-33,-69],[-6,-60],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-52,54],[-23,65],[56,62],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-68,-61],[-37,-55],[4,-20],[0,-73],[1,16],[66,-1]]},{"blocks":[[-14.5,40,-5.5,52,6.8],[7,36,17,46,7.4],[-22.5,22.5,-11.5,31.5,7.3],[11,13,19,25,6.4],[-33,56,-23,66,7.8],[-56,60.5,-42,69.5,7.6],[-71,45.5,-61,56.5,8.4],[-38,31.5,-30,44.5,6.2],[-66.5,20.5,-51.5,33.5,8.4],[-41.5,7,-30.5,17,7.7],[-60.5,-4,-51.5,8,6.3],[-74,-17,-64,-7,7.3],[-48,-18.5,-36,-9.5,7.3],[-27.5,-10,-18.5,0,6.25],[-20,-28.5,-8,-19.5,7.7],[-60,-39.5,-46,-30.5,8.3],[-73,-63,-63,-51,7.9],[-43,-63,-31,-49,6.7],[-20,-70,-6,-60,8.2],[-14.5,-46.5,-5.5,-37.5,6.9],[2.5,-23,13.5,-13,7.6],[9.5,-51.5,20.5,-38.5,7.7],[19.5,-71,32.5,-61,6.5],[31,-40.5,43,-29.5,8.4],[56.5,-63,65.5,-51,6.8],[56.5,-34.5,71.5,-21.5,8],[40.5,-11,51.5,-3,8],[28.5,4,39.5,18,7.6],[55,9.5,69,18.5,8.5],[44,28.5,54,41.5,7.4],[19,52,33,62,7.5],[47,55.5,65,66.5,8.5],[-6.25,55.555,-1.35,56.445,1.16],[1.55,48.555,6.45,49.445,1.16],[4.555,25.55,5.445,30.45,1.16],[-8.45,24.555,-3.55,25.445,1.16],[-32.45,21.555,-27.55,22.445,1.16],[-48.445,13.55,-47.555,18.45,1.16],[-71.45,15.555,-66.55,16.445,1.16],[-67.45,39.555,-62.55,40.445,1.16],[-33.45,52.555,-28.55,53.445,1.16],[-52.445,48.55,-51.555,53.45,1.16],[-46.45,32.555,-41.55,33.445,1.16],[-36.445,-4.45,-35.555,0.45,1.16],[-69.45,-28.445,-64.55,-27.555,1.16],[-53.45,-49.445,-48.55,-48.555,1.16],[-33.45,-33.445,-28.55,-32.555,1.16],[-27.445,-24.45,-26.555,-19.55,1.16],[-28.445,-67.45,-27.555,-62.55,1.16],[-26.45,-43.445,-21.55,-42.555,1.16],[-13.445,2.55,-12.555,7.45,1.16],[-1.45,-33.445,3.45,-32.555,1.16],[10.55,-59.445,15.45,-58.555,1.16],[25.55,-24.445,30.45,-23.555,1.16],[43.555,-56.45,44.445,-51.55,1.16],[49.55,-38.445,54.45,-37.555,1.16],[67.555,-7.45,68.445,-2.55,1.16],[21.55,-7.445,26.45,-6.555,1.16],[45.55,18.555,50.45,19.445,1.16],[67.555,25.55,68.445,30.45,1.16],[18.55,36.555,23.45,37.445,1.16],[40.555,54.55,41.445,59.45,1.16],[65.55,52.555,70.45,53.445,1.16],[11.555,50.55,12.445,55.45,1.16],[-5.115,36.19,-2.885,37.81,2.24],[2.885,37.19,5.115,38.81,1.28],[-15.115,62.19,-12.885,63.81,1.28],[-53.115,37.19,-50.885,38.81,2.2],[-22.115,40.19,-19.885,41.81,1.28],[-23.115,16.19,-20.885,17.81,2.08],[-69.115,5.19,-66.885,6.81,1.28],[-48.115,-0.81,-45.885,0.81,1.28],[-32.115,-45.81,-29.885,-44.19,2.1],[-7.115,-11.81,-4.885,-10.19,1.28],[-34.115,-23.81,-31.885,-22.19,2.2],[-0.115,-57.81,2.115,-56.19,1.28],[-64.115,-44.81,-61.885,-43.19,1.28],[30.885,33.19,33.115,34.81,2.1],[15.885,-3.81,18.115,-2.19,2.22],[40.885,7.19,43.115,8.81,1.28],[45.885,-24.81,48.115,-23.19,1.28],[40.885,-66.81,43.115,-65.19,1.28],[33.885,-16.81,36.115,-15.19,2.19],[5.885,66.19,8.115,67.81,1.28],[51.885,47.19,54.115,48.81,2.32],[62.885,43.19,65.115,44.81,1.28],[-6.8,7.2,3.6,16,5.2],[-25.7,31.3,-24.3,32.7,12.8],[28.3,31.3,29.7,32.7,12.8],[-31.64,-7.64,-30.36,-6.36,13],[26.36,-34.64,27.64,-33.36,13],[-49.64,22.36,-48.36,23.64,13],[44.36,65.36,45.64,66.64,13],[-13.64,33.36,-12.36,34.64,13],[11.36,5.36,12.64,6.64,13],[-59.64,-64.64,-58.36,-63.36,13],[-5.385,49.695,-4.775,50.305,10.8],[5.695,43.695,6.305,44.305,9.2],[-7.505,33.695,-6.895,34.305,10.1],[8.795,24.695,9.405,25.305,12.9],[-14.305,18.695,-13.695,19.305,11.8],[9.695,61.695,10.305,62.305,8.3],[-21.305,54.695,-20.695,55.305,9.5],[-21.305,50.695,-20.695,51.305,12],[-33.305,27.695,-32.695,28.305,11.5],[35.695,37.695,36.305,38.305,9],[35.695,33.695,36.305,34.305,12],[63.695,50.695,64.305,51.305,14],[66.695,47.695,67.305,48.305,12],[-61.305,60.695,-60.695,61.305,9],[-6.305,-19.305,-5.695,-18.695,12],[-5.305,-23.305,-4.695,-22.695,8.1],[21.695,-14.305,22.305,-13.695,10],[25.695,-16.305,26.305,-15.695,8],[42.695,-23.305,43.305,-22.695,13],[44.695,-28.305,45.305,-27.695,10.6],[68.695,-47.305,69.305,-46.695,9.4],[-56.305,-49.305,-55.695,-48.695,9],[-60.305,-57.305,-59.695,-56.695,14],[-44.305,-27.305,-43.695,-26.695,13],[-40.305,-24.305,-39.695,-23.695,11],[-69.305,9.695,-68.695,10.305,11.6],[46.695,5.695,47.305,6.305,8.4],[26.695,21.695,27.305,22.305,9],[-17.305,-46.305,-16.695,-45.695,8],[7.695,-67.305,8.305,-66.695,13],[-36.305,67.695,-35.695,68.305,12]],"loot":[[1.1,55],[-1,35],[5,35],[-14,57],[-32,46],[-41,54],[-56,36],[-62,-4],[-48,12],[-33,4],[21,46],[32,24],[60,52],[65,20],[43,-1],[9,11],[1,-19],[-13,-18],[-23,-24],[-60,-23],[65,-20],[29,-37],[13,-61],[42,-51],[-49,-47],[-33,-69],[-8,-58],[-6,-27],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-53,55],[-21,63],[50,68],[27,39],[-65,15],[-17,12],[36,-7],[-61,-27],[52,-23],[22,-54],[70,-66],[-72,-65],[-45,-63],[1,-23],[0,-73],[5,12],[66,-1]]},{"blocks":[[-4.915,38.545,-4.145,39.455,7],[4.145,38.545,4.915,39.455,7],[-4.915,-31.455,-4.145,-30.545,7],[4.145,-31.455,4.915,-30.545,7],[-17.5,-20,-6.5,-10,26],[-20,-36.5,-8,-25.5,11],[-19.5,-59,-6.5,-45,14],[-22.5,-74.5,-11.5,-65.5,23],[-34.5,-31.5,-25.5,-12.5,20],[-58.5,-20.5,-47.5,-7.5,29],[-59,-36.5,-47,-27.5,23],[-59.5,-61.5,-48.5,-48.5,11],[-74,-32,-68,-14,17],[-75.5,-59.5,-68.5,-46.5,17],[-17.5,10,-6.5,20,29],[-20,25.5,-8,36.5,11],[-19.5,45,-6.5,59,29],[-22.5,65.5,-11.5,74.5,14],[-34.5,12.5,-25.5,31.5,14],[-35.5,45,-24.5,55,29],[-59,27.5,-47,36.5,29],[-59.5,48.5,-48.5,61.5,23],[-74,14,-68,32,20],[-75.5,46.5,-68.5,59.5,20],[6.5,-20,17.5,-10,11],[8,-36.5,20,-25.5,26],[6.5,-59,19.5,-45,14],[11.5,-74.5,22.5,-65.5,20],[25.5,-31.5,34.5,-12.5,23],[24.5,-55,35.5,-45,11],[47,-36.5,59,-27.5,20],[48.5,-61.5,59.5,-48.5,20],[68,-32,74,-14,20],[68.5,-59.5,75.5,-46.5,17],[6.5,10,17.5,20,14],[8,25.5,20,36.5,29],[6.5,45,19.5,59,20],[11.5,65.5,22.5,74.5,26],[25.5,12.5,34.5,31.5,11],[47.5,7.5,58.5,20.5,23],[47,27.5,59,36.5,11],[48.5,48.5,59.5,61.5,29],[68,14,74,32,17],[68.5,46.5,75.5,59.5,26],[-6.35,50.91,-2.25,53.09,2.77],[2.25,43.91,6.35,46.09,2.77],[3.95,21.91,8.05,24.09,2.77],[-9.05,6.91,-4.95,9.09,2.77],[20.95,35.91,25.05,38.09,2.77],[-33.05,37.91,-28.95,40.09,2.77],[35.95,56.91,40.05,59.09,2.77],[-41.05,61.91,-36.95,64.09,2.77],[-47.05,17.91,-42.95,20.09,2.77],[54.95,2.91,59.05,5.09,2.77],[-55.05,-4.09,-50.95,-1.91,2.77],[26.95,-8.09,31.05,-5.91,2.77],[-25.05,-13.09,-20.95,-10.91,2.77],[12.95,-42.09,17.05,-39.91,2.77],[-5.05,-61.09,-0.95,-58.91,2.77],[-42.05,-26.09,-37.95,-23.91,2.77],[41.95,-60.09,46.05,-57.91,2.77],[63.95,-12.09,68.05,-9.91,2.77],[-66.05,-55.09,-61.95,-52.91,2.77],[23.95,-69.09,28.05,-66.91,2.77],[-54.05,70.91,-49.95,73.09,2.77],[2.095,55.34,5.545,56.66,1.82],[-3.3,45.34,-1.72,46.66,1.12],[-6.79,24.34,-5.21,25.66,1.12],[2.14,14.34,3.72,15.66,1.82],[6.875,3.34,10.325,4.66,1.12],[-15.79,-3.66,-14.21,-2.34,1.12],[21.21,5.34,22.79,6.66,1.82],[-24.79,15.34,-23.21,16.66,1.12],[-24.725,34.34,-21.275,35.66,1.12],[25.21,59.34,26.79,60.66,1.82],[-30.79,59.34,-29.21,60.66,1.12],[41.21,37.34,42.79,38.66,1.12],[57.275,40.34,60.725,41.66,1.82],[-63.79,35.34,-62.21,36.66,1.12],[-66.79,4.34,-65.21,5.66,1.12],[67.21,64.34,68.79,65.66,1.82],[15.275,61.34,18.725,62.66,1.12],[-4.79,68.34,-3.21,69.66,1.12],[48.21,68.34,49.79,69.66,1.82],[36.21,0.34,37.79,1.66,1.12],[2.275,-10.66,5.725,-9.34,1.12],[2.21,-22.66,3.79,-21.34,1.82],[-6.79,-24.66,-5.21,-23.34,1.12],[10.21,-40.66,11.79,-39.34,1.12],[-19.725,-63.66,-16.275,-62.34,1.82],[-38.79,-52.66,-37.21,-51.34,1.12],[-46.79,-64.66,-45.21,-63.34,1.12],[7.21,-69.66,8.79,-68.34,1.82],[48.275,-69.66,51.725,-68.34,1.12],[42.21,-31.66,43.79,-30.34,1.12],[60.21,-21.66,61.79,-20.34,1.82],[-43.79,-14.66,-42.21,-13.34,1.12],[-55.725,-41.66,-52.275,-40.34,1.12],[70.21,-37.66,71.79,-36.34,1.82],[-20.79,-39.66,-19.21,-38.34,1.12],[19.21,-17.66,20.79,-16.34,1.12]],"loot":[[1.1,55],[-2,36],[8,41],[-12,62],[-42,46],[-41,54],[-56,39],[-62,-4],[-46,10],[-33,4],[21,46],[38,24],[62,52],[65,20],[47,-5],[12,7],[4,-16],[-4,-19],[-22,-24],[-62,-23],[65,-21],[30,-37],[15,-61],[42,-51],[-45,-48],[-33,-69],[-6,-64],[-7,-26],[24,68],[-39,70]],"spawn":[[0,60],[0.25,34],[-43,50],[-23,64],[55,65],[29,36],[-65,15],[-19,12],[37,-7],[-62,-27],[52,-23],[23,-54],[70,-66],[-69,-62],[-38,-55],[0,-17],[0,-73],[1,18],[66,-1]]},{"blocks":[[-17,40.5,-7,51.5,7],[-22.5,62,-9.5,70,7],[-36,36,-24,46,11],[-47.5,56.5,-36.5,65.5,7],[-68,45,-54,57,8],[-71.5,24.5,-62.5,35.5,7],[-52,11.5,-40,24.5,7],[-24.5,10,-15.5,20,7],[-40,-9.5,-26,-0.5,11],[-70.5,-9,-59.5,1,8],[-15.5,-26.5,-6.5,-13.5,7],[-49.5,-35.5,-38.5,-22.5,7],[-71.5,-58,-62.5,-44,7],[-36.5,-62,-23.5,-50,11],[-16.5,-70,-5.5,-60,7],[-13.5,-48.5,-4.5,-39.5,7],[7,43.5,17,54.5,7],[9.5,65,22.5,73,7],[24,33,36,43,11],[36.5,59.5,47.5,68.5,7],[54,48,68,60,8],[62.5,21.5,71.5,32.5,7],[40,8.5,52,21.5,7],[15.5,7,24.5,17,7],[26,-12.5,40,-3.5,11],[59.5,-12,70.5,-2,8],[6.5,-29.5,15.5,-16.5,7],[38.5,-38.5,49.5,-25.5,7],[62.5,-61,71.5,-47,7],[23.5,-65,36.5,-53,11],[5.5,-73,16.5,-63,7],[4.5,-51.5,13.5,-42.5,7],[-5.2,12.6,1.6,19.4,22],[-5.55,50.3,-2.45,51.7,1.23],[3.4,43.15,6,44.85,1.23],[-9,27.2,-3,28.8,1.23],[10,30,12,36,1.23],[-0.5,-12,4.5,-10,1.23],[-17,-6,-15,0,1.23],[11,0.5,13,5.5,1.23],[-2,-39,2,-37,1.23],[42.469,25.8655,44.219,27.6155,2.9],[40.4565,-54.8444,42.2065,-53.0944,1.62],[-17.0938,26.2991,-15.3438,28.0491,1.62],[-40.6711,-41.8534,-38.9211,-40.1034,1.62],[66.1404,11.1263,70.1404,12.6463,1.38],[48.5466,51.1207,50.2966,52.8707,1.62],[-50.8084,39.6692,-46.8084,41.1892,1.38],[70.6599,-66.2546,72.4099,-64.5046,1.62],[62.6326,-40.9914,66.6326,-39.4714,1.38],[42.3372,30.2758,44.0872,32.0258,1.62],[-74.3621,-73.9288,-70.3621,-72.4088,1.38],[-16.6481,-31.7638,-14.8981,-30.0138,2.9],[-13.6378,-53.938,-11.8878,-52.188,1.62],[72.8731,-16.748,74.6231,-14.998,1.62],[64.1272,66.9804,68.1272,68.5004,1.38],[-52.6101,-13.3235,-50.8601,-11.5735,1.62],[48.7233,26.4828,52.7233,28.0028,1.38],[-65.0873,-37.7928,-61.0873,-36.2728,1.38],[-71.9774,-66.1072,-70.2274,-64.3572,1.62],[41.3274,43.3265,45.3274,44.8465,1.38],[73.0685,11.245,74.8185,12.995,1.62],[51.0402,41.904,55.0402,43.424,1.38],[53.4066,2.1008,57.4066,3.6208,1.38],[-74.8671,57.4066,-73.1171,59.1566,2.9],[-74.5171,-16.3576,-70.5171,-14.8376,1.38],[-22.9004,-34.4548,-21.1504,-32.7048,1.62],[-52.9179,-42.5607,-48.9179,-41.0407,1.38],[0.1982,-19.4415,1.9482,-17.6915,1.62],[-65.7203,-20.0289,-61.7203,-18.5089,1.38],[-30.0715,61.1718,-28.3215,62.9218,1.62],[-25.5426,-41.9645,-23.7926,-40.2145,1.62],[-47.8302,71.131,-43.8302,72.651,1.38],[-3.2196,-74.2986,0.7804,-72.7786,1.38],[-48.4893,-54.2721,-44.4893,-52.7521,1.38],[17.1527,35.3394,18.9027,37.0894,1.62],[-69.9478,-31.4209,-65.9478,-29.9009,1.38],[15.6646,-0.5886,19.6646,0.9314,1.38],[68.5065,2.1794,70.2565,3.9294,1.62],[-59.1061,33.7077,-57.3561,35.4577,1.62],[33.6964,-43.1939,37.6964,-41.6739,1.38],[24.2632,-42.4421,26.0132,-40.6921,2.9],[-41.3591,-61.8281,-39.6091,-60.0781,1.62],[54.1924,72.2919,55.9424,74.0419,1.62],[51.4649,-71.4386,55.4649,-69.9186,1.38],[67.2184,72.4392,71.2184,73.9592,1.38],[-22.6528,-16.8587,-20.9028,-15.1087,1.62],[-56.5184,12.7417,-54.7684,14.4917,1.62],[52.9729,-34.7248,56.9729,-33.2048,1.38],[-56.6054,-5.1026,-52.6054,-3.5826,1.38],[43.225,3.6892,44.975,5.4392,1.62],[-41.1412,48.3716,-39.3912,50.1216,1.62],[28.8624,-0.126,30.6124,1.624,1.62],[7.0627,24.7445,11.0627,26.2645,1.38],[-73.1672,63.421,-71.4172,65.171,1.62],[-5.915,43.685,-5.285,44.315,0.24],[5.485,38.685,6.115,39.315,0.24],[-6.315,18.685,-5.685,19.315,0.24],[4.185,22.685,4.815,23.315,0.24],[-11.315,4.685,-10.685,5.315,0.24],[9.685,-6.315,10.315,-5.685,0.24],[40.7713,-75.6729,41.4013,-75.0429,0.24],[52.8181,64.5297,53.4481,65.1597,0.24],[-61.7935,74.1769,-61.1635,74.8069,0.24],[36.3471,-19.918,36.9771,-19.288,0.24],[-25.9193,72.8935,-25.2893,73.5235,0.24],[70.2415,-69.6388,70.8715,-69.0088,0.24],[74.3206,4.6818,74.9506,5.3118,0.24],[-55.5457,-62.7946,-54.9157,-62.1646,0.24],[-68.8294,70.7643,-68.1994,71.3943,0.24],[60.3393,-43.958,60.9693,-43.328,0.24],[24.573,55.9277,25.203,56.5577,0.24],[22.5044,76.5021,23.1344,77.1321,0.24],[28.5691,-18.0593,29.1991,-17.4293,0.24],[-50.4597,-70.7348,-49.8297,-70.1048,0.24],[-24.1753,55.4873,-23.5453,56.1173,0.24],[35.1201,-50.3807,35.7501,-49.7507,0.24],[-36.3927,14.312,-35.7627,14.942,0.24],[-20.7078,-10.922,-20.0778,-10.292,0.24],[-32.5336,-23.1007,-31.9036,-22.4707,0.24],[-59.2492,-63.1947,-58.6192,-62.5647,0.24],[-69.8939,-36.8382,-69.2639,-36.2082,0.24],[-29.8455,72.7071,-29.2155,73.3371,0.24],[-61.0914,18.3179,-60.4614,18.9479,0.24],[44.8313,-11.0422,45.4613,-10.4122,0.24],[-33.8357,-66.5339,-33.2057,-65.9039,0.24],[-75.4892,-8.3009,-74.8592,-7.6709,0.24],[57.5765,9.7552,58.2065,10.3852,0.24],[-39.684,77.1645,-39.054,77.7945,0.24],[-45.6657,7.1838,-45.0357,7.8138,0.24],[11.2466,-59.9514,11.8766,-59.3214,0.24],[-47.1612,-12.2651,-46.5312,-11.6351,0.24],[-77.0823,47.3045,-76.4523,47.9345,0.24],[-17.9074,-55.3535,-17.2774,-54.7235,0.24],[-24.3716,31.6752,-23.7416,32.3052,0.24],[77.4726,-59.3592,78.1026,-58.7292,0.24],[-9.0722,-74.2821,-8.4422,-73.6521,0.24],[72.1254,-74.1711,72.7554,-73.5411,0.24],[36.3793,52.0847,37.0093,52.7147,0.24],[-43.4847,2.0283,-42.8547,2.6583,0.24],[63.0104,-77.7329,63.6404,-77.1029,0.24],[40.6225,76.0218,41.2525,76.6518,0.24],[58.6456,39.0078,59.2756,39.6378,0.24],[-51.2598,54.0348,-50.6298,54.6648,0.24],[65.9554,-34.3398,66.5854,-33.7098,0.24],[29.862,27.8721,30.492,28.5021,0.24],[-57.3505,24.7753,-56.7205,25.4053,0.24],[74.0563,-70.1386,74.6863,-69.5086,0.24],[-43.5035,-1.7048,-42.8735,-1.0748,0.24],[-57.6221,-16.1194,-56.9921,-15.4894,0.24],[-17.1172,-35.0855,-16.4872,-34.4555,0.24],[-32.8896,-78.1658,-32.2596,-77.5358,0.24],[52.9895,-18.8577,53.6195,-18.2277,0.24]],"spawn":[[0,60],[0.25,34],[-50,57],[-25,66],[34,66],[22,34],[-66,22],[-22,8],[38,20],[-64,-23],[47,-16],[16,-47],[60,-58],[-70,-62],[-39,-55],[3,-28],[1,-71],[24,-6],[66,5]],"loot":[[1.2,55],[-1,39],[5,48],[-12,54],[-22,38],[-41,52],[-55,37],[-66,3],[-49,9],[-33,18],[22,43],[35,31],[61,46],[68,17],[47,-5],[12,14],[10,-14],[-13,-11],[-25,-22],[-60,-23],[66,-21],[26,-37],[14,-59],[41,-51],[-48,-48],[-33,-69],[-5,-58],[-4,-29],[25,69],[-39,70]]},{"blocks":[[-28.5,27,-9.5,51,10.855],[-72.5,44.5,-49.5,65.5,12.235],[-72,-22,-48,0,12.58],[-35,-52,-15,-28,11.2],[-68,-69,-50,-49,10.51],[9.5,31,28.5,55,10.855],[49.5,48.5,72.5,69.5,12.235],[48,-18,72,4,12.58],[15,-48,35,-24,11.2],[50,-65,68,-45,10.51],[1,-26,7,-20,24],[-71,18,-65,24,24],[-2.265,9.8,0.945,22.2,2.78],[32.395,-1.2,35.605,11.2,2.78],[-37.605,-12.2,-34.395,0.2,2.78],[-45.605,41.8,-42.395,54.2,2.78],[42.395,-48.2,45.605,-35.8,2.78],[-23.605,-72.2,-20.395,-59.8,2.78],[-23.5,-3.5,-16.5,3.5,7],[-23.5,6.5,-16.5,13.5,7],[-68.5,-35.5,-61.5,-28.5,9],[63.5,-37.5,70.5,-30.5,9],[22.5,-17.5,29.5,-10.5,6],[22.5,-6.5,29.5,0.5,6],[19.5,62.5,26.5,69.5,5],[-23.5,61.5,-16.5,68.5,6],[2.5,-63.5,9.5,-56.5,8],[-8.5,-63.5,-1.5,-56.5,8],[-7,49.125,-2.8,50.875,1.68],[2.6,41.125,6.8,42.875,1.68],[-7.8,29.125,-3.6,30.875,3.36],[4.7,24.125,8.9,25.875,3.36],[-16.1,19.125,-11.9,20.875,1.68],[10.9,11.125,15.1,12.875,1.68],[5.9,-11.875,10.1,-10.125,1.68],[-7.1,-16.875,-2.9,-15.125,3.36],[-9.1,-29.875,-4.9,-28.125,1.68],[1.9,-36.875,6.1,-35.125,3.36],[29.3179,16.0374,33.5179,17.7874,1.68],[-52.577,-30.2199,-48.377,-28.4699,1.68],[23.9687,-71.4654,28.1687,-69.7154,3.36],[15.2222,-73.4686,19.4222,-71.7186,3.36],[-33.7918,-63.6348,-29.5918,-61.8848,1.68],[65.5199,9.7776,70.1199,10.8276,1.21],[-11.8702,-8.9663,-7.6702,-7.2163,1.68],[-17.9276,54.9702,-13.7276,56.7202,1.68],[-7.4471,-72.0988,-2.8471,-71.0488,1.21],[-64.1007,36.9742,-59.9007,38.7242,3.36],[-26.7221,-19.4857,-22.5221,-17.7357,1.68],[58.6975,25.6327,62.8975,27.3827,1.68],[-45.1161,-45.148,-40.5161,-44.098,1.21],[58.7568,-25.5311,63.3568,-24.4811,1.21],[-38.8304,51.3078,-34.2304,52.3578,1.21],[47.6336,29.1812,51.8336,30.9312,1.68],[61.2771,16.1472,65.4771,17.8972,1.68],[39.2749,57.7851,43.8749,58.8351,1.21],[-32.5019,6.51,-28.3019,8.26,3.36],[48.7615,23.4004,52.9615,25.1504,1.68],[68.8998,-72.2896,73.4998,-71.2396,1.21],[-15.5122,-69.5007,-11.3122,-67.7507,1.68],[10.9422,2.9598,15.5422,4.0098,1.21],[-41.787,65.2869,-37.587,67.0369,3.36],[49.6122,42.3556,54.2122,43.4056,1.21],[-36.1383,41.3685,-31.9383,43.1185,3.36],[30.0289,58.7792,34.2289,60.5292,1.68],[-1.4721,-31.789,2.7279,-30.039,1.68],[39.3719,70.5372,43.9719,71.5872,1.21],[-67.846,4.6875,-63.646,6.4375,1.68],[10.9625,68.7916,15.1625,70.5416,1.68],[43.3244,-71.7903,47.5244,-70.0403,1.68],[-19.1467,-20.6474,-14.5467,-19.5974,1.21],[47.4726,-30.0751,51.6726,-28.3251,3.36],[-40.5633,33.4045,-35.9633,34.4545,1.21],[43.8107,17.3161,48.0107,19.0661,1.68],[-40.2331,16.8219,-36.0331,18.5719,3.36],[7.5483,16.699,11.7483,18.449,1.68],[25.8157,-64.6422,30.4157,-63.5922,1.21],[37.2929,-12.1629,41.4929,-10.4129,1.68],[59.1702,31.6817,63.3702,33.4317,1.68],[44.6963,35.7321,49.2963,36.7821,1.21],[67.7854,33.2507,71.9854,35.0007,1.68],[-44.9492,-33.8758,-40.3492,-32.8258,1.21],[-41.7469,5.032,-37.5469,6.782,3.36],[39.7212,-65.7612,43.9212,-64.0112,1.68],[41.2931,40.7025,45.4931,42.4525,1.68],[38.9032,4.4568,43.1032,6.2068,1.68],[-60.2452,8.3291,-56.0452,10.0791,1.68],[-51.6028,5.7022,-47.0028,6.7522,1.21],[-73.0312,28.6427,-68.8312,30.3927,1.68],[40.0503,25.9844,44.2503,27.7344,1.68],[-10.2385,72.1223,-6.0385,73.8723,1.68],[13.4237,-18.2311,17.6237,-16.4811,1.68],[-58.2577,24.4899,-53.6577,25.5399,1.21],[-9.58,-53.28,-9.02,-52.72,14],[-40.58,-53.28,-40.02,-52.72,14],[-71.58,-53.28,-71.02,-52.72,14],[-9.58,52.72,-9.02,53.28,14],[9.02,-53.28,9.58,-52.72,14],[40.02,-53.28,40.58,-52.72,14],[71.02,-53.28,71.58,-52.72,14],[40.02,52.72,40.58,53.28,14]],"spawn":[[0,60],[0.25,34],[-47,57],[-23,71],[37,67],[22,29],[-63,22],[-26,9],[38,20],[-64,-24],[46,-16],[17,-50],[70,-57],[-70,-62],[-36,-54],[3,-28],[0,-73],[20,-6],[67,6]],"loot":[[1.2,55],[-1,39],[7,47],[-12,53],[-31,38],[-40,54],[-56,36],[-66,2],[-48,12],[-33,18],[31,43],[34,33],[61,46],[68,17],[46,-5],[13,15],[9,-16],[-12,-15],[-25,-22],[-60,-24],[66,-21],[37,-38],[12,-60],[41,-51],[-48,-48],[-33,-69],[-11,-60],[-3,-28],[23,72],[-39,70]]},{"blocks":[[-28.5,17.5,-11.5,34.5,7],[11.5,17.5,28.5,34.5,8],[-27.5,-27,-12.5,-5,6],[10,-25.5,26,-10.5,6],[-56,-3.5,-42,13.5,5],[-59.5,42,-42.5,56,5],[18,52.5,30,69.5,5],[-33,53.5,-19,68.5,5],[56,31,70,49,6],[56,-14.5,70,0.5,5],[53,-58,69,-42,6],[-69.5,-57.5,-54.5,-38.5,6],[9,-67,29,-51,8],[-29,-69,-15,-57,6],[-48,-40.5,-36,-27.5,5],[-10.5,15.5,-7.5,18.5,26],[-7.5,-25.5,-4.5,-22.5,19],[3.5,-52.5,6.5,-49.5,27],[-8.1,24.4,-6.78,27.6,6.85],[6.78,24.4,8.1,27.6,6.85],[-8.1,-18.6,-6.78,-15.4,6.1],[6.78,-18.6,8.1,-15.4,6.1],[44.14,-73,47.86,-59,4.18],[44.14,-57,47.86,-43,4.18],[44.14,-41,47.86,-27,4.18],[44.14,-6,47.86,8,4.18],[44.14,11,47.86,25,4.18],[44.14,34,47.86,48,4.18],[44.14,50,47.86,64,4.18],[-1.86,-56,1.86,-42,4.18],[-1.86,-73,1.86,-59,4.18],[-6.35,41.5,-3.11,48.5,2.72],[3.395,33.5,7.445,41.5,3.4],[4.785,53.5,7.215,60.5,2.04],[-6.62,5.5,-3.38,12.5,2.72],[4.785,-8,7.215,-2,2.04],[-15.62,36.5,-12.38,43.5,2.72],[11.38,45.5,14.62,52.5,2.72],[-40.215,25.5,-37.785,32.5,2.04],[31.785,-14.5,34.215,-7.5,2.04],[35.785,47.5,38.215,54.5,2.04],[-37.62,-15.5,-34.38,-8.5,2.72],[-67.62,12.5,-64.38,19.5,2.72],[61.38,10.5,64.62,17.5,2.72],[-8.215,-37.5,-5.785,-30.5,2.04],[-43.215,-64.5,-40.785,-57.5,2.04],[66.8,-74.5,69.2,-67.5,1.12],[-63.2,-21.5,-60.8,-14.5,2.52],[-48.2,18.5,-45.8,25.5,2.52],[29.5,-0.2,36.5,2.2,2.9],[-29.2,-45.5,-26.8,-38.5,2.52],[-69.5,25.8,-62.5,28.2,2.9],[-68.5,-2.2,-61.5,0.2,1.42],[-57.2,24.5,-54.8,31.5,2.52],[68.8,54.5,71.2,61.5,2.52],[-69.2,54.5,-66.8,61.5,1.12],[35.8,-29.5,38.2,-22.5,1.12],[-72.2,38.5,-69.8,45.5,2.52],[68.5,-33.2,75.5,-30.8,2.9],[12.5,-0.2,19.5,2.2,2.9],[20.5,42.8,27.5,45.2,2.9],[19.8,-41.5,22.2,-34.5,1.12],[58.8,63.5,61.2,70.5,2.52],[-10.2,-68.5,-7.8,-61.5,2.52],[-16.2,-51.5,-13.8,-44.5,1.12],[36.5,68.8,43.5,71.2,1.42],[-71.5,-70.2,-64.5,-67.8,2.9],[56.5,22.8,63.5,25.2,2.9],[6.5,-35.2,13.5,-32.8,2.9],[27.8,-38.5,30.2,-31.5,1.12],[-36.2,7.5,-33.8,14.5,1.12],[69.8,7.5,72.2,14.5,1.12],[55.5,-33.2,62.5,-30.8,1.42],[-41.2,61.5,-38.8,68.5,1.12],[55.5,55.8,62.5,58.2,1.42],[-22.2,1.5,-19.8,8.5,2.52],[-55.5,-19.2,-48.5,-16.8,2.9],[-7.12,37.61,-6.34,38.39,18],[7.41,45.61,8.19,46.39,16],[-7.84,52.61,-7.06,53.39,17],[8.41,34.61,9.19,35.39,23],[-7.39,3.61,-6.61,4.39,17],[6.61,11.61,7.39,12.39,15],[-6.39,-8.39,-5.61,-7.61,22],[5.61,-24.39,6.39,-23.61,17],[19.2508,-48.2215,20.0308,-47.4415,10.9344],[15.215,73.2834,15.995,74.0634,13.9976],[19.4523,38.8546,20.2323,39.6346,19.1973],[51.4329,-62.1616,52.2129,-61.3816,11.7465],[-57.8715,58.7977,-57.0915,59.5777,13.0125],[-38.1421,-0.7125,-37.3621,0.0675,14.071],[32.8028,20.443,33.5828,21.223,19.6985],[-21.5301,48.61,-20.7501,49.39,20.0282],[-73.558,-34.7636,-72.778,-33.9836,9.7059],[-48.2696,37.6623,-47.4896,38.4423,10.9278],[51.2031,-25.8812,51.9831,-25.1012,13.0728],[-16.6511,-0.7352,-15.8711,0.0448,20.4852],[-73.8915,59.3024,-73.1115,60.0824,20.6617],[-39.9764,71.2894,-39.1964,72.0694,22.1298],[-68.9878,-24.4438,-68.2078,-23.6638,13.8612],[-33.0026,-19.5735,-32.2226,-18.7935,9.7087],[15.0205,-45.5367,15.8005,-44.7567,22.4788],[-22.9851,44.3538,-22.2051,45.1338,21.573],[72.3003,-43.7464,73.0803,-42.9664,16.869],[59.5659,-21.3969,60.3459,-20.6169,19.5136],[-44.1353,73.1415,-43.3553,73.9215,15.3858],[-55.4334,-64.9774,-54.6534,-64.1974,18.8084],[-74.0189,18.4222,-73.2389,19.2022,13.7635],[52.5922,70.714,53.3722,71.494,15.4801],[-15.2161,-33.3185,-14.4361,-32.5385,22.5393],[68.2651,-63.4803,69.0451,-62.7003,15.2634],[-32.9453,43.4538,-32.1653,44.2338,9.6965],[-46.1785,-68.4746,-45.3985,-67.6946,20.9256],[-72.6494,-64.6657,-71.8694,-63.8857,17.7306],[-59.2241,-25.3227,-58.4441,-24.5427,21.2913],[-39.2464,40.5014,-38.4664,41.2814,12.4902],[73.7624,-71.2741,74.5424,-70.4941,11.4565],[56.0402,-27.8904,56.8202,-27.1104,11.3757],[74.3644,-3.9187,75.1444,-3.1387,10.6221],[-41.1869,-24.3577,-40.4069,-23.5777,22.9877],[-35.6288,-59.0811,-34.8488,-58.3011,14.0126],[31.1666,-27.8314,31.9466,-27.0514,19.9607],[22.6544,7.4647,23.4344,8.2447,17.3307],[-71.2372,-29.3527,-70.4572,-28.5727,13.5486],[-33.2619,-28.0496,-32.4819,-27.2696,13.6728],[28.5597,-42.9528,29.3397,-42.1728,15.7259],[-60.9224,-68.9703,-60.1424,-68.1903,13.3531],[-27.7243,42.3717,-26.9443,43.1517,20.3363],[-38.0751,-73.7095,-37.2951,-72.9295,13.1513],[31.6742,-47.3855,32.4542,-46.6055,20.3148],[-49.6175,33.0187,-48.8375,33.7987,20.7222],[-42.9516,16.7582,-42.1716,17.5382,21.6148],[-22.7934,-35.0146,-22.0134,-34.2346,22.0079],[53.0527,11.4764,53.8327,12.2564,10.3404],[-47.0795,-60.4881,-46.2995,-59.7081,18.9261],[-27.3103,-49.8846,-26.5303,-49.1046,20.0632],[-57.5169,18.07,-56.7369,18.85,21.3069],[-45.9831,65.8523,-45.2031,66.6323,19.2013],[11.4928,63.1667,12.2728,63.9467,20.3711],[39.5121,-15.9155,40.2921,-15.1355,21.9018],[33.6545,-64.8721,34.4345,-64.0921,15.8926],[-19.8047,-53.0178,-19.0247,-52.2378,19.1885],[-16.2453,68.8597,-15.4653,69.6397,18.7584],[74.163,61.5679,74.943,62.3479,18.4171],[-33.0058,-74.4853,-32.2258,-73.7053,14.1881],[33.1145,9.9362,33.8945,10.7162,16.187],[-56.1454,-31.1387,-55.3654,-30.3587,11.9605],[-59.9238,65.2601,-59.1438,66.0401,14.28],[-8.6132,-57.4056,-7.8332,-56.6256,10.2915],[-75.3232,-3.1027,-74.5432,-2.3227,16.6582]],"spawn":[[0,60],[0.25,34],[-47,58],[-23,71],[37,67],[21,37],[-66,22],[-24,10],[38,20],[-64,-24],[47,-16],[16,-48],[64,-60],[-70,-62],[-36,-54],[3,-28],[1,-75],[25,-6],[66,5]],"loot":[[1.2,55],[-1,39],[9,48],[-13,52],[-24,37],[-40,53],[-56,36],[-66,2],[-49,16],[-33,18],[23,41],[34,33],[61,51],[68,17],[50,-5],[12,14],[8,-13],[-10,-14],[-30,-22],[-59,-22],[66,-21],[26,-37],[7,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-4,-29],[23,72],[-37,71]]},{"blocks":[[-9.93,-7.93,-7.07,-5.07,7],[-9.93,9.07,-7.07,11.93,7],[7.07,-7.93,9.93,-5.07,7],[7.07,9.07,9.93,11.93,7],[-25,30.5,-13,43.5,11.68],[14.5,18.5,27.5,29.5,7.87],[28,57,46,67,4.06],[-47.5,40.5,-36.5,53.5,7.87],[49,35,65,45,11.68],[56,3,68,15,7.87],[-66,10,-54,26,7.87],[-45,-0.5,-35,12.5,4.06],[-26.5,-28,-15.5,-18,7.87],[9.5,-42.5,20.5,-29.5,11.68],[-57,-31.5,-41,-20.5,7.87],[33,-48.5,47,-37.5,4.06],[-25.5,-63,-12.5,-51,7.87],[46,-69,62,-57,7.87],[-74.5,55,-63.5,65,4.06],[24.2,35.2,29.8,40.8,15],[-60.8,-48.8,-55.2,-43.2,15],[66.2,-24.8,71.8,-19.2,15],[-10.605,41.22,-7.395,50.78,3.09],[8.395,40.22,11.605,49.78,3.09],[69.395,60.22,72.605,69.78,3.09],[-69.605,-15.78,-66.395,-6.22,3.09],[30.395,-27.78,33.605,-18.22,3.09],[-11.605,-44.78,-8.395,-35.22,3.09],[-12.95,21.94,-5.05,26.06,3.35],[5.05,28.94,12.95,33.06,3.35],[17.05,6.94,24.95,11.06,3.35],[-27.95,5.94,-20.05,10.06,3.35],[28.05,44.94,35.95,49.06,3.35],[-44.95,21.94,-37.05,26.06,3.35],[39.05,1.94,46.95,6.06,3.35],[56.05,-10.06,63.95,-5.94,3.35],[-46.95,-41.06,-39.05,-36.94,3.35],[14.05,-19.06,21.95,-14.94,3.35],[-21.95,-42.06,-14.05,-37.94,3.35],[2.05,-58.06,9.95,-53.94,3.35],[-6.95,-66.06,0.95,-61.94,3.35],[-65.95,32.94,-58.05,37.06,3.35],[-16.6,6.4,-11.4,11.6,11],[-16.6,-1.6,-11.4,3.6,9],[10.4,-13.6,15.6,-8.4,8],[39.4,28.4,44.6,33.6,7],[-39.6,-11.6,-34.4,-6.4,13],[-47.6,-11.6,-42.4,-6.4,9],[56.4,-36.6,61.6,-31.4,12],[53.4,63.4,58.6,68.6,7],[-69.6,0.4,-64.4,5.6,8],[8.315,25.65,9.685,28.35,5.14],[-10.185,-31.35,-8.815,-28.65,5.14],[-42.185,54.65,-40.815,57.35,5.14],[-19.185,54.65,-17.815,57.35,5.14],[30.815,-11.35,32.185,-8.65,5.14],[-6.985,52.44,-1.735,53.56,1.15],[1.875,47.44,7.125,48.56,1.15],[-5.66,34.875,-4.54,40.125,1.15],[2.425,21.44,7.675,22.56,1.15],[-7.725,16.44,-2.475,17.56,1.15],[5.14,-6.125,6.26,-0.875,1.15],[-9.025,-14.56,-3.775,-13.44,1.15],[-0.255,-20.56,4.995,-19.44,1.15],[-4.56,-29.625,-3.44,-24.375,1.15],[-21.625,50.44,-16.375,51.56,1.15],[49.7153,18.7446,50.8353,23.9946,2.26],[-71.5676,-64.1278,-66.3176,-63.0078,1.16],[28.2978,-72.7733,33.5478,-71.6533,2.26],[-57.1811,43.9128,-56.0611,49.1628,1.16],[-28.4617,0.6687,-23.2117,1.7887,1.16],[69.4889,-13.6407,70.6089,-8.3907,2.26],[4.8929,-67.5725,10.1429,-66.4525,2.26],[34.347,2.9606,35.467,8.2106,1.16],[64.4901,55.1606,65.6101,60.4106,2.26],[-69.1511,-39.2783,-68.0311,-34.0283,1.16],[42.226,-6.5319,47.476,-5.4119,1.16],[-12.1104,55.9623,-10.9904,61.2123,1.16],[68.4541,-43.9132,73.7041,-42.7932,1.16],[40.9088,37.3178,42.0288,42.5678,2.26],[70.5293,-5.0513,75.7793,-3.9313,2.26],[72.6761,46.1042,73.7961,51.3542,1.16],[68.9162,-67.3875,74.1662,-66.2675,1.16],[-21.7977,-12.1161,-16.5477,-10.9961,2.26],[-31.2997,-70.9201,-26.0497,-69.8001,2.26],[72.1236,21.4479,73.2436,26.6979,1.16],[46.3452,-11.8775,51.5952,-10.7575,1.16],[51.0922,-49.9579,56.3422,-48.8379,1.16],[25.2585,-15.7941,26.3785,-10.5441,1.16],[-9.2246,64.6167,-3.9746,65.7367,1.16],[-11.3137,70.5971,-10.1937,75.8471,2.26],[-54.4957,65.3097,-49.2457,66.4297,1.16],[14.5765,-60.4693,15.6965,-55.2193,2.26],[65.8474,-48.455,71.0974,-47.335,1.16],[45.47,-21.2368,50.72,-20.1168,2.26],[48.4791,-31.7834,49.5991,-26.5334,1.16],[30.3972,-68.2974,35.6472,-67.1774,1.16],[70.9306,-37.4577,72.0506,-32.2077,2.26],[-71.0081,-69.5901,-65.7581,-68.4701,1.16],[31.1751,70.2271,36.4251,71.3471,2.26],[-36.4501,-50.8415,-31.2001,-49.7215,1.16],[20.4438,60.6413,21.5638,65.8913,2.26],[22.9114,-51.0029,28.1614,-49.8829,1.16],[33.7182,18.8822,34.8382,24.1322,1.16],[18.4097,-5.1485,23.6597,-4.0285,2.26],[-71.9188,43.7648,-70.7988,49.0148,2.26],[37.3958,-58.6898,38.5158,-53.4398,1.16],[-50.01,28.4696,-48.89,33.7196,1.16]],"spawn":[[0,60],[0.25,34],[-48,56],[-22,67],[38,69],[22,34],[-68,23],[-23,12],[38,20],[-64,-23],[47,-16],[16,-47],[64,-56],[-69,-61],[-36,-54],[3,-28],[0,-73],[25,-7],[70,6]],"loot":[[1.2,55],[-1,39],[9,52],[-13,52],[-27,36],[-39,56],[-56,36],[-66,-2],[-48,12],[-33,18],[22,43],[34,33],[60,49],[68,17],[48,-3],[12,14],[9,-16],[-12,-15],[-29,-22],[-60,-23],[64,-20],[26,-37],[12,-60],[41,-51],[-48,-48],[-33,-69],[-6,-60],[-1,-29],[24,68],[-39,70]]}];
 ;
 // Shared by the match server, local team simulator and personal results.
@@ -5965,7 +6459,7 @@ const battleSim=(()=>{
     const g={map,n,t:0,last:now,rad:114,phase:0,next:70,shrinking:false,remaining:count,team:!!team,
       done:false,items:Array(30).fill(true),u:[],rng:(now+map*33419)>>>0}
     g.flag=flag?{x:0,z:0,r:5,owner:-1,active:false,contested:false,capturing:-1,progress:0,held:[0,0]}:null
-    if(team)Object.assign(g,{scores:[0,0],winner:-1,limit:flag?90:25,duration:240,next:114})
+    if(team)Object.assign(g,{scores:[0,0],winner:-1,limit:flag?90:legacyTeam?25:50,duration:flag||legacyTeam?240:0,next:114})
     for(let i=0;i<count;i++){
       const [x,z]=arena.spawn[i], human=i<n, gun=human?0:floor(rand(g)*3)
       const u={x,z,yaw:i===0?0:i===1?atan2(-x,z-60):atan2(-x,z),pitch:-.019,duck:false,lift:0,vertical:0,jumpLock:0,speed:0,
@@ -6477,7 +6971,7 @@ const battleSim=(()=>{
             deploy(g,a,u,i);g.remaining++
           }
         }
-        if(!g.flag&&g.t>=g.duration-1e-8){g.t=g.duration;endTeam(g);break}
+        if(!g.flag&&g.duration>0&&g.t>=g.duration-1e-8){g.t=g.duration;endTeam(g);break}
       }else{
         while(phase<waves.length-1&&g.t>waves[phase][0])phase++
         const [t,r]=waves[phase],[start,from]=waves[phase-1]||[0,114]
@@ -6998,12 +7492,14 @@ async function pump(o){
  try{
   let update=await api('tick',{...sessionData(o),compact:true,fast:true,rev:o.rev,shots:o.seen,input:makeInput(o)})
   if(o!==net||!['play','pause'].includes(state))return
+  if(update.rev<o.rev)return
   const rtt=performance.now()-started
   o.ping=o.ping ? .78*o.ping+.22*rtt : rtt;o.retry=0;o.last=performance.now()
   receiveGame(o,update,false)
  }catch(e){
   if(o!==net||started<o.last||state==='finish')return
   if(e.status===410||e.status===403||performance.now()-o.last>21000)return lostOnline(o)
+  if(o.busy>1&&performance.now()-o.last<950)return
   if(!o.retry)clearInput();o.retry++;o.priority=false;display('onlineStatus','YENİDEN BAĞLANIYOR…')
  }finally{
   o.busy--
@@ -7044,7 +7540,8 @@ function resetView(o,me){
 function teamClock(o,g,me){
  o.flag=g.flag||null
  o.scores=g.scores.slice();o.deaths=me.deaths;o.winner=g.winner
- let left=max(0,ceil(g.duration-g.t))
+ // Only the timed objective counts down. TDM shows elapsed time until 50.
+ let left=g.duration?max(0,ceil(g.duration-g.t)):floor(g.t)
  display('blueScore',o.scores[0]);display('redScore',o.scores[1])
  display('roundTime',floor(left/60)+':'+String(left%60).padStart(2,'0'))
  $('returning').hidden=!!me.hp||g.done
@@ -9001,6 +9498,79 @@ window.addEventListener('online',reconnect12)
 document.addEventListener('visibilitychange',reconnect12)
 window.addEventListener('pagehide',e=>{if(!e.persisted&&net)stopOnline(true)})
 window.addEventListener('contextmenu',e=>e.preventDefault())
+// Nickname changes never replace the profile key or modify past match reports.
+const identity13=(()=>{
+ const form=$('identity13'),cover=$('cover'),input=$('nick13'),back=$('nameBack13'),profile=$('player13')
+ const clean=s=>typeof s==='string'?s.trim().normalize('NFC').replace(/ +/g,' '):''
+ const valid=s=>/^[A-Za-zÇçĞğİıÖöŞşÜü0-9 _-]{2,15}$/.test(s)&&/[A-Za-zÇçĞğİıÖöŞşÜü0-9]/.test(s)
+ const problem='2–15 karakter gir. En az bir harf veya rakam kullan. Boşluk, tire ve alt çizgi de ekleyebilirsin.'
+ let editing=false,after=null
+ function paint(){
+  const name=clean(save.nick)
+  display('playerName13',name||'CEP OYUN')
+  profile.setAttribute('aria-label',name?name+' • Oyuncu adını değiştir':'Oyuncu adı')
+  profile.title=name?'Oyuncu adını değiştir':''
+ }
+ function update(name){
+  save.nick=name;save.nickChosen=true
+  $('onNick').value=name
+  paint()
+  return persist()
+ }
+ function resizeName(){
+  if(form.hidden)return
+  const h=Math.min(window.visualViewport?.height||innerHeight,innerHeight)
+  cover.style.setProperty('--nameHeight',Math.floor(h)+'px')
+  cover.classList.toggle('short13',h<510)
+  cover.classList.toggle('tiny13',h<315)
+ }
+ function count(){
+  display('nameLen13',input.value.length+' / 15');display('nameError13','')
+  input.setAttribute('aria-invalid','false')
+ }
+ function show(edit){
+  editing=edit;state='identity';form.hidden=false;back.hidden=!edit;profile.disabled=true
+  cover.classList.add('naming13')
+  display('nameTitle13',edit?'ADINI DEĞİŞTİR':'OYUNCU ADINI SEÇ')
+  display('nameSave13',edit?'KAYDET':'OYUNA GİR')
+  input.value=edit?clean(save.nick):''
+  if(!edit)display('playerName13','CEP OYUN')
+  count();resizeName();cover.scrollTop=0
+  if(edit){input.focus({preventScroll:true});input.select()}
+ }
+ function close(){
+  input.blur();form.hidden=true;profile.disabled=false
+  cover.classList.remove('naming13','short13','tiny13');cover.style.removeProperty('--nameHeight')
+  cover.scrollTop=0;state='menu';paint()
+  if(editing)profile.focus({preventScroll:true})
+  after?.()
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault()
+  if(form.hidden)return
+  const name=clean(input.value)
+  if(!valid(name)){
+   input.setAttribute('aria-invalid','true');display('nameError13',problem);input.focus();return
+  }
+  const stored=update(name)
+  close()
+  if(!stored)display('offHint','ADIN YALNIZCA BU OTURUMDA')
+ })
+ input.oninput=count
+ back.onclick=()=>{if(editing)close()}
+ profile.onclick=()=>{if(state==='menu'&&!changing)show(true)}
+ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!form.hidden&&editing)close()})
+ window.addEventListener('resize',resizeName)
+ window.visualViewport?.addEventListener('resize',resizeName)
+ function boot(invited){
+  after=invited
+  const name=clean(save.nick)
+  // Before v13 the lobby filled "Kartal" + 4 digits without a choice.
+  if(!valid(name)||(!save.nickChosen&&/^Kartal[1-9]\d{3}$/.test(name)))show(false)
+  else{save.nick=name;paint();invited()}
+ }
+ return {boot,update,clean,valid,problem}
+})()
 // The countdown is cosmetic. Only an active room response can start a match.
 const showNetworkLobby=(()=>{
  const box=$('onLobby'),nick=$('onNick'),code=$('onCode'),solo=$('play')
@@ -9015,7 +9585,7 @@ const showNetworkLobby=(()=>{
   $('teamMode').setAttribute('aria-pressed',String(teamPick&&!flagPick))
   $('flagMode').setAttribute('aria-pressed',String(flagPick))
   display('mapName10',mapNames[current])
-  display('mission',flagPick?'Merkezi ele geçir, saniyede 1 puan al.':teamPick?'25 elemeye ilk ulaşan takım kazanır.':'Daralan alanda son hayatta kalan ol.')
+  display('mission',flagPick?'Merkezi ele geçir, saniyede 1 puan al.':teamPick?'50 elemeye ilk ulaşan takım kazanır.':'Daralan alanda son hayatta kalan ol.')
   display('onMode',flagPick?'BAYRAK TUT　/　4v4　•　90 PUAN':teamPick?'TAKIM ÖLÜM MAÇI　/　5v5':'TEKLİ ÇEMBER　/　16 KİŞİ')
  }
  $('circleMode').onclick=()=>chooseMode(false)
@@ -9026,7 +9596,7 @@ const showNetworkLobby=(()=>{
   navigator.serviceWorker.register('./cember-sw.js',{scope:'./son-cember.html',updateViaCache:'none'}).then(async reg=>{
    // An earlier active worker may answer ready before the new cache is complete.
    const verify=async()=>{
-    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:12.0',ignoreVary:true})){
+    if(await caches.match('/port/acik6.js?v=3.1',{cacheName:'cepoyun:son-cember:13.0',ignoreVary:true})){
      display('offHint','✓ 8 HARİTA HAZIR');$('offHint').classList.add('ready')
     }else display('offHint',reg.installing?'İNDİRİLİYOR…':'ÖNBELLEK HAZIR DEĞİL')
    }
@@ -9070,7 +9640,7 @@ const showNetworkLobby=(()=>{
  function open(invite=''){
   stop();home();state='lobby'
   $('cover').inert=true;box.hidden=false;page('onForm')
-  nick.value=save.nick||nick.value||'Kartal'+(1000+floor(random()*9000))
+  nick.value=save.nick||''
   const prev=seat()
   if(!invite&&prev?.expires>Date.now()&&valid.test(prev.code))invite=prev.code
   code.value=valid.test(invite)?invite:''
@@ -9107,7 +9677,7 @@ const showNetworkLobby=(()=>{
    if(s.slot===i)addText(row,'small','SEN','self')
    addText(row,'span',name)
   })
-  display('onFill',(s.flag?'Bayrak Tut 4v4 • Merkezde 90 puana ulaş. ':s.team?'Takım Ölüm Maçı 5v5 • Hedef 25 eleme. ':'Tekli • Son hayatta kalan kazanır. ')+(n===1?'Tek kalırsan '+(capacity-1)+' botla oynarsın. Bu maç sıralamaya girmez.':n<capacity?'Maçta boş yerleri botlar doldurur.':'Oda doldu. Herkes hazır.'))
+  display('onFill',(s.flag?'Bayrak Tut 4v4 • Merkezde 90 puana ulaş. ':s.team?'Takım Ölüm Maçı 5v5 • Hedef 50 eleme. ':'Tekli • Son hayatta kalan kazanır. ')+(n===1?'Tek kalırsan '+(capacity-1)+' botla oynarsın. Bu maç sıralamaya girmez.':n<capacity?'Maçta boş yerleri botlar doldurur.':'Oda doldu. Herkes hazır.'))
  }
  async function check(s,id){
   if(id!==run)return
@@ -9160,21 +9730,19 @@ const showNetworkLobby=(()=>{
  window.addEventListener('pagehide',e=>{if(!e.persisted&&room&&!seat())drop(room)})
  async function join(mode){
   if(locked||room)return
-  let name=nick.value.trim().normalize('NFC').replace(/ +/g,' ')
-  if(!/^[A-Za-zÇçĞğİıÖöŞşÜü0-9 _-]{2,15}$/.test(name)||!/[A-Za-zÇçĞğİıÖöŞşÜü0-9]/.test(name)){
-   nick.focus();msg('Adın 2–15 karakter olmalı. Harf, sayı, boşluk, kısa çizgi veya alt çizgi kullan.');return
-  }
+  const name=identity13.clean(nick.value)
+  if(!identity13.valid(name)){nick.focus();msg(identity13.problem);return}
   let pass=mode==='code'?code.value.toUpperCase().trim():''
   if(mode==='code'&&!valid.test(pass)){code.focus();msg('Davetindeki 6 karakterli oda kodunu gir.');return}
   const id=++run
   nick.value=name;nick.blur();code.blur()
-  save.nick=name;persist();sfx.unlock(true);busy(true);msg('Lobiye bağlanılıyor…')
+  identity13.update(name);sfx.unlock(true);busy(true);msg('Lobiye bağlanılıyor…')
   try{
    let profile=profileKey()
    const intent=JSON.stringify([profile,mode,pass||current,pass?'':teamPick,pass?'':flagPick])
    let prev=seat(),ticket=prev&&(prev.intent===intent||mode==='code'&&prev.code===pass)&&prev.expires>Date.now()?prev.ticket:ticket12()
    seat({intent,ticket,expires:Date.now()+(mode==='quick'?22000:90000)})
-   let s=await connect12('join',{profile,nick:name,map:current,mode,team:teamPick,flag:flagPick,version:12,code:pass,ticket},()=>id===run,()=>msg('Bağlantı yenileniyor…'))
+   let s=await connect12('join',{profile,nick:name,map:current,mode,team:teamPick,flag:flagPick,version:13,code:pass,ticket},()=>id===run,()=>msg('Bağlantı yenileniyor…'))
    if(run!==id){drop(s);return}
    msg()
    if(s.code)seat({intent,ticket,expires:Date.now()+90000,code:s.code})
@@ -9187,7 +9755,7 @@ const showNetworkLobby=(()=>{
  async function share(){
   if(!room?.code)return
   const link=new URL(location.href),id=run
-  link.searchParams.set('v','12');link.hash='oda='+room.code
+  link.searchParams.set('v','13');link.hash='oda='+room.code
   const text='Son Çember • '+(room.flag?'Bayrak Tut 4v4 • ':room.team?'Takım Ölüm Maçı 5v5 • ':'Tekli • ')+mapNames[room.map]+'\nOda kodu '+room.code
   if(navigator.share)try{await navigator.share({title:'Son Çember',text,url:link.href});return}
   catch(e){if(e.name==='AbortError'||id!==run)return}
@@ -9234,7 +9802,7 @@ const showNetworkLobby=(()=>{
   }
  }
  window.addEventListener('hashchange',invited)
- invited()
+ identity13.boot(invited)
  return open
 })()
 function openLobby(){showNetworkLobby()}
